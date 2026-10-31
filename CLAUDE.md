@@ -158,9 +158,13 @@ node publicar.mjs --publicar   # sube de verdad
 ```
 
 **Este proyecto en CurseForge:** slug `bosses` · projectId `1718012` · **dos** zips, porque hay
-**una release por línea**: `packages\Bosses_<v>_retail.zip` (cliente retail 12.1.5) y
-`packages\Bosses_<v>_forever.zip` (WoW Forever 1.60.1). Los genera `npm run package`.
-**Classic no tiene release prevista**: la línea retail declara solo `120105`.
+**una release por línea**: `packages\Bosses_<v>_retail.zip` (retail 12.1.5 **+ Classics:
+MoP 5.5.4, TBC 2.5.6, Era 1.15.9**) y `packages\Bosses_<v>_forever.zip` (WoW Forever 1.60.1).
+Los genera `npm run package`. La línea retail declara `120105, 50504, 20506, 11509` (todo el
+`## Interface` del core MENOS el `16001`, que es el tag del zip forever propio — declararlo ahí
+ofrecería el retail a los usuarios de Forever en doble). OJO: la 1.0.19 se subió con el config
+viejo (solo 12.1.5) y el dueño re-etiquetó ese fichero a mano en la web — no mirar esa versión
+como espejo del config actual.
 
 **Antes de subir, siempre:**
 1. `npm run release -- "mensaje"` → bump + sección del `CHANGELOG.md` + los dos zips.
