@@ -141,17 +141,22 @@ async function addToChangelog(version, message, date) {
 	await ensureChangelogHeader();
 	const content = await fs.readFile(CHANGELOG_FILE, "utf8");
 
+	// El CHANGELOG de Bosses vive en CRLF: la entrada se inserta con el mismo
+	// fin de línea que usa el fichero. Antes se metía con "\n" y se mezclaban
+	// CRLF y LF dentro del mismo bloque de versión.
+	const eol = content.includes("\r\n") ? "\r\n" : "\n";
+
 	const lines = message
 		.split(/\r?\n/)
 		.map((l) => `- ${l}`)
-		.join("\n");
+		.join(eol);
 
 	// ¿Hay bloque [Sin Publicar]? Plegarlo: la cabecera pasa a [version] - date
 	// y el mensaje entra como primera bala del bloque (orden newest-on-top).
 	const sinPublicar = content.indexOf("## [Sin Publicar]");
 	if (sinPublicar !== -1) {
 		const lineEnd = content.indexOf("\n", sinPublicar) + 1;
-		const folded = `## [${version}] - ${date}\n${lines}\n`;
+		const folded = `## [${version}] - ${date}${eol}${lines}${eol}`;
 		await fs.writeFile(
 			CHANGELOG_FILE,
 			content.slice(0, sinPublicar) + folded + content.slice(lineEnd),
@@ -166,7 +171,7 @@ async function addToChangelog(version, message, date) {
 	// "All notable changes…" y troceaba la cabecera.
 	const firstVersion = content.indexOf("\n## [");
 	const insertAt = firstVersion === -1 ? content.length : firstVersion + 1;
-	const entry = `## [${version}] - ${date}\n${lines}\n\n`;
+	const entry = `## [${version}] - ${date}${eol}${lines}${eol}${eol}`;
 	await fs.writeFile(
 		CHANGELOG_FILE,
 		content.slice(0, insertAt) + entry + content.slice(insertAt),
@@ -201,7 +206,17 @@ async function main() {
   console.log("\nActualizando changelog:");
   await addToChangelog(newVersion, message, todayISO());
 
-  await runScript("package");
+  // Si el empaquetado falla, la versión ya quedó escrita en package.json, en los
+  // 14 .toc y en el CHANGELOG: ese número queda "quemado" y no se puede reutilizar
+  // (regla de la casa). Se dice con claridad en vez de soltar un error genérico.
+  try {
+    await runScript("package");
+  } catch (err) {
+    console.error(`\n✗ Falló el empaquetado: ${String(err.message ?? err).split("\n")[0]}`);
+    console.error(`  La versión ${newVersion} ya quedó escrita en package.json, en los .toc y en el CHANGELOG.`);
+    console.error(`  No reutilices ese número: corrige el problema y saca una versión nueva.`);
+    process.exit(1);
+  }
   // update.mjs escribe en la carpeta de instalación de WoW (autodetectada;
   // WOW_ROOT la fuerza si está en una ruta rara): si falla (EPERM/EACCES),
   // el release NO se aborta — los zips ya están en packages/ y la instalación
@@ -214,9 +229,13 @@ async function main() {
   }
 
   console.log(`\n¡Release ${newVersion} completado!`);
-  console.log(`  Sube a CurseForge:`);
-  console.log(`    packages/Bosses_${newVersion.replace(/\./g, "_")}_retail.zip  (retail + Classic)`);
+  console.log(`  Zips:`);
+  console.log(`    packages/Bosses_${newVersion.replace(/\./g, "_")}_retail.zip  (retail 12.1.5)`);
   console.log(`    packages/Bosses_${newVersion.replace(/\./g, "_")}_forever.zip (WoW Forever 1.60.1)`);
+  console.log(`  Para subirlos a CurseForge, desde la raíz del repo:`);
+  console.log(`    node publicar.mjs             → ensayo: dice qué haría, sin subir nada`);
+  console.log(`    node publicar.mjs --publicar   → sube de verdad (las dos líneas)`);
+  console.log(`  Un número de versión publicado no se reutiliza jamás (en retail y en forever por separado).`);
 }
 
 main().catch((err) => {

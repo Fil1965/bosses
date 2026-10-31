@@ -653,29 +653,99 @@ local ajustarScrollAlerta; -- declaración adelantada: ajustarAlturaAlerta la ll
 local interfazCliente = select(4, GetBuildInfo());
 local clienteModerno = type(interfazCliente) == "number" and interfazCliente >= 90000;
 
--- Botón con icono: en retail, atlas del juego; en clásicos, textura
--- clásica; si no hay ninguna, texto ASCII (siempre en la fuente).
-local function botonIcono(parent, tam, atlas, textura, texto, tooltip, onClick)
+-- ¿Existe la ruta en ESTE cliente? GetFileIDFromPath (presente en MoP Classic
+-- 50504 — BagBrother lo usa ahí) devuelve nil si el archivo no está en el
+-- almacenamiento local (CASC). GetTexture NO sirve como prueba: devuelve la
+-- ruta asignada aunque el archivo no exista.
+local function rutaExiste(ruta)
+	if type(GetFileIDFromPath) == "function" then
+		return GetFileIDFromPath(string.gsub(ruta, "\\", "/")) ~= nil;
+	end
+	return true;
+end
+
+-- Texturas clásicas: la flecha de la barra de scroll y Plus/Minus existen en
+-- los clientes clásicos confirmados; de la X de cierre NINGUNA ruta está
+-- garantizada (UI-PanelCloseButton-Up no llega a existir en el CASC del MoP
+-- Classic 5.5.x — se comprobó en juego: el resto de iconos sí, el aspa no).
+-- Cada botón PRUEBA SUS CANDIDATOS EN ORDEN con rutaExiste y, si fallan
+-- todos, muestra su texto ASCII de respaldo (× y ASCII son seguros en las
+-- fuentes del juego; ◀ ▶ ▴ ▾ 🔒 salen como cajitas).
+local TEX_X_CERRAR    = "Interface\\Buttons\\UI-PanelCloseButton-Up";
+local TEX_X_MINIMIZE  = "Interface\\Buttons\\UI-Panel-MinimizeButton-Up";
+local TEX_FLECHA_ARR  = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up";
+local TEX_FLECHA_ABA  = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up";
+local TEX_MAS         = "Interface\\Buttons\\UI-PlusButton-UP";
+local TEX_MENOS       = "Interface\\Buttons\\UI-MinusButton-Up";
+local TEX_CANDADO_AB  = "Interface\\Buttons\\LockButton-Unlocked-Up";
+local TEX_CANDADO_CE  = "Interface\\Buttons\\LockButton-Locked-Up";
+
+-- Giro del muestreo (SetTexCoord de 8 args: UL, LL, UR, LR). La flecha
+-- "arriba" de la barra de scroll se gira a derecha/abajo/izquierda. OJO: un
+-- SetTexCoord(0, 1, 0, 1) de 4 args es un rectángulo degenerado (ancho cero)
+-- y deja la textura INVISIBLE aunque la ruta exista (bug de 1.0.18 en Classic).
+local TEX_GIRO = {
+	normal    = {0, 0, 0, 1, 1, 0, 1, 1},
+	derecha   = {1, 0, 1, 1, 0, 0, 0, 1},
+	abajo     = {1, 1, 1, 0, 0, 1, 0, 0},
+	izquierda = {0, 1, 0, 0, 1, 1, 1, 0},
+};
+local function girarTex(tex, giro)
+	local c = TEX_GIRO[giro or "normal"] or TEX_GIRO.normal;
+	tex:SetTexCoord(c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]);
+end
+
+-- Aplica el estado clásico de un botón con icono: prueba las rutas de
+-- clasico[estado] en orden y se queda con la primera que exista en el
+-- cliente; si ninguna existe, oculta la textura y muestra textos[estado].
+local function fijarEstadoIcono(btn, estado)
+	if btn == nil or clienteModerno then return; end
+	local tex = btn.__texIcono;
+	local cand = btn.__clasico and btn.__clasico[estado];
+	local puesto = false;
+	if tex ~= nil and type(cand) == "table" then
+		for _, c in ipairs(cand) do
+			if type(c[1]) == "string" and rutaExiste(c[1]) then
+				tex:SetTexture(c[1]);
+				girarTex(tex, c[2]);
+				tex:Show();
+				puesto = true;
+				break;
+			end
+		end
+	end
+	if tex ~= nil and not puesto then tex:Hide(); end
+	local t = btn.__textos and btn.__textos[estado];
+	if t ~= nil then
+		btn:SetNormalFontObject("GameFontHighlight");
+		btn:SetText(puesto and "" or t);
+	end
+end
+
+-- Botón con icono: en retail (build >= 90000), atlas vectorial del juego. En
+-- los clientes clásicos, la primera ruta de clasico[1] que exista en el
+-- cliente: clasico = { [estado] = { {ruta, giro}, ... } }. Si ninguna existe,
+-- texto ASCII de textos[estado] (la fuente del juego no tiene esos glifos y
+-- salen como cajitas).
+local function botonIcono(parent, tam, atlas, clasico, textos, tooltip, onClick)
 	local btn = CreateFrame("Button", nil, parent);
 	btn:SetSize(tam, tam);
 	local tex = btn:CreateTexture(nil, "OVERLAY");
 	tex:SetSize(tam - 2, tam - 2);
 	tex:SetPoint("CENTER");
+	btn.__texIcono = tex;
+	btn.__clasico = clasico;
+	btn.__textos = textos;
 	if clienteModerno and atlas ~= nil then
 		tex:SetAtlas(atlas);
-	elseif textura ~= nil then
-		tex:SetTexture(textura);
-		tex:SetTexCoord(0, 1, 0, 1);
+	else
+		fijarEstadoIcono(btn, 1);
 	end
 	btn:SetNormalTexture(tex);
 	local hi = btn:CreateTexture(nil, "HIGHLIGHT");
 	hi:SetAllPoints();
 	hi:SetColorTexture(1, 1, 1, 0.12);
 	btn:SetHighlightTexture(hi);
-	if texto ~= nil and not (clienteModerno and atlas ~= nil) then
-		btn:SetNormalFontObject("GameFontHighlight");
-		btn:SetText(texto);
-	end
 	if tooltip ~= nil then
 		btn:SetScript("OnEnter", function(self)
 			if GameTooltip ~= nil then
@@ -693,7 +763,6 @@ local function botonIcono(parent, tam, atlas, textura, texto, tooltip, onClick)
 	end
 	return btn;
 end
-
 -- Ancho útil del texto dentro del frame (margen izdo+dcho = 16+16)
 local function anchoTextoAlerta()
 	if alertaFrame == nil then return 328; end
@@ -734,7 +803,7 @@ local function aplicarColapso()
 				tex:SetAtlas(colapsado and "auctionhouse-ui-dropdown-arrow-down" or "auctionhouse-ui-dropdown-arrow-up");
 			end
 		else
-			alertaFrame.colapsarBtn:SetText(colapsado and "v" or "^");
+			fijarEstadoIcono(alertaFrame.colapsarBtn, colapsado and 2 or 1);
 		end
 	end
 	ajustarAlturaAlerta();
@@ -767,11 +836,7 @@ local function aplicarCandado()
 				texCandado:SetVertexColor(1, 0.95, 0.7);
 			end
 		else
-			if bloqueado then
-				texCandado:SetTexture("Interface\\Buttons\\LockButton-Locked-Up");
-			else
-				texCandado:SetTexture("Interface\\Buttons\\LockButton-Unlocked-Up");
-			end
+			fijarEstadoIcono(alertaFrame.candadoBtn, bloqueado and 2 or 1);
 		end
 	end
 end
@@ -896,13 +961,13 @@ function salidaEnPantalla(linea, nueva)
 		grip:SetPoint("BOTTOMRIGHT", alertaFrame, "BOTTOMRIGHT", 1, 1);
 		local gripTex = grip:CreateTexture(nil, "OVERLAY");
 		gripTex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up");
-		gripTex:SetTexCoord(0, 1, 0, 1);
+		girarTex(gripTex);
 		gripTex:SetPoint("BOTTOMLEFT", grip, 0, 1);
 		gripTex:SetPoint("TOPRIGHT", grip, -1, 0);
 		grip:SetNormalTexture(gripTex);
 		local gripHi = grip:CreateTexture(nil, "OVERLAY");
 		gripHi:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight");
-		gripHi:SetTexCoord(0, 1, 0, 1);
+		girarTex(gripHi);
 		gripHi:SetPoint("BOTTOMLEFT", grip, 0, 1);
 		gripHi:SetPoint("TOPRIGHT", grip, -1, 0);
 		grip:SetHighlightTexture(gripHi);
@@ -977,9 +1042,13 @@ function salidaEnPantalla(linea, nueva)
 		end);
 		-- Botón X de cierre (además de la tecla ESC). En retail usamos el
 		-- atlas "RedButton-Exit" del juego (la X roja oficial, la misma que
-		-- usan las ventanas nativas); en los clientes clásicos, la textura
-		-- clásica "UI-PanelCloseButton-Up".
-		local cerrar = botonIcono(alertaFrame, 18, "RedButton-Exit", "Interface\\Buttons\\UI-PanelCloseButton-Up", nil, nil, function()
+		-- usan las ventanas nativas); en los clásicos, la primera de las dos
+		-- texturas clásicas de aspa que exista en el cliente y, si no existe
+		-- ninguna, una "x" en fuente (UI-PanelCloseButton-Up no llega a
+		-- existir en el CASC del MoP Classic 5.5.x: el aspa quedó vacía en
+		-- la prueba del 2026-10-31 — la plantilla clásica UIPanelCloseButton
+		-- usa la serie UI-Panel-MinimizeButton-*).
+		local cerrar = botonIcono(alertaFrame, 18, "RedButton-Exit", { { {TEX_X_CERRAR}, {TEX_X_MINIMIZE} } }, { "x" }, nil, function()
 			if alertaOcultar ~= nil then
 				alertaOcultar:Cancel();
 				alertaOcultar = nil;
@@ -988,27 +1057,25 @@ function salidaEnPantalla(linea, nueva)
 		end);
 		cerrar:SetPoint("TOPRIGHT", -6, -6);
 		-- Fila de botones de la cabecera (1.0.18): historial, colapsar y
-		-- candado. Iconos del juego: en retail, atlases vectoriales
-		-- (common-icon-backarrow / forwardarrow, communities-icon-lock,
-		-- auctionhouse-ui-dropdown-arrow-up); en los clásicos, texturas
-		-- clásicas o ASCII (la fuente del juego no tiene ◀ ▶ ▴ 🔒 y salían
-		-- como cajitas "[]" — fallo del 2026-10-31).
-		local histPrev = botonIcono(alertaFrame, 18, "common-icon-backarrow", nil, "<", L["Previous"], function()
+		-- candado. En retail, atlases vectoriales del juego; en los clásicos,
+		-- la primera textura de la lista que exista en el cliente (verificada
+		-- con GetFileIDFromPath) y, si no hay ninguna, texto ASCII de respaldo.
+		local histPrev = botonIcono(alertaFrame, 18, "common-icon-backarrow", { { {TEX_FLECHA_ARR, "izquierda"} } }, { "<" }, L["Previous"], function()
 			navegarHistorial(-1);
 		end);
 		histPrev:SetPoint("TOPRIGHT", cerrar, "TOPLEFT", -4, 0);
 		alertaFrame.histPrev = histPrev;
-		local histNext = botonIcono(alertaFrame, 18, "common-icon-forwardarrow", nil, ">", L["Next"], function()
+		local histNext = botonIcono(alertaFrame, 18, "common-icon-forwardarrow", { { {TEX_FLECHA_ARR, "derecha"} } }, { ">" }, L["Next"], function()
 			navegarHistorial(1);
 		end);
 		histNext:SetPoint("RIGHT", histPrev, "LEFT", -2, 0);
 		alertaFrame.histNext = histNext;
-		local colapsarBtn = botonIcono(alertaFrame, 18, "auctionhouse-ui-dropdown-arrow-up", nil, "^", L["Collapse"], function()
+		local colapsarBtn = botonIcono(alertaFrame, 18, "auctionhouse-ui-dropdown-arrow-up", { { {TEX_FLECHA_ARR}, {TEX_MENOS} }, { {TEX_FLECHA_ABA}, {TEX_MAS} } }, { "^", "v" }, L["Collapse"], function()
 			alternarColapso();
 		end);
 		colapsarBtn:SetPoint("RIGHT", histNext, "LEFT", -2, 0);
 		alertaFrame.colapsarBtn = colapsarBtn;
-		local candadoBtn = botonIcono(alertaFrame, 18, "communities-icon-lock", "Interface\\Buttons\\LockButton-Unlocked-Up", nil, L["Lock"], function()
+		local candadoBtn = botonIcono(alertaFrame, 18, "communities-icon-lock", { { {TEX_CANDADO_AB} }, { {TEX_CANDADO_CE} } }, { "U", "L" }, L["Lock"], function()
 			alternarCandado();
 		end);
 		candadoBtn:SetPoint("RIGHT", colapsarBtn, "LEFT", -2, 0);

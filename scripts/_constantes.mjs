@@ -54,4 +54,27 @@ export const LINEAS = [
 		carpeta: "_forever_",
 		packs: ["Bosses_Forever"],
 	},
+	{
+		// SOLO INSTALACIÓN (zip: false): el core y los packs de retail ya declaran
+		// 50504 (MoP Classic), así que el zip de retail sirve; no se genera un zip
+		// classic duplicado. `npm run update` instala aquí el mismo conjunto que
+		// en retail (si el cliente no existe en WOW_ROOT, instalarLinea lo omite).
+		id: "classic",
+		carpeta: "_classic_",
+		zip: false,
+		packs: [
+			"Bosses_Vanilla",
+			"Bosses_TBC",
+			"Bosses_WotLK",
+			"Bosses_Cata",
+			"Bosses_MoP",
+			"Bosses_WoD",
+			"Bosses_Legion",
+			"Bosses_BfA",
+			"Bosses_Shadowlands",
+			"Bosses_Dragonflight",
+			"Bosses_TWW",
+			"Bosses_Midnight",
+		],
+	},
 ];

@@ -105,7 +105,11 @@ async function main() {
   const version = await readPackageVersion();
   const arg = process.argv.slice(2).find((a) => a.startsWith("--solo="));
   const solo = arg ? arg.slice("--solo=".length) : null;
-  const lineas = solo ? LINEAS.filter((l) => l.id === solo) : LINEAS;
+  // zip: false = líneas de solo-instalación (classic reutiliza el zip de
+  // retail); no se empaquetan salvo que se pidan explícitamente con --solo=.
+  const lineas = solo
+    ? LINEAS.filter((l) => l.id === solo)
+    : LINEAS.filter((l) => l.zip !== false);
   if (!lineas.length) {
     console.error(`Línea desconocida: ${solo} (usa retail o forever)`);
     process.exit(1);

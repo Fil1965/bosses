@@ -140,3 +140,38 @@ Guía del proyecto para asistentes de código. **Bosses** es un addon de World o
 
 - **Búsquedas web solo con permiso previo** (regla del propietario, 2026-09): no lanzar `web_search` ni ninguna otra consulta a internet sin pedir permiso al usuario ANTES y esperar su confirmación. Aplica también al contraste de APIs vía `Gethe/wow-ui-source` o Wowhead: si hace falta verificar algo por web, preguntar primero.
 - **Regenerar el zip: preguntar antes de rehacer la misma versión** (regla del propietario, 2026-09): si hay que reconstruir un paquete (`npm run package`) de una versión que ya existe —y más aún si pudo publicarse ya a CurseForge— preguntar ANTES si se rehace el mismo número de versión o se incrementa (patch vía `npm run release -- "mensaje"`); solo si el zip aún no fue publicado se asume la regeneración con el mismo número.
+
+## Publicar en CurseForge
+
+Las herramientas de publicación **no están en este repo**: viven en el workspace principal, en
+`..\_tools\curseforge\` (fuera de todo repo git, para que el token no acabe en un commit).
+
+| | |
+|---|---|
+| Publicador | `..\_tools\curseforge\publish.mjs` (lee el token de `.env` y la config de `publish.json`) |
+| Manual de la API | `..\_tools\curseforge\README.md` — cómo se sube de verdad y qué trampas tiene |
+| Este repo | `publicar.mjs` — un atajo que busca el publicador hacia arriba y lo llama |
+
+```bash
+node publicar.mjs             # ENSAYO: dice qué haría, sin subir nada
+node publicar.mjs --publicar   # sube de verdad
+```
+
+**Este proyecto en CurseForge:** slug `bosses` · projectId `1718012` · **dos** zips, porque hay
+**una release por línea**: `packages\Bosses_<v>_retail.zip` (cliente retail 12.1.5) y
+`packages\Bosses_<v>_forever.zip` (WoW Forever 1.60.1). Los genera `npm run package`.
+**Classic no tiene release prevista**: la línea retail declara solo `120105`.
+
+**Antes de subir, siempre:**
+1. `npm run release -- "mensaje"` → bump + sección del `CHANGELOG.md` + los dos zips.
+2. `node publicar.mjs` (ensayo) y **léete** lo que dice: versión, clientes, changelog de cada línea
+   y si algún zip está más viejo que el código.
+3. Solo con el visto bueno: `node publicar.mjs --publicar`.
+
+**Reglas que no se saltan:**
+- Un número de versión publicado **no se reutiliza jamás** (y aplica a las **dos** líneas: retail y
+  forever van por separado).
+- **No se regenera** un zip que ya esté subido: se sube una versión nueva.
+- Los tags de cliente de CurseForge se actualizan **en cada release** (espejo del `## Interface`).
+- El token **no** se copia a este repo ni a ningún fichero que se pueda commitear.
+- **Pregunta antes de publicar.** Una subida es pública e inmediata.
