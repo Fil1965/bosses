@@ -65,6 +65,7 @@ Bosses объясняет, как устроен бой с боссом — в �
 ## Хорошо знать
 
 - Родился как *Boses* в 2011; ветеран семьи: попробуйте также **[Nas](https://www.curseforge.com/wow/addons/nas)** (автоматические приветствия) и **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** (автоматизация торговцев). На другом конце спектра — убрать спам из чата — посмотрите **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)**.
+- Тоже из семейства: **[Kudos](https://www.curseforge.com/wow/addons/kudos)** (помнит, с кем вы играли, с вашими оценками и заметками) и **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** (то же определение спама, в виде дополнения к BadBoy).
 - Работает на **retail (Midnight 12.1)** и **Classic**: MoP Classic, TBC Classic, Classic Era и **WoW Forever (1.60.1, Classic+)**
 - В репозитории живёт и локальный **веб-редактор** для доводки паков (инструмент разработчика, запуск локально: `npm start`)
 - Полностью в духе политики аддонов Modern: информация под вашим контролем, никакой автоматики боя

@@ -64,6 +64,7 @@ Das zugehörige **GitHub-Projekt** enthält den vollständigen Changelog, die Ab
 ## Gut zu wissen
 
 - Geboren als *Boses* im Jahr 2011; der Veteran der Familie: probieren Sie auch **[Nas](https://www.curseforge.com/wow/addons/nas)** (automatische Begrüßungen) und **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** (Automatisierung für Händler). Am anderen Ende des Spektrums – Spam aus deinem Chat entfernen – findest du unter **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)**.
+- Ebenfalls aus der Familie: **[Kudos](https://www.curseforge.com/wow/addons/kudos)** (merkt sich, mit wem du gespielt hast, mit deinen Bewertungen und Notizen) und **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** (dieselbe Spam-Erkennung als Begleitmodul für BadBoy).
 - Läuft auf **Retail (Midnight 12.1)** und **Classic**: MoP Classic, TBC Classic, Classic Era und **WoW Forever (1.60.1, Classic+)**
 - Das Repository enthält auch einen lokalen **Web-Editor** zum Nachziehen der Datenpakete (Entwicklerwerkzeug; lokal mit `npm start`)
 - Voll in Übereinstimmung mit der Add-on-Richtlinie von Modern: Informationen unter Ihrer Kontrolle, niemals Kampfautomatisierung

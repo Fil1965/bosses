@@ -65,6 +65,7 @@ The companion **GitHub project** carries the full changelog, coverage checklists
 ## Good to know
 
 - Born as *Boses* in 2011; the veteran of the family: also try **[Nas](https://www.curseforge.com/wow/addons/nas)** (automatic greetings) and **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** (merchant automation). For the other end of the spectrum — keeping spam out of your chat — see **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)**.
+- Part of the family: **[Kudos](https://www.curseforge.com/wow/addons/kudos)** (remembers who you played with, with your own ratings and notes) and **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** (the same spam detection, as a companion for BadBoy).
 - Runs on **retail (Midnight 12.1)** and **Classic**: MoP Classic, TBC Classic, Classic Era and **WoW Forever (1.60.1, Classic+)**
 - The repository also carries a local **web editor** for fine-tuning the data packs (developer tool, run locally with `npm start`)
 - Fully in line with Modern's addon policy: information under your control, never combat automation
