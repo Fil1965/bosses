@@ -33,12 +33,16 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** Nombre del proyecto en `_tools/curseforge/publish.json`. */
 const PROYECTO = 'Bosses';
 
-/** Sube directorios hasta 5 niveles buscando el publicador del workspace principal. */
+/** Sube directorios hasta 5 niveles buscando el publicador del workspace principal.
+ *  Se aceptan las dos ubicaciones que ha tenido: <raíz>/_tools/curseforge/ y
+ *  <raíz>/_WOW/_tools/curseforge/ (ubicación actual). */
 function buscarPublicador() {
 	let dir = HERE;
 	for (let i = 0; i < 5; i++) {
 		const p = path.join(dir, '_tools', 'curseforge', 'publish.mjs');
 		if (fs.existsSync(p)) return p;
+		const wow = path.join(dir, '_WOW', '_tools', 'curseforge', 'publish.mjs');
+		if (fs.existsSync(wow)) return wow;
 		const padre = path.dirname(dir);
 		if (padre === dir) break;
 		dir = padre;

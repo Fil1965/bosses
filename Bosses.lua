@@ -54,6 +54,7 @@ local ADDON_NAME = "Bosses";
 local unpackArgs = table.unpack or unpack;
 
 local settingsCategory = nil;
+local settingsFrame = nil; -- ventana de opciones de la casa (dos casas, 28/11/2026)
 local canalChecks = nil;
 local firmaCheck = nil;
 local langChecks = nil;
@@ -1183,19 +1184,36 @@ function salidaEnPantalla(linea, nueva)
 			end
 		end);
 		alertaFrame.nombre = nombre;
-		-- Divisoria dorada fina bajo el nombre
+		-- Divisoria dorada fina bajo el nombre. Con el ascensor de la casa
+		-- (lib 12.1.005, «adelante con todo»): el raíl ocupa la franja de la
+		-- derecha (empuje 24 desde el borde del scroll), así que la
+		-- divisoria termina antes de pisarlo; sin lib termina donde siempre.
+		local pmlAlerta = rawget(_G, "PMING_LIB");
+		local conAscensorAlerta = type(pmlAlerta) == "table"
+			and type(pmlAlerta.applyScrollBar) == "function";
 		local divisor = alertaFrame:CreateTexture(nil, "OVERLAY");
 		divisor:SetColorTexture(1, 0.85, 0.4, 0.55);
 		divisor:SetHeight(1);
 		divisor:SetPoint("TOPLEFT", nombre, "BOTTOMLEFT", 0, -6);
-		divisor:SetPoint("RIGHT", -16, 0);
+		divisor:SetPoint("RIGHT", conAscensorAlerta and -34 or -16, 0);
 		alertaFrame.divisor = divisor;
 		-- Cuerpo dentro de un ScrollFrame (1.0.18): alto con tope y rueda de
 		-- ratón; el texto conserva el marcado del pack y los links.
 		-- OJO: el alto del scrollChild lo fija ajustarScrollAlerta() con la
 		-- altura real del texto; si se deja a 1 px el ScrollFrame recorta el
 		-- texto y el cuerpo sale VACÍO (fallo del 2026-10-31).
-		local scroll = CreateFrame("ScrollFrame", nil, alertaFrame, "UIPanelScrollFrameTemplate");
+		--
+		-- Con la lib: scrollframe PLANO (como el panel de opciones desde la
+		-- 12.1.004 — sin barra de Blizzard detrás) y el ascensor de la casa
+		-- pintado en la franja muerta de la derecha (el ancho del cuerpo no
+		-- cambia: el texto acaba donde acabo). Sin lib: la barra de Blizzard
+		-- de siempre.
+		local scroll;
+		if conAscensorAlerta then
+			scroll = CreateFrame("ScrollFrame", nil, alertaFrame);
+		else
+			scroll = CreateFrame("ScrollFrame", nil, alertaFrame, "UIPanelScrollFrameTemplate");
+		end
 		scroll:SetPoint("TOPLEFT", divisor, "BOTTOMLEFT", 0, -8);
 		scroll:SetPoint("BOTTOMRIGHT", -30, 24); -- deja sitio al pie con botones
 		scroll:EnableMouseWheel(true);
@@ -1204,8 +1222,22 @@ function salidaEnPantalla(linea, nueva)
 			if barra ~= nil then
 				local paso = barra:GetHeight() > 0 and (barra:GetHeight() * 0.2) or 20;
 				barra:SetValue(barra:GetValue() - delta * paso);
+			else
+				-- Vía con lib: scrollframe plano, sin barra — directo (el
+				-- mismo 20 % del alto por muesca que con la barra).
+				local top = self:GetVerticalScrollRange() or 0;
+				local pos = (self:GetVerticalScroll() or 0) - delta * ((self:GetHeight() or 0) * 0.2);
+				if pos < 0 then pos = 0 end;
+				if pos > top then pos = top end;
+				self:SetVerticalScroll(pos);
 			end
 		end);
+		if conAscensorAlerta then
+			-- El ascensor de la casa: llamarlo ANTES de crear el contenido.
+			-- Empuje 24: el raíl va pegado al borde del scroll (sin pisar el
+			-- texto, que ya no lo alcanza) en la franja muerta.
+			pcall(pmlAlerta.applyScrollBar, scroll, { x = 24 });
+		end
 		local scrollChild = CreateFrame("Frame", nil, scroll);
 		scrollChild:SetSize(anchoTextoAlerta() - 4, 1);
 		scroll:SetScrollChild(scrollChild);
@@ -2745,29 +2777,90 @@ local function setDebug(value)
 end
 
 local function createSettingsPanel()
-	local frame = CreateFrame("Frame", "BossesSettingsPanel");
-	frame:SetSize(420, 620); -- alto fijo del canvas; el contenido scrollea dentro (1.0.18: la sección del frame de alerta desbordaba el alto)
-	local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate");
-	scroll:SetPoint("TOPLEFT", 4, -4);
-	scroll:SetPoint("BOTTOMRIGHT", -24, 4);
+	-- Ventana de la casa en DOS CASAS (28/11/2026): la MISMA frame vive
+	-- flotante (abierta por minimapa/menú/slash vía openSettings) y registrada
+	-- como lienzo en Configuración → AddOns. Con la lib el esqueleto es
+	-- PMING_LIB.mkWindow (plantilla BasicFrameTemplate, foto de piezas y cuero
+	-- por padre: en el pane pintará plano, SIN fondo/X/bordes) y el cierre con
+	-- ESC llega via UISpecialFrames; sin lib, el frame plano de siempre.
+	local conLib = (_G.PMING_LIB ~= nil and _G.PMING_LIB.mkWindow ~= nil);
+	local frame;
+	if conLib then
+		frame = _G.PMING_LIB.mkWindow("BossesSettingsPanel", "Bosses", 440, 620,
+			{ rotulo = "Bosses" });
+	else
+		frame = CreateFrame("Frame", "BossesSettingsPanel");
+		frame:SetSize(440, 620); -- alto fijo del canvas; el contenido scrollea dentro (1.0.18: la sección del frame de alerta desbordaba el alto)
+	end
+	-- Ventana un poco más ancha (420→440, nota del dueño 28/11): el ascensor
+	-- de la casa (24 px) es más ancho que el de Blizzard y a 420 se comía el
+	-- texto de las opciones de la derecha.
+	local conAscensor = conLib and _G.PMING_LIB.applyScrollBar ~= nil;
+	local scroll;
+	if conAscensor then
+		-- ScrollFrame PLANO, SIN la plantilla de Blizzard: el ascensor lo
+		-- pinta la lib encima y así NO EXISTE ninguna barra de Blizzard
+		-- detrás (la plantilla la crea ella sola y en 12.x se seguía viendo
+		-- colarse por detrás del raíl de la casa, nota del dueño 28/11).
+		-- Las listas de Kudos ya usan scrollframes planos (crearLista):
+		-- mismo patrón de la casa.
+		scroll = CreateFrame("ScrollFrame", nil, frame);
+	else
+		scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate");
+	end
+	if conLib then
+		-- Con cuero de plantilla el contenido baja bajo la barra del título
+		-- (y respeta el aro inferior al terminar). Los -26 del borde derecho
+		-- reservan la columna del ascensor de la casa (24 px): con el empuje
+		-- 24 de applyScrollBar el raíl va pegado al borde del scroll (sin
+		-- pisar el texto) y a 2 px del cuero de la ventana (28/11: más a la
+		-- derecha, como pidió el dueño).
+		scroll:SetPoint("TOPLEFT", 10, -30);
+		scroll:SetPoint("BOTTOMRIGHT", -26, 10);
+	else
+		scroll:SetPoint("TOPLEFT", 4, -4);
+		scroll:SetPoint("BOTTOMRIGHT", -24, 4);
+	end
 	scroll:EnableMouseWheel(true);
 	scroll:SetScript("OnMouseWheel", function(self, delta)
 		local barra = self.ScrollBar;
 		if barra ~= nil then
+			-- Vía sin lib: la barra de Blizzard (visible) sigue mandando.
 			local paso = barra:GetHeight() > 0 and (barra:GetHeight() * 0.2) or 20;
 			barra:SetValue(barra:GetValue() - delta * paso);
+		else
+			-- Vía con lib: scrollframe plano, sin barra — se scrollea directo
+			-- (el mismo 20 % del alto por muesca que con la barra de Blizzard).
+			local top = self:GetVerticalScrollRange() or 0;
+			local pos = (self:GetVerticalScroll() or 0) - delta * ((self:GetHeight() or 0) * 0.2);
+			if pos < 0 then pos = 0 end;
+			if pos > top then pos = top end;
+			self:SetVerticalScroll(pos);
 		end
 	end);
+	if conAscensor then
+		-- El ascensor de la casa (lib 12.1.004): misma vista que las listas
+		-- de Kudos (pista oscura + flechas TGA de la lib + pulgar arrastrable).
+		-- Llamarla ANTES de crear el contenido. Empuje 24: el raíl va PEGADO
+		-- al borde derecho del scroll, fuera del área de texto, y queda a 2 px
+		-- del cuero.
+		pcall(_G.PMING_LIB.applyScrollBar, scroll, { x = 24 });
+	end
 	local cont = CreateFrame("Frame", nil, scroll);
 	cont:SetSize(390, 1); -- el alto se fija al final con el último y usado
 	scroll:SetScrollChild(cont);
 
-	local titulo = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge");
-	titulo:SetPoint("TOPLEFT", 10, -12);
-	titulo:SetText("Bosses");
+	if conLib then
+		-- Título de la ventana ya pintado por la plantilla (TitleText): el
+		-- rótulo repetido dentro del contenido queda redundante.
+	else
+		local titulo = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge");
+		titulo:SetPoint("TOPLEFT", 10, -12);
+		titulo:SetText("Bosses");
+	end
 
 	local subtitulo = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-	subtitulo:SetPoint("TOPLEFT", titulo, "BOTTOMLEFT", 0, -4);
+	subtitulo:SetPoint("TOPLEFT", 10, -14);
 	subtitulo:SetText(L["Select output channel"]);
 
 	canalChecks = {};
@@ -2778,7 +2871,7 @@ local function createSettingsPanel()
 	-- Canal de salida en 2 columnas (petición del dueño): AUTO|GUILD arriba,
 	-- LOCAL|FRAME debajo — una casilla por línea desperdiciaba la mitad del
 	-- panel. Columna 1 en x=190: "Frame de alerta (solo tú)" es el rótulo más
-	-- largo y cabe con margen en el ancho 420.
+	-- largo y cabe con margen en el ancho 440.
 	for i, d in ipairs(defs) do
 		local key, label = d[1], d[2];
 		local col = (i - 1) % 2;
@@ -2818,7 +2911,7 @@ local function createSettingsPanel()
 	y = y - 28;
 
 	-- Idiomas en 3 columnas (petición del dueño): 9 casillas en 3 filas —
-	-- columnas en x=0/124/248, todos los rótulos caben con el ancho 420.
+	-- columnas en x=0/124/248, todos los rótulos caben con el ancho 440.
 	for i, d in ipairs(idiomas) do
 		local key, label = d[1], d[2];
 		local col = (i - 1) % 3;
@@ -2856,6 +2949,10 @@ local function createSettingsPanel()
 	debugCheck:SetScript("OnClick", function(self) setDebug(self:GetChecked() and true or false); end);
 	y = y - 58;
 
+	-- Botonera en UNA fila (28/11): «Vaciar registro» y «Editor» compartían
+	-- cada uno su fila de 30 px y el tramo casilla de depuración → «Frame de
+	-- alerta» se veía como aire muerto (nota del dueño en la ventana
+	-- flotante). 220 + 8 + 160 = 388 px, dentro de los 390 del contenido.
 	local vaciarBtn = CreateFrame("Button", nil, cont, "UIButtonTemplate");
 	vaciarBtn:SetPoint("TOPLEFT", 0, y - 2);
 	vaciarBtn:SetSize(220, 24);
@@ -2866,10 +2963,11 @@ local function createSettingsPanel()
 	end);
 	y = y - 30;
 
-	-- Editor de explicaciones in-game (las notas del usuario)
+	-- Editor de explicaciones in-game (las notas del usuario; comparte la
+	-- fila de la botonera por geometría, no porque sea de Depuración)
 	local editarBtn = CreateFrame("Button", nil, cont, "UIButtonTemplate");
-	editarBtn:SetPoint("TOPLEFT", 0, y - 2);
-	editarBtn:SetSize(220, 24);
+	editarBtn:SetPoint("LEFT", vaciarBtn, "RIGHT", 8, 0);
+	editarBtn:SetSize(160, 24);
 	editarBtn:SetText(L["MenuEditor"]);
 	editarBtn:SetScript("OnClick", function()
 		local idEditor = npcIdFromUnit("target");
@@ -2879,7 +2977,6 @@ local function createSettingsPanel()
 			escribir("|cff33ff99Bosses|r: " .. L["EditorSinTarget"]);
 		end
 	end);
-	y = y - 30;
 
 	-- Frame de alerta (1.0.18) ----------------------------------------------
 	local subtitulo5 = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
@@ -2989,18 +3086,61 @@ local function createSettingsPanel()
 
 	cont:SetHeight(math.max(300, -y + 24)); -- alto real del contenido para el scroll
 
-	local category = Settings.RegisterCanvasLayoutCategory(frame, "Bosses");
-	Settings.RegisterAddOnCategory(category);
-	settingsCategory = category;
+	settingsFrame = frame;
 
+	-- Registro del lienzo en Configuración → AddOns, robusto entre flavors
+	-- (pcall + guardas: en un cliente sin la Settings API se sale sin página
+	-- y la ventana flotante queda como única superficie).
+	if type(Settings) == "table" and Settings.RegisterCanvasLayoutCategory ~= nil
+		and Settings.RegisterAddOnCategory ~= nil then
+		local okC, cat = pcall(Settings.RegisterCanvasLayoutCategory, frame, "Bosses");
+		if okC and cat ~= nil then
+			if pcall(Settings.RegisterAddOnCategory, cat) then
+				settingsCategory = cat;
+			end
+		end
+	end
+
+	-- Las casillas arrancan sincronizadas con la configuración.
 	syncCanalChecks();
 	syncFirmaCheck();
 	syncLanguageChecks();
 	syncAutoEncCheck();
 	syncDebugCheck();
+
+	-- El frame nace visible por defecto: se construye pronto (ADDON_LOADED,
+	-- registro del lienzo) y debe quedar oculto hasta que se abra.
+	frame:Hide();
 end
 
 local function openSettings()
+	-- Ventana de la casa (28/11/2026): abrir la NUESTRA en modo flotante —
+	-- se puede en combate (solo la API de Settings está vetada, no Show) y
+	-- da arrastre, aspa y ESC como el resto de addons de la casa. Sin lib, o
+	-- si falla la apertura, cae al OpenToCategory de siempre (vetado en
+	-- combate: aviso al dueño).
+	local PML = _G.PMING_LIB;
+	if settingsFrame == nil then
+		local okPanel, errPanel = pcall(createSettingsPanel);
+		if not okPanel or settingsFrame == nil then
+			escribir("|cff33ff99Bosses|r: error al construir el panel de configuración: " ..
+				tostring(errPanel or "?"));
+			return;
+		end
+	end
+	if PML ~= nil and PML.showFloating ~= nil then
+		if PML.showFloating(settingsFrame) ~= nil then
+			-- Refresco de las casillas contra la configuración viva (por si
+			-- se tocó por /bosses canal/idioma con la ventana cerrada).
+			pcall(syncCanalChecks);
+			pcall(syncFirmaCheck);
+			pcall(syncLanguageChecks);
+			pcall(syncAutoEncCheck);
+			pcall(syncDebugCheck);
+			return;
+		end
+	end
+
 	-- OpenToCategory está protegida en combate (ADDON_ACTION_BLOCKED)
 	if InCombatLockdown() then
 		escribir("|cff33ff99Bosses|r: el panel de configuración no puede abrirse en combate; inténtalo al terminar");
@@ -3011,7 +3151,9 @@ local function openSettings()
 		createSettingsPanel();
 	end
 
-	Settings.OpenToCategory(settingsCategory:GetID());
+	if settingsCategory ~= nil then
+		pcall(Settings.OpenToCategory, settingsCategory:GetID());
+	end
 end
 
 -- Botón de minimapa ------------------------------------------------------
@@ -3756,8 +3898,30 @@ function abrirEditor(id)
 		end);
 		editorFrame.edNombre = edNombre;
 
-		-- cuerpo: filas de líneas de táctica dentro de un scroll nativo
-		local scroll = CreateFrame("ScrollFrame", nil, editorFrame, "UIPanelScrollFrameTemplate");
+		-- cuerpo: filas de líneas de táctica dentro de un scroll. Con la
+		-- lib (12.1.005, «adelante con todo», orden del dueño 28/11):
+		-- scrollframe PLANO + ascensor de la casa en la franja derecha,
+		-- como el panel de opciones; sin lib, el scroll nativo de Blizzard.
+		local pmlEditor = rawget(_G, "PMING_LIB");
+		local conAscEditor = type(pmlEditor) == "table"
+			and type(pmlEditor.applyScrollBar) == "function";
+		local scroll;
+		if conAscEditor then
+			scroll = CreateFrame("ScrollFrame", nil, editorFrame);
+			scroll:EnableMouseWheel(true);
+			scroll:SetScript("OnMouseWheel", function(self, delta)
+				local top = self:GetVerticalScrollRange() or 0;
+				local pos = (self:GetVerticalScroll() or 0) - delta * ((self:GetHeight() or 0) * 0.2);
+				if pos < 0 then pos = 0 end;
+				if pos > top then pos = top end;
+				self:SetVerticalScroll(pos);
+			end);
+			-- El ascensor, ANTES de crear el contenido. Empuje 24: raíl
+			-- pegado al borde del scroll, en la franja muerta de la derecha.
+			pcall(pmlEditor.applyScrollBar, scroll, { x = 24 });
+		else
+			scroll = CreateFrame("ScrollFrame", nil, editorFrame, "UIPanelScrollFrameTemplate");
+		end
 		scroll:SetPoint("TOPLEFT", 14, -140);
 		scroll:SetPoint("BOTTOMRIGHT", -36, 78); -- 530 de ancho: las filas (502) respiran
 		local cuerpo = CreateFrame("Frame", nil, scroll);
@@ -4054,6 +4218,13 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		if C_ChatInfo ~= nil and C_ChatInfo.RegisterAddonMessagePrefix ~= nil then
 			C_ChatInfo.RegisterAddonMessagePrefix("Bosses");
 		end
+
+		-- Ventana de opciones construida PRONTO (oculta) y registrada en el
+		-- lienzo de Configuración → AddOns (28/11/2026): hasta hoy la
+		-- categoría solo aparecía tras el primer openSettings, así que la
+		-- página no estaba en el índice de Ajustes al entrar. pcall: su fallo
+		-- no toca el resto de la carga.
+		pcall(createSettingsPanel);
 
 		dsp(BossesConfig.CANAL);
 		dsp(BossesConfig.IDIOMA);

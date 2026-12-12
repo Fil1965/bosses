@@ -386,10 +386,10 @@ pack["166473"] = { "Hakkar, o Esfolador de Almas",
 
 -- [editor web 2026-10-14] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
 pack["169769"] = { "Mueh'zala",
-"* |cff71d5ff|Hspell:325725|h[Cosmic Artifice]|h|r: A artefato marca um jogador - execute-o para longe.",
-"* |cff71d5ff|Hspell:326171|h[Shatter Reality]|h|r: A realidade se estilhaça ao redor do grupo - esconda-se atrás das ruínas.",
-"* |cff71d5ff|Hspell:325258|h[Master of Death]|h|r: O mestre lança uma onda de choque - espalhem-se.",
-"* |cff71d5ff|Hspell:327646|h[Soulcrusher]|h|r: O Soulcrusher atinge o tanque - preparem-se defensivamente."
+"* |cff71d5ff|Hspell:325725|h[Artefato Cósmico]|h|r: O artefato marca um jogador – retire-o.",
+"* |cff71d5ff|Hspell:326171|h[Fragmentar a Realidade]|h|r: Vá através do portal de Bwonsamdi para evitar a morte instantânea.",
+"* |cff71d5ff|Hspell:325258|h[Mestre da Morte]|h|r: O Mestre lança uma onda – espalhem-se.",
+"* |cff71d5ff|Hspell:327646|h[Almaflayer]|h|r: O Almaflayer ataca o tanque – defesas ativadas."
 };
 
 -- Mists of Tirna Scithe : Zona 2290 --

@@ -2,6 +2,17 @@
 
 All notable changes to Bosses are documented here.
 
+## [1.0.22] - 2026-12-10
+- Tacticas de Mueh'zala (De Other Side, Shadowlands) reescritas en los 8 idiomas del pack y nombres de hechizo corregidos: Cosmic Artifact (marca a un jugador, sacarlo del grupo), Fragment the Reality (atravesar el portal de Bwonsamdi para evitar el instakill), Master of Death (onda expansiva, dispersarse) y Soulflayer al tanque con defensivas
+
+## [1.0.21] - 2026-11-30
+- Compatibility with the upcoming 12.1.7 client: the core TOC and every retail pack TOC now declare interface 120107 alongside 120105 (12.1.5), so the exact-match loader keeps loading the core and every pack on both clients; the retail zip is tagged for both game versions on CurseForge until 12.1.7 is deployed everywhere (120105 can be dropped from later releases once the patch is out). No code changes were needed: the boss NPC id is read from the fixed position of the creature GUID (12.1.7 only obfuscates the server and spawn IDs inside creature, pet, vehicle, cast and game object GUIDs, not the NPC id), the session-scoped GUID used by the alert frame click-to-target keeps working (obfuscated values stay stable within a session), and nothing is persisted from the obfuscated fields. The bundled PMingLib is v12.1.006 with the same interfaces.
+
+## [1.0.20] - 2026-11-28
+- New floating options window follows the shared house UI pattern (PMingLib bridge, optional: everything works without it): the SAME settings panel opens as a draggable floating window from the minimap (right click / menu entry), closable with ESC, usable in AND out of combat. `Settings.OpenToCategory` remains only as the embedded path, so its combat lockdown warning no longer blocks the normal flow.
+- The "Bosses" page in Settings → AddOns is now registered at startup (previously the category only appeared after the first open) and, with PMingLib installed, paints flat in the pane: no window chrome or gradient behind the options.
+- The alert frame and the boss-name editor scroll frames now use the shared house scroll rail when PMingLib is installed (plain scroll frame — no Blizzard bar behind the rail — house rail outside the text edge, dual-path mouse wheel); the no-library path keeps the stock `UIPanelScrollFrameTemplate` exactly as before.
+
 ## [1.0.19] - 2026-10-31
 - Iconos del frame arreglados en los clientes Classic (MoP Classic 5.5.x, TBC y Era): los atlas vectoriales no existen en esos clientes y el fallback de la 1.0.18 rendía a texto ASCII («<», «>», «^») y dejaba INVISIBILES el aspa de cierre y el candado — el SetTexCoord(0,1,0,1) de 4 argumentos del fallback es un rectángulo degenerado (ancho cero) que no pinta nada aunque la ruta exista
 - botonIcono rehecho para clásicos: cada botón prueba su lista de texturas candidatas en orden y se queda con la primera que exista, verificada de verdad con GetFileIDFromPath (disponible en 50504 y devuelve nil si el archivo no está en el CASC — GetTexture no sirve como prueba porque devuelve la ruta asignada aunque el archivo no cargue); flechas del historial con la flecha de la barra de scroll girada vía SetTexCoord de 8 argumentos, colapsar con la flecha de scroll (o Plus/Minus como respaldo confirmado en el cliente), candado con LockButton-Unlocked/Locked-Up cuando el cliente los trae, y grip de redimensión con el texcoord degenerado corregido

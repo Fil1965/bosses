@@ -207,10 +207,10 @@ pack["166473"] = { "Hakkar el Cazador de Almas",
 };
 
 pack["169769"] = { "Mueh'zala",
-"* |cff71d5ff|Hspell:325725|h[Cosmic Artifice]|h|r: The artifice marks a player - run it out wide.",
-"* |cff71d5ff|Hspell:326171|h[Fragmentar la Realidad]|h|r: La realidad se fragmenta alrededor del grupo - cúbrase detrás de las ruinas.",
-"* |cff71d5ff|Hspell:325258|h[Maestro de la Muerte]|h|r: El maestro lanza una onda de choque - dispersarse.",
-"* |cff71d5ff|Hspell:327646|h[Soulcrusher]|h|r: The soulcrusher lands on his tank - defensives up.",
+"* |cff71d5ff|Hspell:325725|h[Artefacto Cósmico]|h|r: El artefacto marca a un jugador - sácalo hacia afuera.",
+"* |cff71d5ff|Hspell:326171|h[Fragmentar la Realidad]|h|r: Atraviesa un portón/portal de Bwonsamdi para no morir al instante.",
+"* |cff71d5ff|Hspell:325258|h[Maestro de la Muerte]|h|r: El maestro libera una onda expansiva - distribúyense.",
+"* |cff71d5ff|Hspell:327646|h[Destructor de Almas]|h|r: El destructor de almas aterriza en el tanque - defensas activadas.",
 };
 
 bos = { "Los Tormenta de Maná",

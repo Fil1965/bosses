@@ -207,10 +207,10 @@ pack["166473"] = { "Hakkar der Seelenschinder",
 };
 
 pack["169769"] = { "Mueh'zala",
-"* |cff71d5ff|Hspell:325725|h[Cosmic Artifice]|h|r: Der Artefakt markiert einen Spieler – bring ihn weit weg.",
-"* |cff71d5ff|Hspell:326171|h[Shatter Reality]|h|r: Die Realität zerbricht um die Gruppe – versteckt euch hinter den Ruinen.",
-"* |cff71d5ff|Hspell:325258|h[Master of Death]|h|r: Der Meister setzt eine Schockwelle ein – verteilt euch.",
-"* |cff71d5ff|Hspell:327646|h[Soulcrusher]|h|r: Der Soulcrusher landet auf dem Tank – stellt Verteidigungspositionen ein.",
+"* |cff71d5ff|Hspell:325725|h[Cosmic Artifact]|h|r: Das Artefakt markiert einen Spieler – hol es heraus.",
+"* |cff71d5ff|Hspell:326171|h[Fragment the Reality]|h|r: Gehen Sie durch Bwonsams Portal, um einen sofortigen Tod zu vermeiden.",
+"* |cff71d5ff|Hspell:325258|h[Master of Death]|h|r: Der Meister entfesselt eine Welle – verteilen Sie sich.",
+"* |cff71d5ff|Hspell:327646|h[Soulflayer]|h|r: Der Soulflayer landet beim Tank – Verteidigung aktiviert.",
 };
 
 bos = { "Die Manasturms",

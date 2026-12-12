@@ -386,10 +386,10 @@ pack["166473"] = { "夺灵者哈卡",
 
 -- [editor web 2026-10-15] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
 pack["169769"] = { "穆厄扎拉",
-"* |cff71d5ff|Hspell:325725|h[宇宙艺术品]|h|r: 艺术品标记一名玩家 - 远离。",
-"* |cff71d5ff|Hspell:326171|h[打破现实]|h|r: 现实在包围中破碎 - 躲在废墟后面。",
-"* |cff71d5ff|Hspell:325258|h[死亡大师]|h|r: 大师释放冲击波 - 分散。",
-"* |cff71d5ff|Hspell:327646|h[灵魂压碎者]|h|r: 灵魂压碎者落在坦克身上 - 提高防御。"
+"* |cff71d5ff|Hspell:325725|h[宇宙神器]|h|r: 该神器标记一名玩家 - 拿出来。",
+"* |cff71d5ff|Hspell:326171|h[分裂现实]|h|r: 通过布温萨米的传送门以避免立即死亡。",
+"* |cff71d5ff|Hspell:325258|h[死亡大师]|h|r: 死亡大师释放一道波 - 散开。",
+"* |cff71d5ff|Hspell:327646|h[灵魂消灭者]|h|r: 灵魂消灭者落在坦克身上 - 防御激活。"
 };
 
 -- Mists of Tirna Scithe : Zona 2290 --

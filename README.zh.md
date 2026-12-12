@@ -65,7 +65,8 @@ Bosses 用几行精炼的文字、在正确的时机、通过正确的频道说�
 ## 小贴士
 
 - 2011 年以 *Boses* 之名诞生；家族中的老前辈：也试试 **[Nas](https://www.curseforge.com/wow/addons/nas)**（自动问候）与 **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)**（商人自动化）。谱系的另一端——清除聊天中的广告——请看 **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)**。
-- 同一家族的伙伴：**[Kudos](https://www.curseforge.com/wow/addons/kudos)**（记住你和谁一起玩，带上你的评分和备注）与 **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)**（同样的垃圾信息检测，作为 BadBoy 的配套插件）。
+- 同一家族的伙伴：**[Kudos](https://www.curseforge.com/wow/addons/kudos)**（记住你和谁一起玩，带上你的评分和备注）与 **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)**（同样的垃圾信息检测，作为 BadBoy 的配套插件）、**[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)**（按物品统计你的拍卖出售尝试：已售、过期、取消）；新成员 **[Ithildin](https://www.curseforge.com/wow/addons/ithildin-watching-your-group-come-together)**（观察你的团队在寻求组队中的集结过程：缺少的职业、等待时间与一同进队的成员）。
+- 同一时刻、两个插件：进入副本的一刻，本插件讲解首领，**[Kudos](https://www.curseforge.com/wow/addons/kudos)** 则提醒你上次与谁同战。
 - 运行于 **零售版 (Midnight 12.1)** 与 **经典版**：MoP Classic、TBC Classic、Classic Era 和 **WoW Forever (1.60.1, Classic+)**
 - 完全符合现代版插件政策：信息尽在掌控，绝无战斗自动化
 - 仓库还自带一个本地 **网页编辑器**，用于微调数据包（开发工具；在本地用 `npm start` 运行）

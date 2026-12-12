@@ -386,10 +386,10 @@ pack["166473"] = { "영혼약탈자 학카르",
 
 -- [editor web 2026-10-16] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
 pack["169769"] = { "무에젤라",
-"* |cff71d5ff|Hspell:325725|h[Cosmic Artifice]|h|r: 아트피스는 플레이어를 표적으로 삼습니다 - 멀리 벗어나세요.",
-"* |cff71d5ff|Hspell:326171|h[Shatter Reality]|h|r: 현실이 파티 전체에 퍼집니다 - 잔해 뒤에 숨으세요.",
-"* |cff71d5ff|Hspell:325258|h[Master of Death]|h|r: 마스터가 충격파를 발사합니다 - 흩어져 주세요.",
-"* |cff71d5ff|Hspell:327646|h[Soulcrusher]|h|r: 소울크러셔가 탱커에게 착지합니다 - 방어적으로 준비하세요."
+"* |cff71d5ff|Hspell:325725|h[코스믹 아티팩트]|h|r: 아티팩트는 플레이어를 표시합니다 - 꺼내세요.",
+"* |cff71d5ff|Hspell:326171|h[현실 파괴]|h|r: 즉사로부터 피하기 위해 브온삼디의 포털을 통과하세요.",
+"* |cff71d5ff|Hspell:325258|h[죽음의 마스터]|h|r: 마스터는 파도를 발사합니다 - 흩어져 주세요.",
+"* |cff71d5ff|Hspell:327646|h[소울플레이어]|h|r: 소울플레이어가 탱커에게 착지합니다 - 방어 활성화."
 };
 
 -- Mists of Tirna Scithe : Zona 2290 --

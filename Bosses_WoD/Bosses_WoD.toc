@@ -1,9 +1,9 @@
-## Interface: 120105, 50504, 20506, 11509
+## Interface: 120105, 120107, 50504, 20506, 11509
 ## Title: Bosses - Warlords of Draenor
 ## Notes: Boss explanations for Warlords of Draenor dungeons and raids (ES/EN)
 ## Notes-esES: Explicaciones de los jefes de Warlords of Draenor (mazmorras y bandas) (ES/EN)
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 1.0.19
+## Version: 1.0.22
 ## X-Curse-Project-ID: 1718012
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Dependencies: Bosses

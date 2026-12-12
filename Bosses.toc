@@ -1,7 +1,7 @@
-## Interface: 120105, 50504, 20506, 11509, 16001
+## Interface: 120105, 120107, 50504, 20506, 11509, 16001
 ## Title: Bosses
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 1.0.19
+## Version: 1.0.22
 ## Notes: Describes Boss Encounters
 ## Notes-esES: Describe Encuentros en Instancias
 ## Notes-frFR: Décrit les rencontres de boss
@@ -12,6 +12,7 @@
 ## Notes-koKR: 보스 전투 설명
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Category: Combat
+## OptionalDeps: PMingLib
 ## X-Curse-Project-ID: 1718012
 ## SavedVariablesPerCharacter: BossesConfig BosesConfig
 ## SavedVariables: BossesDebug BosesDebug

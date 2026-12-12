@@ -207,10 +207,10 @@ pack["166473"] = { "Hakkar, l’écorcheur d’âmes",
 };
 
 pack["169769"] = { "Mueh’zala",
-"* |cff71d5ff|Hspell:325725|h[Cosmic Artifice]|h|r: L'artefact marque un joueur - éloignez-le.",
-"* |cff71d5ff|Hspell:326171|h[Shatter Reality]|h|r: La réalité se brise autour du groupe - cachez-vous derrière les ruines.",
-"* |cff71d5ff|Hspell:325258|h[Master of Death]|h|r: Le maître libère une onde de choc - étalez-vous.",
-"* |cff71d5ff|Hspell:327646|h[Soulcrusher]|h|r: Le Soulcrusher atterrit sur le tank - préparez-vous.",
+"* |cff71d5ff|Hspell:325725|h[Artefact cosmique]|h|r : L'artefact marque un joueur - sortez-le.",
+"* |cff71d5ff|Hspell:326171|h[Fragmenter la réalité]|h|r : Passez par le portail de Bwonsamdi pour éviter la mort instantanée.",
+"* |cff71d5ff|Hspell:325258|h[Maître de la mort]|h|r : Le Maître déchaîne une vague – étalez-vous.",
+"* |cff71d5ff|Hspell:327646|h[Âme-dévoreur]|h|r : L'Âme-dévoreur atterrit sur le tank – défenses activées.",
 };
 
 bos = { "Les Tempête-de-Mana",
