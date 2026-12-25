@@ -3,7 +3,7 @@
 ## Notes: Boss explanations for Legion dungeons and raids (ES/EN)
 ## Notes-esES: Explicaciones de los jefes de Legion (mazmorras y bandas) (ES/EN)
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 2.0.01
+## Version: 2.0.02
 ## X-Curse-Project-ID: 1718012
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Dependencies: Bosses

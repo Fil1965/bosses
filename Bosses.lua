@@ -659,9 +659,17 @@ end
 -- y click en el nombre = target (mejoras 1.0.18). El alto del cuerpo tiene
 -- tope configurable y scroll con la rueda del ratón.
 local alertaFrame = nil;   -- creado perezoso
-local alertaOcultar = nil; -- el C_Timer que lo esconde tras el combate
-local alertaOcultarTimer = nil; -- handle del C_Timer.NewTicker de la barra de cuenta atrás
+-- CUENTA ATRÁS DE AUTOCIERRE (rediseño 25/12, tras varios intentos fallidos
+-- con un C_Timer ticker). Enfoque DECLARATIVO: hay UNA fecha límite y el
+-- ancho de la raya es siempre función de ella (queda/15). Pausar guarda los
+-- segundos que quedan y reanudar los reutiliza, así que re-armar por un
+-- parpadeo de geometría NO vuelve a llenar la raya: no hay estado que se
+-- pueda quedar desincronizado.
+-- (Una sola tabla para no gastar 4 de los 200 locales del bloque principal.)
+local CD = { seg = 15, deadline = nil, restante = nil };
 local alertaBarraCuenta = nil;  -- textura de la barra de cuenta atrás (auto-ocultado)
+-- (alertaOcultar / alertaOcultarTimer quedaron RETIRADOS el 25/12: la cuenta
+--  atrás es una fecha límite + OnUpdate, sin C_Timer ni handles que cancelar.)
 local frameNpcId = nil;   -- jefe MOSTRADO con entrada (botón "al chat")
 local frameIdEditor = nil; -- último npc id visto en el frame, DESCrito o no (botón "editar")
 local frameGuid = nil;    -- GUID del jefe mostrado (click en el nombre = target)
@@ -1390,35 +1398,45 @@ function hoverAlertaTick()
 	local eU = (UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1;
 	local cxT, cyT = GetCursorPosition();
 	local cx, cy = cxT / eU, cyT / eU;
-	local dentro = (cx >= lx - 2 and cx <= lx + anchoC + 2
+	local dentroCuerpo = (cx >= lx - 2 and cx <= lx + anchoC + 2
 		and cy >= bxc - 2 and cy <= bxc + altoC + 2);
-	if dentro then
-		-- El usuario está SOBRE la ventana: el auto-ocultado se PAUSA (dueño:
-		-- «me la cierra en las narices cuando hago la prueba»). Al salir se
-		-- vuelve a armar, de nuevo a 15 s.
-		if alertaOcultar ~= nil then
-			alertaOcultar:Cancel();
-			alertaOcultar = nil;
-		end;
-		if alertaOcultarTimer ~= nil then
-			alertaOcultarTimer:Cancel();
-			alertaOcultarTimer = nil;
-		end;
-		if alertaBarraCuenta ~= nil and alertaBarraCuenta:IsShown() then
-			alertaBarraCuenta:Hide();
-		end;
+	-- La pausa/rearme del auto-ocultado mira la VENTANA ENTERA (fallo del
+	-- 25/12: miraba solo el rect del CUERPO — el texto —; cruzar hacia la
+	-- cabecera o el pie rearmaba el contador y la barra se VEÍA LLENARSE
+	-- aunque no movieras el ratón, y la ventana acababa cerrándose). Sobre la
+	-- ventana = pausa; fuera de la ventana = rearma completo a 15 s.
+	local wxt, wyt = alertaFrame:GetLeft() or 0, alertaFrame:GetBottom() or 0;
+	local wwt, wht = alertaFrame:GetWidth() or 0, alertaFrame:GetHeight() or 0;
+	-- La pausa entra a 2 px del borde y hay que salir unos píxeles más
+	-- allá para rearmar el contador: el temblor del cursor en la frontera
+	-- queda siempre en pausa.
+	local dentroVentana = (cx >= wxt - 2 and cx <= wxt + wwt + 8
+		and cy >= wyt - 8 and cy <= wyt + wht + 2);
+	if dentroVentana then
+		-- Sobre la ventana: PAUSA (conserva el tiempo restante). Idempotente:
+		-- llamarla en cada tick no cambia nada ni reinicia la raya.
+		pausarAlertaAuto();
 	else
-		hoverLog("fuera", "fuera del cuerpo: rect(left=" .. math.floor(lx)
-			.. ",bottom=" .. math.floor(bxc) .. ",w=" .. math.floor(anchoC)
-			.. ",h=" .. math.floor(altoC)
+		hoverLog("fuera", "fuera de la ventana: rect(left=" .. math.floor(wxt)
+			.. ",bottom=" .. math.floor(wyt) .. ",w=" .. math.floor(wwt)
+			.. ",h=" .. math.floor(wht)
 			.. ") cursor(" .. math.floor(cx) .. "," .. math.floor(cy) .. ")");
-		-- Al salir se rearma el contador completo (15 s), como al abrir.
-		if alertaOcultar == nil and alertaFrame:IsShown()
-			and not (BossesConfig.alertaOculta and true or false)
-			and not editorAbierto and not hoverDebug.on
-			and not enZonaCaliente() and encuentroActivo == nil then
-			ocultarAlerta();
+		-- Fuera: REANUDA desde lo que quedaba (NUNCA vuelve a llenar la raya).
+		-- OJO (fallo del 25/12): antes se llamaba a ocultarAlerta(), que
+		-- REINICIA los 15 s; el tick corre cada 0,2 s, así que re-armaba en
+		-- bucle y la raya se estiraba al máximo un tick sí y otro no. Y su
+		-- guarda (`alertaOcultar == nil`) ya nunca era válida porque ese
+		-- handle desapareció con el rediseño.
+		if not enZonaCaliente() then
+			reanudarAlertaAuto();
 		end;
+		if subrayado ~= nil and subrayado:IsShown() then subrayado:Hide() end;
+		if hoverUltimoLink ~= nil then hoverUltimoLink = nil; ocultarTooltipEnlace(); end;
+		return;
+	end;
+	-- Dentro de la ventana pero fuera del CUERPO (cabecera, pie): sin
+	-- medición de enlaces, y SIN rearmar el contador (ya está en pausa).
+	if not dentroCuerpo then
 		if subrayado ~= nil and subrayado:IsShown() then subrayado:Hide() end;
 		if hoverUltimoLink ~= nil then hoverUltimoLink = nil; ocultarTooltipEnlace(); end;
 		return;
@@ -1726,71 +1744,85 @@ local function alternarCandado()
 	BossesConfig.alertaBloqueado = not (BossesConfig.alertaBloqueado and true or false);
 	aplicarCandado();
 end
-ocultarAlerta = function()
-	if alertaOcultar ~= nil then
-		alertaOcultar:Cancel();
-		alertaOcultar = nil;
-	end
-	if alertaOcultarTimer ~= nil then
-		alertaOcultarTimer:Cancel();
-		alertaOcultarTimer = nil;
-	end
+-- ¿por qué se cierra la ventana sin auto-ocultado? (siempre visible / editor)
+function autoOcultadoVetado()
+	return (BossesConfig.alertaOculta and true or false) or editorAbierto;
+end
+
+-- CAUSA del cierre: limpia el contenido y esconde la ventana.
+function cerrarAlertaYa()
+	CD.deadline = nil;
+	CD.restante = nil;
 	if alertaBarraCuenta ~= nil then
 		alertaBarraCuenta:Hide();
 	end
-	-- MIENTRAS SE EDITA, EN PAUSA (petición del dueño, 25/12): la ventana del
-	-- jefe no puede cerrarse sola mientras el editor está abierto. Y también
-	-- en PAUSA mientras el debug del hover está ON (sin esto, los 15 s mataban
-	-- la prueba: «ventana no a la vista» en medio de la sesión de debug).
-	if editorAbierto or (hoverDebug ~= nil and hoverDebug.on) then
+	if alertaFrame ~= nil and alertaFrame.nombre ~= nil and alertaFrame.cuerpo ~= nil then
+		alertaFrame.nombre:SetText("");
+		alertaFrame.cuerpo:SetText("");
+		alertaFrame:Hide();
+	end
+end
+
+-- ARRANCA/RESETEA la cuenta atrás (contenido nuevo: 15 s desde ahora).
+ocultarAlerta = function()
+	if editorAbierto then
 		return;
 	end
 	if alertaFrame == nil or alertaFrame:IsShown() == false then
 		return;
 	end
 	if BossesConfig.alertaOculta then
-		-- Con "siempre visible" no hay auto-ocultado ni barra de cuenta atrás
 		return;
 	end
-	-- Barra de cuenta atrás: textura fina en el borde inferior que se vacía
-	-- en 15 s para avisar de que el frame se cerrará solo.
+	CD.restante = nil;
+	CD.deadline = GetTime() + CD.seg;
 	if alertaBarraCuenta ~= nil then
-		local t0 = GetTime();
-		local anchoMax = alertaFrame:GetWidth() - 12;
 		alertaBarraCuenta:Show();
-		alertaBarraCuenta:SetWidth(anchoMax);
-		alertaOcultarTimer = C_Timer.NewTicker(0.1, function()
-			if alertaFrame == nil or alertaFrame:IsShown() == false or alertaBarraCuenta == nil then return; end
-			local queda = 15 - (GetTime() - t0);
-			if queda <= 0 then return; end
-			alertaBarraCuenta:SetWidth(math.max(0, anchoMax * (queda / 15)));
-		end);
+		alertaBarraCuenta:SetWidth(math.max(0, alertaFrame:GetWidth() - 12));
 	end
-	alertaOcultar = C_Timer.After(15, function()
-		alertaOcultar = nil;
-		if alertaOcultarTimer ~= nil then
-			alertaOcultarTimer:Cancel();
-			alertaOcultarTimer = nil;
-		end
-		-- CINTURÓN Y TIRANTES (dueño, 25/12): aunque un temporizador se
-		-- escapara de la cancelación, con el editor abierto NO se oculta.
-		if editorAbierto then
-			return;
-		end
-		if alertaFrame ~= nil and alertaFrame.nombre ~= nil and alertaFrame.cuerpo ~= nil then
-			alertaFrame.nombre:SetText("");
-			alertaFrame.cuerpo:SetText("");
-			alertaFrame:Hide();
-		end
-	end);
+end
+
+-- PAUSA: guarda lo que queda y oculta la raya. No reinicia nada.
+function pausarAlertaAuto()
+	if CD.deadline ~= nil then
+		CD.restante = math.max(0, CD.deadline - GetTime());
+		CD.deadline = nil;
+	end
+	if alertaBarraCuenta ~= nil then
+		alertaBarraCuenta:Hide();
+	end
+end
+
+-- REANUDA: continúa desde el tiempo conservado (NO vuelve a llenar la raya).
+function reanudarAlertaAuto()
+	if autoOcultadoVetado() then return end;
+	if alertaFrame == nil or not alertaFrame:IsShown() then return end;
+	if CD.deadline ~= nil then return end; -- ya estaba corriendo
+	if CD.restante == nil then return end; -- no había cuenta atrás
+	if CD.restante <= 0 then cerrarAlertaYa(); return end;
+	CD.deadline = GetTime() + CD.restante;
+	CD.restante = nil;
+end
+
+-- TICK único (OnUpdate de la ventana): la raya es SIEMPRE función de la
+-- fecha límite. Sin tickers, sin estado duplicado, sin saltos.
+function tickAlertaAuto()
+	if alertaFrame == nil or not alertaFrame:IsShown() then return end;
+	if CD.deadline == nil then return end;
+	local queda = CD.deadline - GetTime();
+	if queda <= 0 then
+		cerrarAlertaYa();
+		return;
+	end
+	if alertaBarraCuenta ~= nil then
+		local anchoMax = math.max(0, alertaFrame:GetWidth() - 12);
+		if not alertaBarraCuenta:IsShown() then alertaBarraCuenta:Show() end;
+		alertaBarraCuenta:SetWidth(math.max(0, anchoMax * (queda / CD.seg)));
+	end
 end
 -- Sin "local": asigna la variable declarada por adelantado (salida() la usa).
 function salidaEnPantalla(linea, nueva)
 	linea = localizarEnlaces(linea); -- nombres de spells según el idioma de la explicación
-	if alertaOcultar ~= nil then
-		alertaOcultar:Cancel();
-		alertaOcultar = nil;
-	end
 	-- Blindaje: si un intento de creación quedó a medias (un método
 	-- decorativo que falte en algún cliente no debe dejar el frame
 	-- cojo para siempre), se descarta y se rehace completo.
@@ -1812,7 +1844,14 @@ function salidaEnPantalla(linea, nueva)
 		-- veía al pasar el ratón. En HIGH sigue por encima de toda la UI del
 		-- jugador y el tooltip (TOOLTIP) queda por encima de ella.
 		alertaFrame:SetFrameStrata("HIGH");
-		alertaFrame:SetClampedToScreen(true);
+		-- CUENTA ATRÁS: un ÚNICO OnUpdate mueve la raya y cierra a su hora.
+		-- Sin C_Timer ni tickers: el ancho es función de la fecha límite, así
+		-- que ningún rearme ni redimensionado puede hacerla saltar.
+		alertaFrame:SetScript("OnUpdate", function() tickAlertaAuto(); end);
+		-- Al ocultarse (X, ESC, cierre automático) la cuenta atrás se PAUSA:
+		-- si la ventana se vuelve a mostrar sin contenido nuevo, no se cierra
+		-- de golpe por una fecha límite ya caducada.
+		alertaFrame:SetScript("OnHide", function() pausarAlertaAuto(); end);		alertaFrame:SetClampedToScreen(true);
 		alertaFrame:SetWidth(360);
 		alertaFrame:EnableMouse(true);
 		alertaFrame:SetMovable(true);
@@ -1893,6 +1932,9 @@ function salidaEnPantalla(linea, nueva)
 				fp.h = alertaFrame:GetHeight();
 				BossesConfig.alertaAltoAuto = false;
 				rewrapAlertaResize();
+				-- Un ÚNICO recálculo del alto, al soltar el asa (ya no lo
+				-- hace el OnSizeChanged, que era quien creaba el bucle).
+				ajustarAlturaAlerta();
 			end
 		end);
 		grip:SetScript("OnEnter", function(self)
@@ -1951,10 +1993,7 @@ function salidaEnPantalla(linea, nueva)
 		-- la prueba del 2026-10-31 — la plantilla clásica UIPanelCloseButton
 		-- usa la serie UI-Panel-MinimizeButton-*).
 		local cerrar = botonIconoCasa(alertaFrame, 18, "RedButton-Exit", { { {TEX.X_CERRAR}, {TEX.X_MINIMIZE} } }, { "x" }, nil, function()
-			if alertaOcultar ~= nil then
-				alertaOcultar:Cancel();
-				alertaOcultar = nil;
-			end
+			pausarAlertaAuto(); -- el cierre manual deja la cuenta atrás en pausa
 			alertaFrame:Hide();
 		end);
 		cerrar:SetPoint("TOPRIGHT", -6, -6);
@@ -2710,11 +2749,12 @@ function rewrapAlertaResize()
 	if alertaFrame.cabecera ~= nil and type(alertaFrame.cabecera.setAncho) == "function" then
 		alertaFrame.cabecera.setAncho(w);
 	end
-	-- La barra de cuenta atrás sigue el ancho
-	if alertaBarraCuenta ~= nil and alertaBarraCuenta:IsShown() then
-		alertaBarraCuenta:SetWidth(alertaFrame:GetWidth() - 12);
-	end
-	ajustarAlturaAlerta();
+	-- OJO (25/12): aquí NO se recalcula el alto ni se toca la raya.
+	-- Ajustar el alto desde dentro del OnSizeChanged creaba un bucle
+	-- (SetHeight → OnSizeChanged → aquí → SetHeight…) y cada vuelta volvía
+	-- a pintar la raya: el vaivén que veía el dueño con la ventana quieta.
+	-- La raya es horizontal (su ALTO no cambia) y su ancho lo fija solo el
+	-- temporizador, proporcional al tiempo que queda.
 end
 
 -- Historial de explicaciones (1.0.18): ◀ ▶ releen las últimas 20 de la
@@ -6028,10 +6068,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		-- La pelea empieza de verdad: re-ancla la huella y cancela el
 		-- apagado pendiente del frame de alerta.
 		ultimoCombate = GetTime();
-		if alertaOcultar ~= nil then
-			alertaOcultar:Cancel();
-			alertaOcultar = nil;
-		end
+		pausarAlertaAuto(); -- en pelea el frame no se cierra solo
 		actualizarBotonChat(); -- el botón "al chat" se esconde en combate
 	elseif event == "ADDON_ACTION_BLOCKED" then
 		-- El cliente devolvió un envío bloqueado NUESTRO (solo cabe en la

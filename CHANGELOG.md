@@ -2,6 +2,9 @@
 
 All notable changes to Bosses are documented here.
 
+## [2.0.02] - 2026-12-25
+- **Fix: the alert frame's auto-hide countdown.** The progress bar along the bottom edge now drains smoothly instead of jumping back to full every tick. The countdown is a single deadline and the bar width is always a function of it (remaining / 15), while pausing keeps the remaining time, so a mouse-over pause or a layout change can no longer restart it. The window is no longer closed while the pointer is over it, and reopening it does not close instantly on a stale deadline. Also removed the temporary hover diagnostics and the retired timer handles.
+
 ## [2.0.01] - 2026-12-25
 - **The boss explanation window, redesigned** — the biggest UI update of the addon:
 - A house header for the boss window: banded background, large name, encounter and zone line, and the boss portrait (creature display ID via the encounter journal, target portrait as fallback, hidden when it cannot be painted).
