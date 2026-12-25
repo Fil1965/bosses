@@ -18,7 +18,7 @@ local zonas = {};
 zonas["34"] = { nombre = "The Stockade", jefes = { "46254", "46264", "46383", "1716", "1720", "1663", "1717", "1666", "1696" } };
 
 -- Shared/WailingCaverns
-zonas["43"] = { nombre = "Wailing Caverns", jefes = { "3671", "3670", "3669", "3653", "3674", "3673", "5775", "3654", "5912" } };
+zonas["43"] = { nombre = "Wailing Caverns", jefes = { "3671", "3670", "3669", "3653", "3674", "3673", "5775", "3654", "5912" }, opcionales = { "5912" } };
 
 -- Retail/RazorfenKraul, Classic/RazorfenKraul
 zonas["47"] = { nombre = "Razorfen Kraul", jefes = { "75001", "6168", "74948", "74462", "75247", "4421", "4422", "4424", "4425", "4428", "4842", "4420" } };
@@ -45,7 +45,7 @@ zonas["209"] = { nombre = "Zul'Farrak", jefes = { "7272", "8127", "7795", "7271"
 zonas["189"] = { nombre = "Scarlet Monastery", jefes = { "3983", "4543", "3974", "6487", "3975", "4542", "3976", "3977", "23682", "23775" } };
 
 -- Rincón de la Locura de Zul'Gurub clásico (sin instancia en el journal; mapa 309; kit escrito a mano)
-zonas["309"] = { nombre = "Zul'Gurub", jefes = { "14507", "14517", "14510", "14515", "14509", "11380", "14834", "15114", "5712", "15082", "15083", "15084", "15085", "11382", "14988" } };
+zonas["309"] = { nombre = "Zul'Gurub", jefes = { "14507", "14517", "14510", "14515", "14509", "11380", "14834", "15114", "5712", "15082", "15083", "15084", "15085", "11382", "14988" }, opcionales = { "11380", "11382", "14988", "15082", "15083", "15084", "15085", "15114", "5712" } };
 
 -- Scholomance clásica (sin instancia en el journal; mapa 289; kit escrito a mano)
 zonas["289"] = { nombre = "Scholomance", jefes = { "10506", "10505", "11622", "10503", "10504", "10507", "11261", "10502", "10901", "10433", "10432", "10508", "1853" } };
@@ -60,7 +60,7 @@ zonas["230"] = { nombre = "Blackrock Depths", jefes = { "9018", "9025", "9319", 
 zonas["249"] = { nombre = "Onyxia's Lair", jefes = { "10184" } };
 
 -- Shared/Stratholme
-zonas["329"] = { nombre = "Stratholme - Main Gate", jefes = { "10558", "10516", "11143", "10808", "11032", "10997", "10811", "10813", "10812", "10436", "10435", "10438", "10437", "10439", "10440" } };
+zonas["329"] = { nombre = "Stratholme - Main Gate", jefes = { "10558", "10516", "11143", "10808", "11032", "10997", "10811", "10813", "10812", "10436", "10435", "10438", "10437", "10439", "10440" }, opcionales = { "11143" } };
 
 -- Shared/Maraudon
 zonas["349"] = { nombre = "Maraudon", jefes = { "13282", "12258", "13601", "12236", "12225", "12203", "13596", "12201" } };

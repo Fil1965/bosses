@@ -11,6 +11,62 @@ local pack = ru;
 local bos; -- повторно используется для общих записей (несколько NPC ID, одна таблица)
 
 
+
+-- Мертвые копи : Zona 36 (classic) --
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["639"] = { "Эдвин ван Клиф",
+"* Его союзники (|cff71d5ff|Hspell:5200|h[Allies]|h|r) призывают своих стражей: убивайте их, прежде чем они набросятся на танка.",
+"* Его способность \"Thrash\" (|cff71d5ff|Hspell:3391|h[Thrash]|h|r) поражает его союзников: добавки становятся сильнее, поэтому сначала уничтожайте их."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["642"] = { "Крошшер Снида",
+"* Его способность \"Ужас\" (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) пугает игрока: рассеивание страха останавливает бой, пока длится эффект.",
+"* Его способность \"Отнять оружие\" (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) отбирает оружие у отмеченного игрока: это не замена танка, а урон по танку.",
+"* Его способность \"Выбросить Снуда\" (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) выбрасывает Снуда из машины: Снуд бежит, убивайте его и возвращайтесь к Шреддеру."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["643"] = { "Крошшер Снида",
+"* Его способность \"Ужас\" (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) пугает игрока: рассеивание страха останавливает бой, пока длится эффект.",
+"* Его способность \"Отнять оружие\" (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) отбирает оружие у отмеченного игрока: это не замена танка, а урон по танку.",
+"* Его способность \"Выбросить Снуда\" (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) выбрасывает Снуда из машины: Снуд бежит, убивайте его и возвращайтесь к Шреддеру."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["644"] = { "Рак'Зор",
+"* Его удар (|cff71d5ff|Hspell:6304|h[Slam]|h|r) поражает случайного игрока: танк меняется местами, чтобы урон не прекращался."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["645"] = { "Пирожок",
+"* Его исцеление (|cff71d5ff|Hspell:5174|h[Heal]|h|r) — единственный способ восстановления: прерывайте его каждый раз."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["646"] = { "Мистер Каюк",
+"* Его \"Smite Stomp\" (способность |cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r) длится 10 секунд: когда эффект заканчивается,",
+"* происходит удар по земле — распространяется непосредственно перед окончанием.",
+"* Его \"Smite Slam\" (способность |cff71d5ff|Hspell:6435|h[Smite Slam]|h|r) поражает отмеченного игрока: танк меняется.",
+"* Его \"Nimble Reflexes\" (способность |cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r) — это усиление на игроке: нейтрализуйте его."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["647"] = { "Капитан Зеленямс",
+"* Его ядовитый гарпун (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) – это дистанционный удар, который отравляет: нейтрализуйте яд и поддерживайте здоровье танка."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["1763"] = { "Гилнид",
+"* Его расплавленный металл (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) оставляет горящий металл на игроке: уходите от огня и дайте танку его поднять."
+};
+
+-- [editor web 2026-10-22] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
+pack["3586"] = { "Майнер Джонсон",
+"* Его способность \"Разрушить броню\" (|cff71d5ff|Hspell:12097|h[Pierce Armor]|h|r) наносит урон броне танка: держите его близко и поддерживайте бонусы к броне."
+};
+
 -- The Stockade : Zona 34 (classic) --
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -285,13 +341,15 @@ pack["7228"] = { "Железная",
 };
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["7267"] = { "Chief Ukorz Sandscalp",
-"* Вождь, стоящий на пирамиде, со своей правой рукой Руузлу (не является отдельным персонажем): прямое столкновение,",
+bos = { "Chief Ukorz Sandscalp",
+"* Вождь, стоящий на пирамиде, со своей правой рукой Руузлу: прямое столкновение,",
 "* танк должен оставаться на месте, нанося физический урон.",
 "* Руузлу падает ПЕРВЫМ: когда вождь умирает, он в ярости (+30% урона и +40% скорости атаки) и наказывает все, что осталось в комнате.",
 "* Когда его здоровье падает, он использует способность Ярость (|cff71d5ff|Hspell:8269|h[Ярость]|h|r): танк становится более агрессивным,",
 "* и лечение помогает завершить бой."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["7271"] = { "Визь Доктор Зум'рах",
@@ -420,7 +478,7 @@ pack["10439"] = { "Рамштейн, жаждущий",
 };
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["10440"] = { "Барон Ривендар",
+bos = { "Барон Ривендар",
 "* Финальный барон: его способность Возрождение (|cff71d5ff|Hspell:17473|h[Возрождение]|h|r) вызывает скелетов,",
 "* которые МАРШИРУЮТ к нему и исцеляют его при контакте, а через ~12 секунд завершает Death Pact (|cff71d5ff|Hspell:17471|h[Death Pact]|h|r) — уничтожайте их дистанционно ДО",
 "* этого.",
@@ -428,6 +486,8 @@ pack["10440"] = { "Барон Ривендар",
 "* Его некроманская аура наносит урон всем, кто находится рядом, и накладывает смертельные раны на танка: постоянное исцеление для",
 "* группы."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["10502"] = { "Леди Иллюсия Баров",

@@ -18,6 +18,61 @@ local bos; -- réutilisée pour les entrées partagées (plusieurs NPC ID, même
 -- Format d'entrée (une par boss, NPC ID décimal du champ 6 du GUID) :
 -- pack["NPC_ID"] = { "Nom du boss", "* conseil 1", "* conseil 2" };
 
+
+-- Mortemines : Zona 36 (ère classique) --
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["639"] = { "Edwin VanCleef",
+"* Ses alliés (|cff71d5ff|Hspell:5200|h[Alliés]|h|r) appellent leurs sbires : éliminez-les avant qu'ils ne se regroupent sur le tank.",
+"* Son Thrash (|cff71d5ff|Hspell:3391|h[Griffes]|h|r) tombe sur ses propres sbires : les sbires se renforcent, donc éliminez-les d'abord."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["642"] = { "Le Culteur et La Culteuse",
+"* Son Terrifier (|cff71d5ff|Hspell:7399|h[Terrifier]|h|r) inflige de la peur sur un joueur : il interrompt le combat tant que la peur dure.",
+"* Son Disarm (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) prive d'arme la cible : ce n'est pas un changement de tank, c'est un coup au DPS du tank.",
+"* Son Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) retire Sneed de la machine : Sneed séparé, le tuer et revenir au Segador."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["643"] = { "Le Culteur et La Culteuse",
+"* Son Terrifier (|cff71d5ff|Hspell:7399|h[Terrifier]|h|r) inflige de la peur sur un joueur : il interrompt le combat tant que la peur dure.",
+"* Son Disarm (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) prive d'arme la cible : ce n'est pas un changement de tank, c'est un coup au DPS du tank.",
+"* Son Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) retire Sneed de la machine : Sneed séparé, le tuer et revenir au Segador."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["644"] = { "Rhahk'Zor",
+"* Son coup (|cff71d5ff|Hspell:6304|h[Coup]|h|r) touche un joueur au hasard : le tank se déplace pour éviter les dégâts."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["645"] = { "Macaron",
+"* Sa guérison (|cff71d5ff|Hspell:5174|h[Guérison]|h|r) est sa seule source de soins : ciblez-la toujours."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["646"] = { "M. Châtiment",
+"* Son attaque Smite Stomp (|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r) qui compte à rebours pendant 10 secondes : lorsqu'elle est déclenchée, le coup de pied propulse la zone — évaluez juste avant la fin.",
+"* Leur attaque Smite Slam (|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r) cible le marqueur : le tank doit changer.",
+"* Leur Nimble Reflexes (|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r) est un effet sur un joueur : neutralisez-la."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["647"] = { "Capitaine Vertepeau",
+"* Son harpon venenoso (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) : un coup à distance qui empoisonne. Lancez le poison et gardez le tank en vie."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["1763"] = { "Gilnid",
+"* Son métal en fusion (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) projette du métal brûlant sur un joueur : sortez du feu et laissez le tank le récupérer."
+};
+
+-- [editor web 2026-10-22] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
+pack["3586"] = { "Mineur Johnson",
+"* Su Pierce Armor (|cff71d5ff|Hspell:12097|h[Perforar armadura]|h|r) es un disparo que destroza la armadura del tanque: tenlo pegado y mantén los beneficios de armadura."
+};
+
 -- ============================= --
 -- Ragefire Chasm : Zone 389 (classique) --
 -- ============================= --
@@ -632,7 +687,7 @@ bos = {
 };
 pack["23682"] = bos;
 pack["23775"] = bos;
--- Zona 349 : Maraudon (deux branches d'entrée qui convergent devant la salle
+-- Maraudon : Zona 349 (deux branches d'entrée qui convergent devant la salle
 -- de la Princesse). Kit et CIDs du DBM Shared\Maraudon du _doc ;
 -- noms element-1 du corpus 4 langues (journal).
 pack["12203"] = { "Glissement de terrain",
@@ -674,7 +729,7 @@ pack["12201"] = { "Princesse Theradras",
 	"* Champ de poussière (|cff71d5ff|Hspell:21909|h[Champ de poussière]|h|r) fouette la zone autour d'elle : le corps à corps court hors du rayon (le DBM hurle de courir) et revient une fois fini."
 };
 
--- Zona 70 : Uldaman (la voûte titanique sous les Terres dévastées). Kit et
+-- Uldaman : Zona 70 (la voûte titanique sous les Terres dévastées). Kit et
 -- CIDs du DBM Shared\Uldaman du _doc ; noms element-1 du corpus (journal ;
 -- le trio de nains porte le nom de l'ENCOUNTER, pas de noms par pièce,
 -- comme la Ménagerie).
@@ -719,11 +774,11 @@ pack["2748"] = { "Archaedas",
 	"* Règle classique : le tank l'épingle sur son socle, le DPS balaie les gardiens et Archaedas tombe en dernier."
 };
 
--- Zona 209 : Zul'Farrak (la ville des sables des trolls Scalpessable, à
+-- Zul'Farrak : Zona 209 (la ville des sables des trolls Scalpessable, à
 -- Tanaris). Kit et CIDs du DBM Shared\ZulFarrak du _doc ; noms element-1 du
 -- corpus (journal ; le couple Nekrum+Sezz'ziz porte le nom de l'ENCOUNTER
 -- partagé, comme la Ménagerie) ; Gardien de Zum'rah 11086 et la rage de sa
--- main droite Ruuzlu 7797 (sans entrée propre) vérifiés par le propriétaire
+-- main droite Ruuzlu 7797 (partage l'entrée du chef) vérifiés par le propriétaire
 -- via Wowhead 2026-10.
 pack["8127"] = { "Antu’sul",
 	"* Premier boss, dans la fosse d'entrée : soigneur troll qui tient debout grâce à ses totems et ses laquais.",
@@ -756,13 +811,15 @@ bos = { "Nekrum et Sezz'ziz",
 };
 pack["7796"] = bos;
 pack["7275"] = bos;
-pack["7267"] = { "Chef Ukorz Scalpessable",
-	"* Le chef de guerre au sommet de la pyramide, sa main droite Ruuzlu avec lui (sans entrée propre) : combat frontal, tanké sur place avec du physique dur.",
+bos = { "Chef Ukorz Scalpessable",
+	"* Le chef de guerre au sommet de la pyramide, sa main droite Ruuzlu avec lui : combat frontal, tanké sur place avec du physique dur.",
 	"* Ruuzlu tombe en PREMIER : quand le chef meurt, il entre en rage (+30% dégâts, +40% vitesse d'attaque) et punit ce qui reste de la salle.",
 	"* Quand sa vie baisse il lance sa Rage (|cff71d5ff|Hspell:8269|h[Rage]|h|r) : le tank se resserre et les soins portent la fin du combat."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
--- Zone 109 : le Temple englouti (le Temple d'Atal'Hakkar, dans les Marécage
+-- Temple englouti : Zona 109 (le Temple d'Atal'Hakkar, dans les Marécage
 -- d'Aprefange), avec les DEUX ères : la classique (kit du DBM
 -- Shared\SunkenTemple) et la bande SoD à 10 du remake (DBM-Raids-Vanilla
 -- \VanillaSoD_SunkenTemple). Le classique Zolo 5712 (mini-chef troll
@@ -1125,11 +1182,13 @@ pack["10439"] = { "Ramstein Grandgosier", -- (ère classique)
 	"* Celui qui précède la salle du Baron : coups BRUTAUX au tank avec soins soutenus ; son K.-o. (|cff71d5ff|Hspell:17307|h[K.-o.]|h|r) ÉTOURDIT toute la bande et son Piétiner (|cff71d5ff|Hspell:5568|h[Piétiner]|h|r) châtie le contact.",
 	"* À sa chute, la marée de gardes mort-vivants de la place se déchaîne : on se groupe et on les balaie avant le Baron."
 };
-pack["10440"] = { "Baron Vaillefendre", -- (ère classique)
+bos = { "Baron Vaillefendre", -- (ère classique)
 	"* Le baron final : son Réveil des morts (|cff71d5ff|Hspell:17473|h[Réveil des morts]|h|r) appelle des squelettes qui MARCHENT vers lui et le soignent au contact, et ~12 s après il finit avec Pacte de la mort (|cff71d5ff|Hspell:17471|h[Pacte de la mort]|h|r) — l'AoE les écrase de loin AVANT.",
 	"* Sa Bombe d'ombre (|cff71d5ff|Hspell:17434|h[Bombe d'ombre]|h|r) tombe sur un joueur : la bande s'étale.",
 	"* Son aura impie mord quiconque approche et applique Blessures mortelles au tank : soins constants sur la bande."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- Dire Maul : Zona 429 (ère classique) --
 -- Noms element-1 du corpus journal 4 langues, ordre du journal ; kits du

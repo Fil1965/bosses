@@ -155,7 +155,11 @@ export function parseDoc(text) {
 	for (let i = 0; i < doc.lines.length; i++) {
 		const line = doc.lines[i];
 // ojo: el nombre admite ":" e "-" (p. ej. «Uldaman: Legacy of Tyr», «Excavación: Los Humedales»); el corte es el " : Zona NNNN " con espacio+dos puntos+espacio
-		const mZone = /^--\s*([^:\d].*?)\s*:\s*Zona\s+(\d+)/.exec(line);
+		// El marcador de zona de la casa es «Nombre : Zona NNNN», pero los
+		// ficheros alemanes usan «Zone» (y alguna cabecera antigua trae
+		// «Zona NNNN: Nombre»). Se aceptan Zona/Zone; el orden antiguo se
+		// corrigió en Vanilla para que el editor agrupe bien las zonas.
+		const mZone = /^--\s*([^:\d].*?)\s*:\s*(?:Zona|Zone)\s+(\d+)/i.exec(line);
 		if (mZone) {
 			currentZoneLabel = mZone[1].trim(); // p. ej. "Castillo de Colmillo Oscuro", "Zul'Aman"
 			currentZone = mZone[2];

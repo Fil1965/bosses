@@ -18,6 +18,61 @@ local bos; -- wiederverwendet für geteilte Einträge (mehrere NPC-IDs, gleiche 
 -- Eintragsformat (einer pro Boss, NPC-Dezimal-ID aus Feld 6 der GUID):
 -- pack["NPC_ID"] = { "Bossname", "* Tipp 1", "* Tipp 2" };
 
+
+-- Todesminen : Zona 36 (klassische Ära) --
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["639"] = { "Edwin van Cleef",
+"* Seine Verbündeten (|cff71d5ff|Hspell:5200|h[Allies]|h|r) rufen seine Schergen: töte sie, bevor sie sich auf den Tank konzentrieren.",
+"* Sein Thrash (|cff71d5ff|Hspell:3391|h[Arañazo]|h|r) fällt auf seine eigenen Schergen: die Schergen werden gestärkt, also räume sie zuerst weg."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["642"] = { "Ernteherr und Erntefürst",
+"* Seine Terrificar (|cff71d5ff|Hspell:7399|h[Terrificar]|h|r) verursacht Angst bei einem Spieler: erzeugt einen Stun, der Kampf wird unterbrochen, solange er hält.",
+"* Seine Desarmar (|cff71d5ff|Hspell:6713|h[Desarmar]|h|r) nimmt dem Ziel das Schwert: kein Tank-Swap, sondern ein Schaden-Punkt-Verlust für den Tank.",
+"* Seine Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) wirft Sneed aus der Maschine: Sneed ist nun verwundbar, tötet ihn und kehrt zum Ernteherrn zurück."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["643"] = { "Ernteherr und Erntefürst",
+"* Seine Terrificar (|cff71d5ff|Hspell:7399|h[Terrificar]|h|r) verursacht Angst bei einem Spieler: erzeugt einen Stun, der Kampf wird unterbrochen, solange er hält.",
+"* Seine Desarmar (|cff71d5ff|Hspell:6713|h[Desarmar]|h|r) nimmt dem Ziel das Schwert: kein Tank-Swap, sondern ein Schaden-Punkt-Verlust für den Tank.",
+"* Seine Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) wirft Sneed aus der Maschine: Sneed ist nun verwundbar, tötet ihn und kehrt zum Ernteherrn zurück."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["644"] = { "Rhahk'Zor",
+"* Sein Schlag [|cff71d5ff|Hspell:6304|h[Hit]|h|r] trifft einen zufälligen Spieler: Der Tank bewegt sich, um den Schaden zu vermeiden."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["645"] = { "Krümel",
+"* Ihre Heilung (|cff71d5ff|Hspell:5174|h[Heilung]|h|r) ist die einzige, die sie hat: Unterbrechen Sie sie immer."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["646"] = { "Handlanger Pein",
+"* Sein Smite Stomp (|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r) ist ein 10-Sekunden-Timer: Wenn der Effekt abläuft, verursacht der Stamp einen Bereichsschaden – bewege dich rechtzeitig weg, bevor er endet.",
+"* Sein Smite Slam (|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r) trifft den markierten Ziel: Der Tank muss sich ändern.",
+"* Seine Nimble Reflexes (|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r) ist ein Effekt auf einen Spieler: Unterbrich ihn."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["647"] = { "Kapitän Grünhaut",
+"* Sein vergifteter Harpun (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) ist ein Fernangriff, der Gift verursacht: Wirf das Gift und halte den Tank am Leben."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["1763"] = { "Gilnid",
+"* Sein Molten Metal (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) verursacht, dass ein Spieler von Feuer getroffen wird: Verlasse den Feuerbereich und lass den Tank es wieder aufheben."
+};
+
+-- [editor web 2026-10-22] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
+pack["3586"] = { "Minero Johnson",
+"* Sein Pierce Armor (|cff71d5ff|Hspell:12097|h[Perforar armadura]|h|r) ist ein Angriff, der die Rüstung des Tanks zerstört: Halte ihn bereit und behalte deine Rüstungsboni."
+};
+
 -- ============================ --
 -- Ragefire Chasm : Zone 389 (klassisch) --
 -- ============================ --
@@ -631,7 +686,7 @@ bos = {
 };
 pack["23682"] = bos;
 pack["23775"] = bos;
--- Zone 349: Maraudon (zwei Eingangszweige, die vor dem Saal der Prinzessin
+-- Maraudon : Zone 349 (zwei Eingangszweige, die vor dem Saal der Prinzessin
 -- zusammenlaufen). Kit und CIDs aus dem DBM Shared\Maraudon im _doc;
 -- Namen element-1 aus dem 4-Sprachen-Korpus (journal).
 pack["12203"] = { "Erdrutsch",
@@ -673,7 +728,7 @@ pack["12201"] = { "Prinzessin Theradras",
 	"* Staubfeld (|cff71d5ff|Hspell:21909|h[Staubfeld]|h|r) peitscht den Bereich um sie: der Nahkampf läuft aus dem Radius (der DBM schreit «Renn!») und kommt zurück, wenn es endet."
 };
 
--- Zone 70: Uldaman (die Titanenkammer unter den Verwüsteten Landen). Kit und
+-- Uldaman : Zone 70 (die Titanenkammer unter den Verwüsteten Landen). Kit und
 -- CIDs aus dem DBM Shared\Uldaman im _doc; Namen element-1 aus dem Korpus
 -- (journal; das Zwergen-Trio trägt den ENCOUNTER-Namen, keine Namen pro
 -- Stück, wie die Menagerie).
@@ -718,11 +773,11 @@ pack["2748"] = { "Archaedas",
 	"* Klassische Regel: der Tank nagelt ihn aufs Podest, der Schaden fegt die Wächter fort und Archaedas fällt zuletzt."
 };
 
--- Zone 209: Zul'Farrak (die Sandstadt der Sandskalp-Trolle in Tanaris).
+-- Zul'Farrak : Zone 209 (die Sandstadt der Sandskalp-Trolle in Tanaris).
 -- Kit und CIDs aus dem DBM Shared\ZulFarrak im _doc; Namen element-1 aus dem
 -- Korpus (journal; das Paar Nekrum+Sezz'ziz trägt den gemeinsamen
 -- ENCOUNTER-Namen, wie die Menagerie); Schutz von Zum'rah 11086 und die Wut
--- seiner rechten Hand Ruuzlu 7797 (kein eigener Eintrag) vom Besitzer via
+-- seiner rechten Hand Ruuzlu 7797 (teilt den Eintrag des Häuptlings) vom Besitzer via
 -- Wowhead 2026-10 verifiziert.
 pack["8127"] = { "Antu'sul",
 	"* Erster Boss, in der Eingangsgrube: Trollheiler, der über seine Totems und Anhänger aufrechterhalten wird.",
@@ -755,13 +810,15 @@ bos = { "Nekrum und Sezz'ziz",
 };
 pack["7796"] = bos;
 pack["7275"] = bos;
-pack["7267"] = { "Häuptling Ukorz Sandskalp",
-	"* Der Kriegsherr oben auf der Pyramide, mit seiner rechten Hand Ruuzlu (kein eigener Eintrag): frontaler Kampf, vor Ort getankt mit hartem körperlichem Schaden.",
+bos = { "Häuptling Ukorz Sandskalp",
+	"* Der Kriegsherr oben auf der Pyramide, mit seiner rechten Hand Ruuzlu: frontaler Kampf, vor Ort getankt mit hartem körperlichem Schaden.",
 	"* Ruuzlu fällt zuerst: stirbt der Häuptling, ergreift ihn die Wut (+30% Schaden, +40% Angriffstempo) und er straft ab, was von der Halle übrig bleibt.",
 	"* Sinkt sein Leben, wirft er seine Wut (|cff71d5ff|Hspell:8269|h[Wut]|h|r): der Tank hält hart und die Heilung trägt den Schluss."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
--- Zone 109: Der versunkene Tempel (der Tempel von Atal'Hakkar im Sumpf der
+-- Der versunkene Tempel : Zone 109 (der Tempel von Atal'Hakkar im Sumpf der
 -- Leiden), mit BEIDEN Ären: der klassische (Kit vom DBM Shared\SunkenTemple)
 -- und der 10-Mann-SoD-Raid des Remakes (DBM-Raids-Vanilla\VanillaSoD_SunkenTemple).
 -- Der klassische Zolo 5712 (optionaler Troll-Miniboss der Atal'ai-Wache, Kit
@@ -1125,12 +1182,14 @@ pack["10439"] = { "Ramstein der Verschlinger", -- (klassische Ära)
 	"* Der vor dem Raum des Barons : BRUTALE Treffer am Tank mit dauerhafter Heilung ; sein Niederschlag (|cff71d5ff|Hspell:17307|h[Niederschlag]|h|r) BETÄUBT die ganze Gruppe und sein Zertreten (|cff71d5ff|Hspell:5568|h[Zertreten]|h|r) züchtigt das Nahgefecht.",
 	"* Bei seinem Tod bricht die Flut der Untotenwachen am Platz los : Gruppe dicht und sie wegfegen, vor dem Baron."
 };
-pack["10440"] = { "Baron Totenschwur", -- (klassische Ära)
+bos = { "Baron Totenschwur", -- (klassische Ära)
 	"* Der letzte Baron : sein Tote Erwecken (|cff71d5ff|Hspell:17473|h[Tote Erwecken]|h|r) holt Skelette, die ZU IHM MARSCHIEREN und ihn durch Berührung heilen,",
 	"* und ~12 s später nutzt er seinen Todespakt (|cff71d5ff|Hspell:17471|h[Todespakt]|h|r) — der AoE räumt sie aus der Distanz auf, BEVOR es klingt.",
 	"* Seine Schattenbombe (|cff71d5ff|Hspell:17434|h[Schattenbombe]|h|r) fällt auf einen Spieler : die Gruppe streut.",
 	"* Seine unheilige Aura beißt jeden in der Nähe und setzt Tödliche Wunden am Tank : ständige Heilung für die Bande."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- Dire Maul : Zona 429 (klassische Ära) --
 -- element-1-Namen aus dem 4-Sprachen-Journal-Korpus, Journal-Reihenfolge ; Kits
@@ -1339,6 +1398,8 @@ bos = { "Majordomus Exekutus", -- (SoD-Remake)
 pack["228437"] = bos;
 pack["228836"] = bos;
 pack["228837"] = bos;
+
+-- Blackwing Lair : Zone 469 (klassische Ära) --
 
 pack["12435"] = { "Feuerkralle der Ungezähmte", -- (klassische Ära)
 	"* Phase 1 : die Gruppe sprengt die EIER des Geheges einen nach dem anderen ; Wellen von Dienern und Drachen strömen derweil hinein — AoE mit Kopf und Heilung am Tank.",

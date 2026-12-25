@@ -3,10 +3,11 @@
 ## Notes: Boss explanations for WoW Forever (Classic+) dungeons and raids (8 idiomas)
 ## Notes-esES: Explicaciones de los jefes de WoW Forever (Classic+) (8 idiomas)
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 1.0.22
+## Version: 2.0.01
 ## X-Curse-Project-ID: 1718012
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Dependencies: Bosses
+## X-Bosses-Era: forever
 Bosses_Forever_es.lua
 Bosses_Forever_en.lua
 Bosses_Forever_zh.lua

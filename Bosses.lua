@@ -7,31 +7,9 @@
 
 --[[
 	Copyright (c) 2010-2026 Philippe Mingo
-	All rights reserved.
 
-	Redistribution and use in source and binary forms, with or without
-	modification, are permitted provided that the following conditions are met:
+	Licensed under the MIT License. See the LICENSE file for the full text.
 
-		* Redistributions of source code must retain the above copyright notice,
-		  this list of conditions and the following disclaimer.
-		* Redistributions in binary form must reproduce the above copyright
-		  notice, this list of conditions and/or the following disclaimer in the
-		  documentation and/or other materials provided with the distribution.
-		* Neither the name of the author nor the names of its contributors may
-		  be used to endorse or promote products derived from this software
-		  without specific prior written permission.
-
-	THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-	AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-	IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-	ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
-	LIABLE FORANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-	CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-	SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-	INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-	CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-	ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-	POSSIBILITY OF SUCH DAMAGE.
 
 	Modernizado para Midnight (12.1.5):
 		- Settings API en lugar de InterfaceOptions (eliminada en 11.0)
@@ -48,10 +26,19 @@ local _, Bosses = ...;
 
 local ADDON_NAME = "Bosses";
 
--- Compatibilidad entre flavors: en Lua 5.1 (Era/TBC/MoP clásicos) el global
--- es unpack(); en 5.4 (Midnight) vive en table.unpack. Alias único para no
--- depender de cuál exista (ver comentario en registro de packs).
-local unpackArgs = table.unpack or unpack;
+-- Compatibilidad entre flavors: no se usa unpack/table.unpack en el código
+-- (los argumentos variables se iteran con select()).
+
+-- Fuentes de los packs de datos. Se declara AQUÍ, antes de cualquier función
+-- que la use (nombreSpellPack, buscarEntrada, activarPacks…): si vive más
+-- abajo, las funciones de arriba ven un GLOBAL nil y revientan al ejecutarse
+-- (fallo del 25/12 con el tooltip de los hechizos).
+local packSources = {};
+
+-- Líneas del cuerpo de la ventana de aviso, como LISTA (no como texto): con
+-- SimpleHTML hay que re-renderizar el bloque entero en cada línea, así que la
+-- fuente de la verdad es esta tabla. También la usa el historial ◀ ▶.
+local cuerpoLineas = {};
 
 local settingsCategory = nil;
 local settingsFrame = nil; -- ventana de opciones de la casa (dos casas, 28/11/2026)
@@ -60,12 +47,14 @@ local firmaCheck = nil;
 local langChecks = nil;
 local autoEncCheck = nil;
 local debugCheck = nil;
+local estiloChecks = nil; -- estilo de acento del frame (1.0.29)
 local encuentroActivo = nil;   -- nombre del encuentro en curso (ENCOUNTER_START)
 local encuentroActivoID = nil; -- id del encuentro en curso (arg1 de ENCOUNTER_START)
 local contadorEncuentros = 0;  -- ENCOUNTER_START recibidos desde la carga (diagnóstico)
+
 -- esSecreto: true si v es un valor secreto de Midnight (o el cliente no
--- tiene issecretvalue → nunca es secreto). Declaración adelantada: se usa en
--- aTexto/npcIdFromGUIDChecked, definidos ANTES que el cuerpo de más abajo.
+-- tiene issecretvalue → nunca es secreto). Se declara ANTES de aTexto y
+-- npcIdFromGUIDChecked, que la usan.
 local esSecreto;
 
 local explicadosRecientes = {}; -- claves ya explicadas en el encuentro en curso (anti-duplicado multi-vía)
@@ -101,8 +90,6 @@ end
 -- WTF\Account\<cuenta>\SavedVariables\Bosses.lua al salir o recargar
 -- (limitación del cliente: las SavedVariables no se pueden escribir bajo
 -- demanda). Inspección inmediata en sesión: /bosses log
--- OJO: esSecreto se declara MÁS ABAJO (adelante), pero Lua lo resuelve en
--- tiempo de ejecución (upvalue), así que aquí ya vale.
 local function aTexto(v)
 	if v == nil then
 		return "";
@@ -149,6 +136,30 @@ local function vaciarLog()
 	end
 
 	BossesDebug.log = {};
+end
+
+-- Anti-spam de hablantes: anota marca → ahora, limpiando entradas viejas
+-- (>10 min) al llegar al tope y, si aún así está lleno, la más antigua.
+local function anotarHablante(marca)
+	local ahora = GetTime();
+	local n = 0;
+	for _ in pairs(hablantesAnotados) do
+		n = n + 1;
+	end
+	if n >= MAX_HABLANTES then
+		local masVieja, tVieja = nil, nil;
+		for k, v in pairs(hablantesAnotados) do
+			if (ahora - v) > 600 then
+				hablantesAnotados[k] = nil;
+			elseif tVieja == nil or v < tVieja then
+				masVieja, tVieja = k, v;
+			end
+		end
+		if masVieja ~= nil then
+			hablantesAnotados[masVieja] = nil;
+		end
+	end
+	hablantesAnotados[marca] = ahora;
 end
 
 -- C_AddOns.* no existe en todos los flavors classic: fallback al global
@@ -274,6 +285,9 @@ local function initBossesConfig()
 	end
 	if BossesConfig.alertaAltoAuto == nil then
 		BossesConfig.alertaAltoAuto = true; -- el alto sigue al texto; al arrastrar el grip pasa a manual
+	end
+	if BossesConfig.alertaEstilo == nil then
+		BossesConfig.alertaEstilo = "dorado"; -- estilo de acento del frame (1.0.29)
 	end
 
 	if BossesConfig.IDIOMA == nil then
@@ -433,21 +447,24 @@ local function enviarAlCable(texto, canal, sinCancelar)
 	end
 
 	if #texto <= LIMITE_CABLE then
-		pcall(SendChatMessage, texto, canal); -- pcall: en la microcarrera del pull puede ir bloqueado
+		local ok, err = pcall(SendChatMessage, texto, canal); -- pcall: en la microcarrera del pull puede ir bloqueado
+		if not ok then debugLog("chat_error", "SendChatMessage falló: " .. tostring(err)); end
 		return;
 	end
 	local trozos = partirAlCable(texto, LIMITE_CABLE);
 	debugLog("chat", "línea de " .. tostring(#texto) .. " bytes → " .. tostring(#trozos) .. " trozos");
 	for k, t in ipairs(trozos) do
 		if k == 1 then
-			pcall(SendChatMessage, t, canal);
+			local ok, err = pcall(SendChatMessage, t, canal);
+			if not ok then debugLog("chat_error", "SendChatMessage falló: " .. tostring(err)); end
 		else
 			local trozo = t;
 			local timer = C_Timer.After((k - 1) * 0.25, function()
 				-- Guarda de zona caliente: si el combate empezó en mitad del
 				-- goteo, no seguimos enviando (el cliente los bloquearía).
 				if enZonaCaliente() then return; end
-				pcall(SendChatMessage, trozo, canal);
+				local ok, err = pcall(SendChatMessage, trozo, canal);
+				if not ok then debugLog("chat_error", "SendChatMessage falló: " .. tostring(err)); end
 			end);
 			table.insert(timersCable, timer);
 		end
@@ -523,7 +540,16 @@ local enVueloCanal = nil;
 -- reenviar al chat el jefe en pantalla); sus definiciones viven más abajo.
 local salidaEnPantalla;
 local ajustarAlturaAlerta;
+local ocultarAlerta; -- (definida más abajo; la usan salidaEnPantalla, salida,
+                     --  el tick del hover de enlaces y el editor)
+local ajustarScrollAlerta;
+local rewrapAlertaResize;
+local navegarHistorial;
+local actualizarHistorialBtns;
+local nombreSpellPack;
+local actualizarBotonChat;
 local enviarJefeDelFrame;
+local enviarJefeAlGrupo;
 local abrirEditor; -- (editor in-game de explicaciones, sección «EDITOR IN-GAME»)
 
 local function salida(txt, esFirma)
@@ -639,12 +665,33 @@ local alertaBarraCuenta = nil;  -- textura de la barra de cuenta atrás (auto-oc
 local frameNpcId = nil;   -- jefe MOSTRADO con entrada (botón "al chat")
 local frameIdEditor = nil; -- último npc id visto en el frame, DESCrito o no (botón "editar")
 local frameGuid = nil;    -- GUID del jefe mostrado (click en el nombre = target)
+local frameEncID = nil;   -- encounterID del jefe mostrado (resuelve el retrato por displayID)
+local retratoUnidad = nil; -- última unidad que pintó el retrato (sobrevive al refresco)
 local historialAlerta = {};  -- { { titulo, lineas = {…}, npcId, guid } } explicaciones de la sesión
 local historialIdx = 0;       -- índice dentro de historialAlerta (0 = la última)
 local alertaColapsado = false; -- estado de colapso (persistido en BossesConfig)
+local editorAbierto = false;   -- editor in-game abierto: el auto-ocultado está EN PAUSA
+
+-- saqueDeEspeciales(nombre, quitar): mete/saca un frame de UISpecialFrames.
+-- Se usa para que, mientras el editor está abierto, la tecla ESC cierre el
+-- EDITOR y no la ventana del jefe (los dos están en la lista y Blizzard
+-- cierra la primera entrada visible: era la del jefe, y al pulsar ESC para
+-- salir de un EditBox se cerraba la ventana del NPC — reporte del dueño,
+-- 25/12).
+local function saqueDeEspeciales(nombre, quitar)
+	if type(UISpecialFrames) ~= "table" then return end;
+	for i = #UISpecialFrames, 1, -1 do
+		if UISpecialFrames[i] == nombre then
+			table.remove(UISpecialFrames, i);
+		end;
+	end;
+	if not quitar then
+		tinsert(UISpecialFrames, nombre);
+	end;
+end;
 local redimensionando = false; -- true mientras se arrastra el grip de tamaño
-local actualizarBotonChat; -- declaración adelantada: navegarHistorial la usa y se define después
-local ajustarScrollAlerta; -- declaración adelantada: ajustarAlturaAlerta la llama y se define después
+local instanciaActual = nil; -- zona actual (la detecta detectarInstancia): la usa el subtítulo de la cabecera
+-- (actualizarBotonChat y ajustarScrollAlerta: declarados arriba)
 
 -- Cliente actual (interfaz): 12xxxx = retail (Midnight), 50504 = MoP,
 -- 20506 = TBC, 11509 = Era Classic, 16001 = WoW Forever. Los atlases
@@ -653,6 +700,12 @@ local ajustarScrollAlerta; -- declaración adelantada: ajustarAlturaAlerta la ll
 -- texturas clásicas o a texto ASCII.
 local interfazCliente = select(4, GetBuildInfo());
 local clienteModerno = type(interfazCliente) == "number" and interfazCliente >= 90000;
+
+-- Helper único para el chequeo de secretos de Midnight: true si el valor ES
+-- secreto (o el cliente no tiene issecretvalue → false).
+esSecreto = function(v)
+	return issecretvalue ~= nil and issecretvalue(v);
+end
 
 -- ¿Existe la ruta en ESTE cliente? GetFileIDFromPath (presente en MoP Classic
 -- 50504 — BagBrother lo usa ahí) devuelve nil si el archivo no está en el
@@ -672,14 +725,16 @@ end
 -- Cada botón PRUEBA SUS CANDIDATOS EN ORDEN con rutaExiste y, si fallan
 -- todos, muestra su texto ASCII de respaldo (× y ASCII son seguros en las
 -- fuentes del juego; ◀ ▶ ▴ ▾ 🔒 salen como cajitas).
-local TEX_X_CERRAR    = "Interface\\Buttons\\UI-PanelCloseButton-Up";
-local TEX_X_MINIMIZE  = "Interface\\Buttons\\UI-Panel-MinimizeButton-Up";
-local TEX_FLECHA_ARR  = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up";
-local TEX_FLECHA_ABA  = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up";
-local TEX_MAS         = "Interface\\Buttons\\UI-PlusButton-UP";
-local TEX_MENOS       = "Interface\\Buttons\\UI-MinusButton-Up";
-local TEX_CANDADO_AB  = "Interface\\Buttons\\LockButton-Unlocked-Up";
-local TEX_CANDADO_CE  = "Interface\\Buttons\\LockButton-Locked-Up";
+local TEX = {
+	X_CERRAR   = "Interface\\Buttons\\UI-PanelCloseButton-Up",
+	X_MINIMIZE = "Interface\\Buttons\\UI-Panel-MinimizeButton-Up",
+	FLECHA_ARR = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up",
+	FLECHA_ABA = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up",
+	MAS        = "Interface\\Buttons\\UI-PlusButton-UP",
+	MENOS      = "Interface\\Buttons\\UI-MinusButton-Up",
+	CANDADO_AB = "Interface\\Buttons\\LockButton-Unlocked-Up",
+	CANDADO_CE = "Interface\\Buttons\\LockButton-Locked-Up",
+};
 
 -- Giro del muestreo (SetTexCoord de 8 args: UL, LL, UR, LR). La flecha
 -- "arriba" de la barra de scroll se gira a derecha/abajo/izquierda. OJO: un
@@ -764,6 +819,817 @@ local function botonIcono(parent, tam, atlas, clasico, textos, tooltip, onClick)
 	end
 	return btn;
 end
+
+-- ---------------------------------------------------------------------------
+-- TEMA DEL FRAME DE ALERTA (1.0.29): la paleta de la casa (PMingLib
+-- 12.1.010) con el estilo de acento que elija el dueño en el panel de
+-- opciones, y su equivalente a mano para cuando la librería no traiga el
+-- tema (una versión anterior): el frame tiene que verse IGUAL con y sin
+-- librería (regla 4 de la casa).
+-- ---------------------------------------------------------------------------
+local function temaAlerta()
+	local pml = rawget(_G, "PMING_LIB");
+	if type(pml) == "table" and type(pml.temaDe) == "function" then
+		return pml.temaDe(BossesConfig.alertaEstilo);
+	end;
+	local opacidad = tonumber(BossesConfig.alertaOpacidad) or 0.85;
+	return {
+		fondo = { 0.06, 0.06, 0.08, opacidad },
+		fondoPie = { 0.03, 0.03, 0.05, 0.92 },
+		banda = { 0.11, 0.11, 0.14, 0.55 },
+		borde = { 0.55, 0.45, 0.25, 0.9 },
+		acento = { 1, 0.85, 0.4 },
+		acentoTenue = { 1, 0.85, 0.4, 0.55 },
+		marca = { 1, 0.85, 0.4 },
+		titulo = { 1, 0.97, 0.9 },
+		subtitulo = { 0.7, 0.72, 0.8 },
+		cuerpo = { 0.9, 0.92, 0.96 },
+		vineta = { 1, 0.85, 0.4 },
+	};
+end;
+
+-- El color de la casa como escape de WoW (|cffRRGGBB) para el marcado del
+-- texto del cuerpo (la viñeta de cada línea).
+local function colorHex(color)
+	if type(color) ~= "table" then return "|cffffd100" end;
+	local r = math.floor((color[1] or 1) * 255 + 0.5);
+	local g = math.floor((color[2] or 1) * 255 + 0.5);
+	local b = math.floor((color[3] or 1) * 255 + 0.5);
+	return string.format("|cff%02x%02x%02x", r, g, b);
+end;
+
+-- Botón de icono: el de la casa (PMingLib 12.1.010) si está; si no, el de
+-- antes, a mano (mismo atlas, mismas texturas clásicas, mismo ASCII).
+local function botonIconoCasa(parent, tam, atlas, clasico, textos, tooltip, onClick)
+	local pml = rawget(_G, "PMING_LIB");
+	if type(pml) == "table" and type(pml.mkIconButton) == "function" then
+		return pml.mkIconButton(parent, {
+			tam = tam, atlas = atlas,
+			estados = clasico, textos = textos,
+			tooltip = tooltip, onclick = onClick,
+		});
+	end;
+	return botonIcono(parent, tam, atlas, clasico, textos, tooltip, onClick);
+end;
+
+-- Estado de un botón de icono (1 = normal, 2 = pulsado): con la librería
+-- lo pone su setIconButtonState; sin ella, el motor de antes.
+local function estadoIcono(btn, estado)
+	if btn == nil then return; end;
+	local pml = rawget(_G, "PMING_LIB");
+	if type(pml) == "table" and type(pml.setIconButtonState) == "function"
+		and btn.pmTexIcono ~= nil then
+		pml.setIconButtonState(btn, estado);
+		return;
+	end;
+	fijarEstadoIcono(btn, estado);
+end;
+
+-- Texto de un botón: el de la casa (setButtonText) o el SetText de antes.
+local function textoBoton(b, txt)
+	if b == nil then return; end;
+	local pml = rawget(_G, "PMING_LIB");
+	if type(pml) == "table" and type(pml.setButtonText) == "function" then
+		pml.setButtonText(b, txt);
+	else
+		b:SetText(txt);
+	end;
+end;
+
+-- Alto del bloque de cabecera (de la etiqueta al pie de la divisoria).
+local function altoCabeceraAlerta()
+	if alertaFrame == nil then return 40; end;
+	if alertaFrame.cabecera ~= nil then
+		-- Cabecera de la casa: 8 px de aire arriba + la pila de textos + el
+		-- aire de la divisoria (6 px) + la línea (1 px).
+		return 8 + (alertaFrame.cabecera.alto or 40);
+	end;
+	-- La de antes: 10 + marca + 4 + nombre + 6 + divisoria.
+	return 10 + (alertaFrame.marca:GetHeight() or 0) + 4 + (alertaFrame.nombre:GetHeight() or 0) + 6 + 1;
+end;
+
+-- La línea gris bajo el nombre: el encuentro en curso y la zona donde
+-- estamos. Los dos nombres los pone el cliente (ya en su idioma).
+local function subtituloAlerta()
+	local partes = {};
+	if type(encuentroActivo) == "string" and encuentroActivo ~= "" then
+		partes[#partes + 1] = encuentroActivo;
+	end;
+	if instanciaActual ~= nil and type(instanciaActual.nombre) == "string" and instanciaActual.nombre ~= "" then
+		partes[#partes + 1] = instanciaActual.nombre;
+	end;
+	if #partes == 0 then return "" end;
+	return table.concat(partes, "  ·  ");
+end;
+
+-- Refresca la cabecera: la línea secundaria y el retrato del jefe en
+-- pantalla (el id lo fija quien pinta la explicación).
+-- npcId → { displayInfo, icono } (los dos del diario del cliente), con caché.
+-- VERIFICADO contra Blizzard_EncounterJournal.lua:
+--   id, name, description, displayInfo, iconImage, uiModelSceneID =
+--       EJ_GetCreatureInfo(i, encounterID)
+-- Se busca el creature cuyo id coincide con el npc del jefe que estamos
+-- explicando. Sin encounterID conocido (jefe explicado a mano por su id) no
+-- hay forma de resolverlo: devuelve nil y se cae a la vía de la unidad.
+local cacheDisplay = {};
+local function displayDeNpc(npcId, encounterID)
+
+	if npcId == nil then return nil end;
+	local clave = tostring(npcId);
+	if cacheDisplay[clave] ~= nil then
+		return cacheDisplay[clave][1], cacheDisplay[clave][2];
+	end;
+	if type(EJ_GetCreatureInfo) ~= "function" then
+		return nil;
+	end;
+
+	-- Busca el npc entre las criaturas de UN encuentro.
+	local function enEncuentro(encID)
+		if encID == nil then return nil end;
+		local i = 1;
+		while i <= 40 do
+			local id, _, _, displayInfo, icono = EJ_GetCreatureInfo(i, encID);
+			if id == nil then break end;
+			if tostring(id) == clave then
+				return { displayInfo, icono };
+			end;
+			i = i + 1;
+		end;
+		return nil;
+	end;
+
+	-- 1) el encuentro conocido (vía automática)
+	local fila = enEncuentro(encounterID);
+
+	-- 2) sin encuentro (jefe explicado apuntándolo): se recorre el diario de
+	-- la INSTANCIA actual. El cliente tiene EJ_SelectInstance(instanceID)
+	-- (Blizzard_EncounterJournal.lua) y EJ_GetEncounterInfoByIndex(i) →
+	-- nombre, descripción, bossID (= encounterID), rootSectionID, link.
+	-- Acotado: ~20 encuentros × ~40 criaturas como mucho, y con caché.
+	if fila == nil and type(EJ_SelectInstance) == "function"
+		and type(EJ_GetEncounterInfoByIndex) == "function" then
+		local inst = tonumber(select(8, GetInstanceInfo()) or 0);
+		if inst ~= nil and inst > 0 then
+			pcall(EJ_SelectInstance, inst);
+			local i = 1;
+			while i <= 20 and fila == nil do
+				local _, _, encID = EJ_GetEncounterInfoByIndex(i);
+				if encID == nil then break end;
+				fila = enEncuentro(encID);
+				i = i + 1;
+			end;
+		end;
+	end;
+
+	if fila ~= nil then
+		cacheDisplay[clave] = fila;
+		return fila[1], fila[2];
+	end;
+	return nil;
+end;
+
+-- Declaración adelantada: pedirRepintadoRetrato la llama y ella se define
+-- justo debajo (sin esto, el nombre de dentro sería un GLOBAL nil).
+local refrescarCabeceraAlerta;
+
+-- Repintado diferido del retrato: los retratos del cliente son ASÍNCRONOS
+-- (el modelo se pinta unos frames después; el cliente avisa con
+-- PORTRAITS_UPDATED). Si se pinta y no se vuelve a intentar, el hueco se
+-- queda vacío para siempre: se pide un repintado en el frame siguiente.
+local repintadoPedido = false;
+local function pedirRepintadoRetrato()
+	if repintadoPedido then return end;
+	repintadoPedido = true;
+	C_Timer.After(0, function()
+		repintadoPedido = false;
+		if alertaFrame ~= nil and alertaFrame.retrato ~= nil
+			and alertaFrame.retrato:IsShown() then
+			refrescarCabeceraAlerta();
+		end;
+	end);
+end;
+
+refrescarCabeceraAlerta = function()
+	if alertaFrame == nil then return; end;
+	if alertaFrame.subtitulo ~= nil then
+		alertaFrame.subtitulo:SetText(subtituloAlerta());
+	end;
+	if alertaFrame.retrato ~= nil then
+		-- El cliente NO tiene forma de pedir el retrato 2D de una criatura por
+		-- su npcID (Texture:SetCreatureTexture no existe en la API): la vía
+		-- que sí funciona es el retrato de la UNIDAD (SetPortraitTexture).
+		-- Como el dueño explica al jefe que tiene apuntado, el retrato sale de
+		-- "target" cuando el jefe en pantalla ES el objetivo.
+		-- Si NO se puede pintar, el HUECO SE OCULTA (un cuadro negro encima
+		-- de la cabecera era PEOR que no tener retrato) y el motivo se anota
+		-- en la depuración (/bosses DEBUG on + /bosses log).
+		-- VÍA 1 (la buena cuando se conoce el encuentro): el retrato por
+		-- DISPLAY ID. EJ_GetCreatureInfo devuelve, VERIFICADO contra el código
+		-- del cliente (Blizzard_EncounterJournal.lua):
+		--   id, name, description, displayInfo, iconImage, uiModelSceneID
+		-- displayInfo (4.º) es el creatureDisplayID que come
+		-- SetPortraitTextureFromCreatureDisplayID, y iconImage (5.º) es la
+		-- imagen del jefe que el propio cliente usa como respaldo. Con esto el
+		-- retrato sale aunque el jefe NO sea la unidad objetivo.
+		local puesto = false;
+		if frameNpcId ~= nil
+			and type(alertaFrame.retrato.setDisplayId) == "function" then
+			local info, icono = displayDeNpc(frameNpcId, frameEncID);
+			if info ~= nil then
+				puesto = (alertaFrame.retrato.setDisplayId(info) and true or false);
+			end;
+			if puesto and icono ~= nil then
+				alertaFrame.retrato.icono = icono; -- respaldo si el modelo no carga
+			end;
+		end;
+		--
+		-- VÍA 2: el retrato de la UNIDAD. OJO: NO se filtra por
+		-- `npcIdFromUnit("target") == frameNpcId`. En Midnight el GUID de
+		-- criatura puede llegar SECRETO y npcIdFromUnit devuelve nil → la
+		-- comparación nunca casaba y el retrato quedaba vacío (el recuadro
+		-- negro sin imagen). El nombre sí se puede leer.
+		if not puesto and type(alertaFrame.retrato.setUnit) == "function" then
+			local quiero = alertaFrame.nombre:GetText();
+			local function intentar(unit)
+				if not UnitExists(unit) then return false end;
+				local ok = (alertaFrame.retrato.setUnit(unit) and true or false);
+				if ok then retratoUnidad = unit end; -- se recuerda para los refrescos
+				return ok;
+			end;
+			-- 1) una unidad cuyo nombre coincida con el título
+			if type(quiero) == "string" and quiero ~= "" then
+				local candidatas = { "target" };
+				for i = 1, 10 do candidatas[#candidatas + 1] = "boss" .. i end;
+				for _, u in ipairs(candidatas) do
+					local nombre = UnitExists(u) and GetUnitName(u) or nil;
+					-- OJO (error real, 25/12): en Midnight GetUnitName puede
+					-- devolver un VALOR SECRETO y compararlo LANZA
+					-- («attempt to compare ... secret string value»): el
+					-- refresco de la cabecera moría aquí y el retrato no se
+					-- pintaba nunca. Con esSecreto() se descarta antes.
+					if type(nombre) == "string" and not esSecreto(nombre)
+						and nombre == quiero then
+						puesto = intentar(u);
+						if puesto then break end;
+					end;
+				end;
+			end;
+			-- 2) el objetivo (lo que el jugador tiene delante)
+			if not puesto then puesto = intentar("target") end;
+			-- 3) la primera unidad de jefe
+			if not puesto then
+				for i = 1, 10 do
+					puesto = intentar("boss" .. i);
+					if puesto then break end;
+				end;
+			end;
+		end;
+		-- VÍA 3: la unidad que YA pintó antes. Un refresco posterior (el
+		-- repintado diferido, PORTRAITS_UPDATED, el historial) puede llegar
+		-- cuando el objetivo ya NO existe (el jefe murió, se cambió de
+		-- objetivo): sin esto, la ventana se quedaba sin retrato al rato de
+		-- abrirse — que es lo que veía el dueño.
+		if not puesto and retratoUnidad ~= nil and UnitExists(retratoUnidad) then
+			puesto = (alertaFrame.retrato.setUnit(retratoUnidad) and true or false);
+		end;
+		if not puesto and type(alertaFrame.retrato.setNpc) == "function" then
+			puesto = (alertaFrame.retrato.setNpc(frameNpcId) and true or false);
+		end;
+		-- Si YA había retrato pintado, un fallo posterior NO lo borra: se
+		-- conserva lo que se veía (antes el hueco se ocultaba y "desaparecía"
+		-- el retrato sin motivo).
+		if not puesto and alertaFrame.retratoPintado then
+			puesto = true;
+		end;
+		-- Mostrar u ocultar el hueco: la lib trae su propio setVisible (que
+		-- usa Show/Hide); si no lo trae, se usa SetShown (API del cliente).
+		-- OJO: SetVisible NO existe en el cliente (es de otras librerías):
+		-- llamarlo era un error en tiempo de ejecución.
+		if type(alertaFrame.retrato.setVisible) == "function" then
+			alertaFrame.retrato.setVisible(puesto);
+		else
+			alertaFrame.retrato:SetShown(puesto and true or false);
+		end;
+		if alertaFrame.cabecera ~= nil and type(alertaFrame.cabecera.setRetratoVisible) == "function" then
+			alertaFrame.cabecera.setRetratoVisible(puesto);
+		end;
+		alertaFrame.retratoPintado = puesto and true or false;
+		if not puesto then
+			debugLog("retrato", "sin retrato", tostring(alertaFrame.retrato.pmError or "sin unidad valida"));
+		else
+			-- El retrato del cliente se pinta de forma asíncrona: se pide un
+			-- segundo intento en el frame siguiente (y PORTRAITS_UPDATED
+			-- vuelve a llamar aquí cuando el cliente tenga el modelo).
+			pedirRepintadoRetrato();
+		end;
+	end;
+	if alertaFrame.cabecera ~= nil then
+		alertaFrame.cabecera.actualizar();
+	end;
+end;
+
+-- Aplica el tema (los colores) al frame vivo: fondo, borde, marca, título,
+-- subtítulo, divisoria, banda y cuerpo.
+local function aplicarTemaAlerta()
+	if alertaFrame == nil then return; end;
+	local tema = temaAlerta();
+	local opacidad = tonumber(BossesConfig.alertaOpacidad) or tema.fondo[4] or 0.85;
+	alertaFrame:SetBackdropColor(tema.fondo[1], tema.fondo[2], tema.fondo[3], opacidad);
+	if alertaFrame.SetBackdropBorderColor ~= nil then
+		alertaFrame:SetBackdropBorderColor(tema.borde[1], tema.borde[2], tema.borde[3], tema.borde[4] or 1);
+	end;
+	if alertaFrame.marca ~= nil then
+		alertaFrame.marca:SetTextColor(tema.marca[1], tema.marca[2], tema.marca[3]);
+	end;
+	if alertaFrame.nombre ~= nil then
+		alertaFrame.nombre:SetTextColor(tema.titulo[1], tema.titulo[2], tema.titulo[3]);
+	end;
+	if alertaFrame.subtitulo ~= nil then
+		alertaFrame.subtitulo:SetTextColor(tema.subtitulo[1], tema.subtitulo[2], tema.subtitulo[3]);
+	end;
+	if alertaFrame.divisor ~= nil then
+		alertaFrame.divisor:SetColorTexture(tema.acentoTenue[1], tema.acentoTenue[2], tema.acentoTenue[3], tema.acentoTenue[4] or 0.55);
+	end;
+	if alertaFrame.banda ~= nil and tema.banda ~= nil then
+		alertaFrame.banda:SetColorTexture(tema.banda[1], tema.banda[2], tema.banda[3], tema.banda[4] or 1);
+	end;
+	if alertaFrame.pieBanda ~= nil and tema.fondoPie ~= nil then
+		alertaFrame.pieBanda:SetColorTexture(tema.fondoPie[1], tema.fondoPie[2], tema.fondoPie[3], tema.fondoPie[4] or 1);
+	end;
+	if alertaFrame.cuerpo ~= nil and alertaFrame.cuerpo.SetTextColor ~= nil then
+		-- SimpleHTML exige la ETIQUETA en SetTextColor (como en GetFont):
+		-- SetTextColor("p", r, g, b). En un FontString va sin etiqueta.
+		if alertaFrame.cuerpoSimple then
+			pcall(alertaFrame.cuerpo.SetTextColor, alertaFrame.cuerpo, "p",
+				tema.cuerpo[1], tema.cuerpo[2], tema.cuerpo[3]);
+		else
+			alertaFrame.cuerpo:SetTextColor(tema.cuerpo[1], tema.cuerpo[2], tema.cuerpo[3]);
+		end;
+	end;
+end;
+
+-- Pinta el cuerpo de la ventana desde `cuerpoLineas`. Con SimpleHTML se
+-- re-renderiza el bloque entero (es la única forma: SetText sustituye todo);
+-- con FontString se une con saltos de línea.
+function renderCuerpoAlerta()
+	if alertaFrame == nil or alertaFrame.cuerpo == nil then return; end;
+	local texto = table.concat(cuerpoLineas, "\n");
+	if alertaFrame.cuerpoSimple then
+		local html = tostring(texto);
+		html = html:gsub("&", "&amp;");
+		html = html:gsub("<", "&lt;");
+		html = html:gsub(">", "&gt;");
+		html = html:gsub("\n", "<br/>");
+		pcall(alertaFrame.cuerpo.SetText, alertaFrame.cuerpo,
+			"<html><body><p>" .. html .. "</p></body></html>");
+		-- Si el cliente no ha pintado nada con el bloque HTML (contenido sin
+		-- alto), se cae al TEXTO PLANO, que es lo que hace Blizzard en los
+		-- libros (ItemTextFrame: SetText(ItemTextGetText()) sin envoltorio).
+		local altoHTML = 0;
+		if alertaFrame.cuerpo.GetContentHeight ~= nil then
+			local okH, h = pcall(alertaFrame.cuerpo.GetContentHeight, alertaFrame.cuerpo);
+			if okH and type(h) == "number" then altoHTML = h end;
+		end;
+		if altoHTML <= 1 and texto ~= "" then
+			pcall(alertaFrame.cuerpo.SetText, alertaFrame.cuerpo, texto);
+			alertaFrame.cuerpoModoPlano = true;
+			debugLog("cuerpo", "HTML sin contenido: se pinta en texto plano");
+		end;
+		-- OJO (fallo del 25/12, dueño: «no se pinta el texto»): SimpleHTML es
+		-- un FRAME. Si no se le fija el ALTO, su rect queda a 0 y el texto no
+		-- se dibuja (y el hit-test del ratón tampoco funciona: ni tooltip ni
+		-- enlaces). Se ajusta a lo que mide el contenido.
+		if altoHTML > 1 and alertaFrame.cuerpo.SetHeight ~= nil then
+			pcall(alertaFrame.cuerpo.SetHeight, alertaFrame.cuerpo, altoHTML);
+		end;
+	else
+		alertaFrame.cuerpo:SetText(texto);
+		habilitarEnlaces(alertaFrame.scrollChild, alertaFrame.cuerpo);
+	end;
+end;
+
+-- Muestra el tooltip de un enlace (spell) al pasar el ratón. El juego lo
+-- resuelve en el idioma de quien mira; si el cliente no tiene datos de ese
+-- spell, se cae al nombre que trae el pack (nombreSpellPack).
+-- El ocultado del tooltip se DIFIERE un poco: con manejadores en varios
+-- niveles (scrollChild, scroll y ventana) y la propagación activada, un
+-- OnHyperlinkLeave de otro nivel llegaba justo detrás del Enter y el tooltip
+-- se ocultaba en el mismo frame: parecía que no pasaba nada (dueño, 25/12).
+local tooltipOcultar = nil;
+function ocultarTooltipEnlace()
+	if GameTooltip == nil then return; end;
+	if tooltipOcultar ~= nil then
+		tooltipOcultar:Cancel();
+	end;
+	tooltipOcultar = C_Timer.After(0.25, function()
+		tooltipOcultar = nil;
+		if GameTooltip ~= nil then GameTooltip:Hide(); end;
+	end);
+end;
+
+function mostrarTooltipEnlace(dueno, link)
+	if GameTooltip == nil then return; end;
+	if tooltipOcultar ~= nil then
+		tooltipOcultar:Cancel();
+		tooltipOcultar = nil;
+	end;
+	pcall(function()
+		GameTooltip:SetOwner(dueno, "ANCHOR_CURSOR", 24, 0);
+		GameTooltip:SetHyperlink(link);
+		GameTooltip:Show();
+	end);
+	local idSpell = string.match(tostring(link), "^spell:(%d+)");
+	if idSpell == nil then return; end;
+	local nombrePack = nombreSpellPack(idSpell) or nombreSpellPack("-" .. idSpell);
+	if nombrePack == nil or nombrePack == "" then return; end;
+	pcall(function()
+		local txt = (GameTooltipTextLeft1 ~= nil) and GameTooltipTextLeft1:GetText() or nil;
+		if txt == nil or txt == "" then
+			GameTooltip:SetText(nombrePack, 0.55, 0.8, 1);
+			GameTooltip:Show();
+		end;
+	end);
+end;
+
+-- Habilita los enlaces en el FRAME dueño del FontString y, si el cliente
+-- además lo admite en el propio texto, también en el texto.
+-- OJO (ChatGPT, 25/12): SetHyperlinksEnabled es una función de FRAME. Llamarlo
+-- solo sobre el FontString no habilita nada (y con la guarda «si existe» no
+-- daba ni error): el texto salía con los enlaces azules pero el ratón nunca
+-- los veía. Hay que llamarlo en el frame que contiene el texto.
+function habilitarEnlaces(frame, texto)
+	if frame ~= nil and frame.SetHyperlinksEnabled ~= nil then
+		pcall(frame.SetHyperlinksEnabled, frame, true);
+	end;
+	if texto ~= nil and texto.SetHyperlinksEnabled ~= nil then
+		pcall(texto.SetHyperlinksEnabled, texto, true);
+	end;
+	-- Propagación al padre (nombre real de la API en 12.x).
+	if frame ~= nil and frame.SetHyperlinkPropagateToParent ~= nil then
+		pcall(frame.SetHyperlinkPropagateToParent, frame, true);
+	end;
+end;
+
+-- Instala los manejadores de hipervínculo en un frame que TIENE texto con
+-- enlaces (el dueño del FontString). Sin esto, pasar el ratón por el nombre
+-- de un hechizo no hacía nada: los eventos no llegan al frame de la ventana.
+-- Contador de eventos de hipervínculo recibidos (diagnóstico del dueño,
+-- 25/12: «no noto que pase nada al pasar el ratón»): si tras pasar el ratón
+-- por un hechizo este contador sigue en 0, el cliente NO dispara los eventos
+-- y hay que ir por una vía de medición propia.
+local entersRecibidos = 0;
+local function entrarRecibido()
+	entersRecibidos = entersRecibidos + 1;
+end;
+function hyperEnterConteo()
+	return entersRecibidos;
+end;
+
+-- HOVER DE ENLACES POR MEDICIÓN (25/12) --------------------------------
+-- El hit-test de enlaces NO llega en este cliente (FontString ni SimpleHTML:
+-- /bosses TOOLTIP → enters=0; DeepSeek confirma el hueco del motor: el
+-- SimpleHTML no construye los «link buttons»). Se localiza el enlace bajo el
+-- cursor midiendo el texto con la fuente de medida, y sobre eso se pintan el
+-- tooltip y el SUBRAYADO que pidió el dueño.
+
+local hoverUltimoLink = nil; -- último enlace mostrado, para no repintar cada tick
+
+-- Texto VISIBLE de una línea: fuera los códigos de color y los envoltorios
+-- de enlace (|Hlink|h texto |h). Es lo que de verdad mide GetStringWidth.
+local function textoVisible(linea)
+	return (tostring(linea)
+		:gsub("|c%x%x%x%x%x%x%x%x", "")
+		:gsub("|r", "")
+		:gsub("|H[^|]-|h", "")
+		:gsub("|h", ""));
+end;
+
+-- Segmentos de una línea: trozos visibles con su posición de arranque en el
+-- texto visible (EN CARACTERES, no el número de trozo: el desglose del 26/12
+-- usaba #trozos y mapeaba el enlace de CADA línea a x≈0 — funcionaba solo
+-- cuando el hechizo empezaba la línea, como el dueño descubrió) y el enlace
+-- que contienen.
+local function segmentosDe(linea)
+	local s = tostring(linea);
+	local segmentos = {};
+	local visible = "";
+	local pos = 1;
+	while pos <= #s do
+		local ini, fin, link, txt = string.find(s, "|H([^|]-)|h(.-)|h", pos);
+		if ini == nil then
+			local resto = (s:sub(pos):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""));
+			segmentos[#segmentos + 1] = { texto = resto, link = nil, pos0 = #visible + 1 };
+			visible = visible .. resto;
+			break;
+		end;
+		if ini > pos then
+			local pre = (s:sub(pos, ini - 1):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""));
+			segmentos[#segmentos + 1] = { texto = pre, link = nil, pos0 = #visible + 1 };
+			visible = visible .. pre;
+		end;
+		local txtV = (txt:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""));
+		segmentos[#segmentos + 1] = { texto = txtV, link = link, pos0 = #visible + 1 };
+		visible = visible .. txtV;
+		pos = fin + 1;
+	end;
+	return visible, segmentos;
+end;
+
+-- Ancho del prefijo visible hasta el carácter n (con la fuente de medida).
+local function anchoPrefijo(visible, n)
+	local medidor = alertaFrame ~= nil and alertaFrame.medidor;
+	if medidor == nil or n <= 0 then return 0 end;
+	pcall(medidor.SetText, medidor, string.sub(visible, 1, n));
+	local w = 0;
+	pcall(function() w = medidor:GetStringWidth() or 0 end);
+	return w;
+end;
+
+-- Ancho de un trozo de texto.
+local function anchoDe(t)
+	local medidor = alertaFrame ~= nil and alertaFrame.medidor;
+	if medidor == nil or t == nil or t == "" then return 0 end;
+	pcall(medidor.SetText, medidor, t);
+	local w = 0;
+	pcall(function() w = medidor:GetStringWidth() or 0 end);
+	return w;
+end;
+
+-- MODO DEBUG DEL HOVER (dueño, 25/12): /bosses HOVER on|off escribe en el
+-- chat cada paso del cálculo SOLO cuando el estado cambia (nada de spam).
+-- 1 local (tabla) para no comerse el cupo de locales del bloque principal.
+local hoverDebug = { on = false, ultima = nil };
+function hoverLog(sig, ...)
+	if not hoverDebug.on then return; end;
+	if sig ~= nil and sig == hoverDebug.ultima then return; end;
+	hoverDebug.ultima = sig;
+	escribir("|cff7fd7ffHover|r: " .. table.concat({ ... }, " "));
+end;
+
+-- Tick del hover: lo llama el temporizador (0,2 s) mientras la ventana vive.
+function hoverAlertaTick()
+	if alertaFrame == nil or alertaFrame.cuerpo == nil or not alertaFrame:IsShown() then
+		hoverLog("noshow", "ventana no a la vista");
+		return;
+	end;
+	local cuerpo = alertaFrame.cuerpo;
+	local subrayado = alertaFrame.subrayado;
+	if alertaColapsado or #cuerpoLineas == 0 then
+		hoverLog("vacio", "colapsado o sin lineas (lineas=" .. #cuerpoLineas .. ")");
+		if subrayado ~= nil and subrayado:IsShown() then subrayado:Hide() end;
+		if hoverUltimoLink ~= nil then hoverUltimoLink = nil; ocultarTooltipEnlace(); end;
+		return;
+	end;
+	-- Rect + cursor con CÁLCULO PROPIO: MouseIsOver NO existe en Midnight
+	-- (el debug del dueño lo mostró: «attempt to call a nil value»), así que
+	-- el pcall devolvía nil y el hover creía SIEMPRE que el ratón estaba
+	-- fuera. El test propio (rect del cuerpo vs cursor escalado) es el que
+	-- de verdad responde: probado en juego, true con el ratón dentro.
+	local lx, bxc = cuerpo:GetLeft() or 0, cuerpo:GetBottom() or 0;
+	local anchoC, altoC = cuerpo:GetWidth() or 0, cuerpo:GetHeight() or 0;
+	local eU = (UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1;
+	local cxT, cyT = GetCursorPosition();
+	local cx, cy = cxT / eU, cyT / eU;
+	local dentro = (cx >= lx - 2 and cx <= lx + anchoC + 2
+		and cy >= bxc - 2 and cy <= bxc + altoC + 2);
+	if dentro then
+		-- El usuario está SOBRE la ventana: el auto-ocultado se PAUSA (dueño:
+		-- «me la cierra en las narices cuando hago la prueba»). Al salir se
+		-- vuelve a armar, de nuevo a 15 s.
+		if alertaOcultar ~= nil then
+			alertaOcultar:Cancel();
+			alertaOcultar = nil;
+		end;
+		if alertaOcultarTimer ~= nil then
+			alertaOcultarTimer:Cancel();
+			alertaOcultarTimer = nil;
+		end;
+		if alertaBarraCuenta ~= nil and alertaBarraCuenta:IsShown() then
+			alertaBarraCuenta:Hide();
+		end;
+	else
+		hoverLog("fuera", "fuera del cuerpo: rect(left=" .. math.floor(lx)
+			.. ",bottom=" .. math.floor(bxc) .. ",w=" .. math.floor(anchoC)
+			.. ",h=" .. math.floor(altoC)
+			.. ") cursor(" .. math.floor(cx) .. "," .. math.floor(cy) .. ")");
+		-- Al salir se rearma el contador completo (15 s), como al abrir.
+		if alertaOcultar == nil and alertaFrame:IsShown()
+			and not (BossesConfig.alertaOculta and true or false)
+			and not editorAbierto and not hoverDebug.on
+			and not enZonaCaliente() and encuentroActivo == nil then
+			ocultarAlerta();
+		end;
+		if subrayado ~= nil and subrayado:IsShown() then subrayado:Hide() end;
+		if hoverUltimoLink ~= nil then hoverUltimoLink = nil; ocultarTooltipEnlace(); end;
+		return;
+	end;
+	local H = 0;
+	pcall(function() H = cuerpo:GetContentHeight() or 0 end);
+	if H <= 1 then
+		hoverLog("alto0", "contenido sin alto (H=" .. tostring(H) .. ")");
+		return;
+	end;
+	local w = math.max(80, cuerpo:GetWidth() or 1);
+	-- Filas que ocupa cada línea al ajustarse al ancho (medidas), y el alto
+	-- de fila se CALIBRA con el contenido real del cliente.
+	local filasDeLinea = {};
+	local totalFilas = 0;
+	for _, l in ipairs(cuerpoLineas) do
+		local f = math.max(1, math.ceil((anchoDe(textoVisible(l)) + 2) / math.max(1, w)));
+		filasDeLinea[#filasDeLinea + 1] = f;
+		totalFilas = totalFilas + f;
+	end;
+	if totalFilas <= 0 then return end;
+	local filasTexto = "[";
+	for fi, f in ipairs(filasDeLinea) do
+		filasTexto = filasTexto .. (fi > 1 and "," or "") .. f;
+	end;
+	filasTexto = filasTexto .. "]";
+	local altoFila = H / totalFilas;
+	-- Cursor relativo al cuerpo
+	local escala = (UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1;
+	local cx, cy = GetCursorPosition();
+	cx, cy = cx / escala, cy / escala;
+	local left, bottom = cuerpo:GetLeft() or 0, cuerpo:GetBottom() or 0;
+	local relX, relY = cx - left, cy - bottom;
+	hoverLog("pos", "dentro: relX=" .. math.floor(relX) .. " relY=" .. math.floor(relY)
+		.. " H=" .. math.floor(H * 10) / 10 .. " filas=" .. filasTexto .. " (total " .. totalFilas .. ")"
+		.. " altoFila=" .. math.floor(altoFila * 10) / 10
+		.. " cuerpo(left=" .. math.floor(left) .. ",bottom=" .. math.floor(bottom) .. ")");
+	local encontrada = nil;
+	if relY >= 0 and relY <= H then
+		local filaArr = math.floor((H - relY) / altoFila);
+		if filaArr < 0 then filaArr = 0 end;
+		if filaArr >= totalFilas then filaArr = totalFilas - 1 end;
+		local acum = 0;
+		local idxLinea, filaLocal = nil, 0;
+		for i, f in ipairs(filasDeLinea) do
+			if filaArr < acum + f then idxLinea = i; filaLocal = filaArr - acum; break; end;
+			acum = acum + f;
+		end;
+		if idxLinea ~= nil then
+			local visible, segmentos = segmentosDe(cuerpoLineas[idxLinea]);
+			-- La fila muestra el texto continuo a partir del corte fila * w
+			-- (aproximación honesta: con un wrap va fina; con más, referencial).
+			local filaX0 = filaLocal * w;
+			for _, seg in ipairs(segmentos) do
+				if seg.link ~= nil then
+					local x0 = anchoPrefijo(visible, seg.pos0 - 1) - filaX0;
+					local x1 = x0 + anchoDe(seg.texto);
+					if x1 > 0 and x0 < w and relX >= x0 - 2 and relX <= x1 + 2 then
+						encontrada = { link = seg.link, x0 = math.max(0, x0), x1 = math.min(x1, w) };
+						break;
+					end;
+				end;
+			end;
+		end;
+	end;
+	if encontrada ~= nil then
+		hoverLog("link", "ENLACE: " .. tostring(encontrada.link)
+			.. " x=" .. math.floor(encontrada.x0) .. ".." .. math.floor(encontrada.x1));
+		-- SUBRAYADO bajo el enlace (fila actual)
+		if subrayado ~= nil then
+			local tema = temaAlerta();
+			subrayado:SetColorTexture(tema.acento[1], tema.acento[2], tema.acento[3]);
+			subrayado:SetHeight(1);
+			subrayado:ClearAllPoints();
+			subrayado:SetPoint("BOTTOMLEFT", cuerpo, "BOTTOMLEFT",
+				encontrada.x0 + 1, H - (math.floor((H - relY) / altoFila) + 1) * altoFila);
+			subrayado:SetWidth(math.max(4, encontrada.x1 - encontrada.x0));
+			subrayado:Show();
+		end;
+		local mismoLink = (hoverUltimoLink == encontrada.link);
+		hoverUltimoLink = encontrada.link;
+		if not mismoLink then
+			mostrarTooltipEnlace(cuerpo, encontrada.link);
+		else
+			-- mismo enlace bajo el cursor: cancela cualquier ocultado pendiente
+			if tooltipOcultar ~= nil then tooltipOcultar:Cancel(); tooltipOcultar = nil; end;
+		end;
+		return;
+	end;
+	-- Sin enlace bajo el cursor: con el DESGLOSE de los enlaces de la línea
+	-- bajo el cursor y sus x calculadas, para ver contra qué estamos fallando.
+	local desglose = "";
+	if idxLinea ~= nil then
+		local lvis, lsegs = segmentosDe(cuerpoLineas[idxLinea]);
+		local lfilX0 = filaLocal * w;
+		for i, seg in ipairs(lsegs) do
+			if seg.link ~= nil then
+				desglose = desglose .. (i > 1 and ", " or "")
+					.. seg.link .. "@x" .. math.floor(anchoPrefijo(lvis, seg.pos0 - 1) - lfilX0)
+					.. "+w" .. math.floor(anchoDe(seg.texto));
+			end;
+		end;
+		desglose = " (linea " .. tostring(idxLinea) .. ", fila " .. tostring(filaLocal)
+			.. ": " .. (desglose ~= "" and desglose or "sin enlaces") .. ")";
+	end;
+	hoverLog("nolink", "sin enlace bajo el cursor (relX=" .. math.floor(relX)
+		.. ")" .. desglose);
+	if subrayado ~= nil and subrayado:IsShown() then subrayado:Hide() end;
+	if hoverUltimoLink ~= nil then hoverUltimoLink = nil; ocultarTooltipEnlace(); end;
+end;
+
+function instalarHyperlinks(frame)
+	if frame == nil or frame.SetScript == nil then return; end;
+	frame:SetScript("OnHyperlinkClick", function(_, link, textoLiga, boton, chatFrame)
+		pcall(ChatFrame_OnHyperlinkShow, DEFAULT_CHAT_FRAME, link, textoLiga, boton, chatFrame);
+	end);
+	frame:SetScript("OnHyperlinkEnter", function(self, link)
+		entrarRecibido();
+		mostrarTooltipEnlace(self, link);
+	end);
+	frame:SetScript("OnHyperlinkLeave", function()
+		ocultarTooltipEnlace();
+	end);
+end;
+
+-- Tamaño de letra de TODA la ventana de aviso (dueño, 25/12): escala el
+-- cuerpo y también la cabecera (nombre del jefe, línea de encuentro/zona).
+-- Las medidas base se guardan al crear el frame (una sola vez) para que el
+-- factor no se vaya acumulando al mover el deslizador.
+function aplicarFuenteAlerta()
+	if alertaFrame == nil then return; end;
+	local escala = tonumber(BossesConfig.alertaFuente) or 1.0;
+
+	-- Cuerpo
+	local cuerpo = alertaFrame.cuerpo;
+	if cuerpo ~= nil and alertaFrame.cuerpoFuente ~= nil then
+		local alto = math.max(6, (alertaFrame.cuerpoAltoBase or 12) * escala);
+		if alertaFrame.cuerpoSimple then
+			-- SimpleHTML: la fuente va por etiqueta («p»).
+			if cuerpo.SetFont ~= nil then
+				pcall(cuerpo.SetFont, cuerpo, "p", alertaFrame.cuerpoFuente,
+					alto, alertaFrame.cuerpoFlags or "");
+			end;
+			if alertaFrame.cuerpoFuenteObj ~= nil then
+				pcall(alertaFrame.cuerpoFuenteObj.SetFont, alertaFrame.cuerpoFuenteObj,
+					alertaFrame.cuerpoFuente, alto, alertaFrame.cuerpoFlags or "");
+				pcall(cuerpo.SetFontObject, cuerpo, "p", alertaFrame.cuerpoFuenteObj);
+			end;
+		else
+			cuerpo:SetFont(alertaFrame.cuerpoFuente, alto, alertaFrame.cuerpoFlags or "");
+			-- OJO (Gemini, 25/12): SetFont puede DESACTIVAR los hipervínculos del
+			-- FontString. Se vuelven a encender aquí, o después de mover el
+			-- deslizador de tamaño los enlaces dejarían de responder al ratón.
+			if cuerpo.SetHyperlinksEnabled ~= nil then
+				cuerpo:SetHyperlinksEnabled(true);
+			end;
+		end;
+	end;
+
+	-- Cabecera: se memorizan las fuentes base la primera vez
+	local cab = alertaFrame.cabecera;
+	local piezas = { alertaFrame.marca, alertaFrame.nombre, alertaFrame.subtitulo };
+	if cab ~= nil and cab.titulo ~= nil then
+		piezas = { cab.etiqueta, cab.titulo, cab.subtitulo };
+	end;
+	if alertaFrame.fuentesBase == nil then
+		alertaFrame.fuentesBase = {};
+		for i, fs in ipairs(piezas) do
+			if fs ~= nil and fs.GetFont ~= nil then
+				local ruta, alto, flags = fs:GetFont();
+				if ruta ~= nil then
+					alertaFrame.fuentesBase[i] = { fs = fs, ruta = ruta, alto = alto or 12, flags = flags or "" };
+				end;
+			end;
+		end;
+	end;
+	for _, f in ipairs(alertaFrame.fuentesBase or {}) do
+		if f.fs ~= nil and f.fs.SetFont ~= nil then
+			f.fs:SetFont(f.ruta, math.max(6, f.alto * escala), f.flags or "");
+			-- SetFont puede desactivar los hipervínculos: se reencienden (los
+			-- del título y la línea de zona también son clicables).
+			if f.fs.SetHyperlinksEnabled ~= nil then
+				f.fs:SetHyperlinksEnabled(true);
+			end;
+		end;
+	end;
+
+	-- La fuente de medida va a la par del tamaño elegido (la usa el hover
+	-- por medición: si no, los anchos no cuadran y el enlazado fallaría).
+	if alertaFrame.medidor ~= nil and alertaFrame.cuerpoFuente ~= nil then
+		pcall(alertaFrame.medidor.SetFont, alertaFrame.medidor,
+			alertaFrame.cuerpoFuente, math.max(6, (alertaFrame.cuerpoAltoBase or 12) * escala),
+			alertaFrame.cuerpoFlags or "");
+	end;
+
+	-- Con el texto más grande cambia el alto: se recalcula el frame.
+	if ajustarAlturaAlerta ~= nil then
+		ajustarAlturaAlerta();
+	end;
+end;
+
+-- La banda de fondo de la cabecera (solo en la cabecera de la casa): con el
+-- frame colapsado, la banda cubre solo la cabecera.
+local function ajustarBandaAlerta()
+	if alertaFrame == nil or alertaFrame.banda == nil then return; end;
+	-- La banda ocupa TODO el ancho de la ventana (la cuelga la librería del
+	-- padre, no del bloque de la cabecera): aquí solo se ajusta su ALTO,
+	-- que en colapsado es el de la cabecera sin retrato ni subtítulo.
+	alertaFrame.banda:SetHeight(altoCabeceraAlerta() + 4);
+end;
+
 -- Ancho útil del texto dentro del frame (margen izdo+dcho = 16+16)
 local function anchoTextoAlerta()
 	if alertaFrame == nil then return 328; end
@@ -791,6 +1657,20 @@ local function aplicarColapso()
 	if alertaFrame == nil then return; end
 	local colapsado = alertaColapsado;
 	if alertaFrame.divisor ~= nil then alertaFrame.divisor:SetShown(not colapsado); end
+	-- Con la cabecera de la casa (1.0.29) el subtítulo y el retrato son
+	-- parte de la cabecera: colapsado, solo queda la marca y el nombre.
+	if alertaFrame.subtitulo ~= nil then alertaFrame.subtitulo:SetShown(not colapsado); end
+	-- El retrato, con la cabecera de la casa, se oculta por su método (así el
+	-- texto vuelve a subir y ocupar el hueco); solo se muestra si de verdad
+	-- se pintó (nunca un cuadro vacío).
+	if alertaFrame.cabecera ~= nil
+		and type(alertaFrame.cabecera.setRetratoVisible) == "function" then
+		alertaFrame.cabecera.setRetratoVisible((not colapsado)
+			and alertaFrame.retratoPintado and true or false);
+	elseif alertaFrame.retrato ~= nil then
+		alertaFrame.retrato:SetShown(not colapsado and alertaFrame.retratoPintado and true or false);
+	end;
+	if alertaFrame.pieBanda ~= nil then alertaFrame.pieBanda:SetShown(not colapsado); end
 	if alertaFrame.scroll ~= nil then alertaFrame.scroll:SetShown(not colapsado); end
 	if alertaFrame.botonChat ~= nil then alertaFrame.botonChat:SetShown(not colapsado and alertaFrame.botonChat.__visible); end
 	if alertaFrame.botonEditar ~= nil then alertaFrame.botonEditar:SetShown(not colapsado and alertaFrame.botonEditar.__visible); end
@@ -804,7 +1684,7 @@ local function aplicarColapso()
 				tex:SetAtlas(colapsado and "auctionhouse-ui-dropdown-arrow-down" or "auctionhouse-ui-dropdown-arrow-up");
 			end
 		else
-			fijarEstadoIcono(alertaFrame.colapsarBtn, colapsado and 2 or 1);
+			estadoIcono(alertaFrame.colapsarBtn, colapsado and 2 or 1);
 		end
 	end
 	ajustarAlturaAlerta();
@@ -837,7 +1717,7 @@ local function aplicarCandado()
 				texCandado:SetVertexColor(1, 0.95, 0.7);
 			end
 		else
-			fijarEstadoIcono(alertaFrame.candadoBtn, bloqueado and 2 or 1);
+			estadoIcono(alertaFrame.candadoBtn, bloqueado and 2 or 1);
 		end
 	end
 end
@@ -846,7 +1726,7 @@ local function alternarCandado()
 	BossesConfig.alertaBloqueado = not (BossesConfig.alertaBloqueado and true or false);
 	aplicarCandado();
 end
-local function ocultarAlerta()
+ocultarAlerta = function()
 	if alertaOcultar ~= nil then
 		alertaOcultar:Cancel();
 		alertaOcultar = nil;
@@ -857,6 +1737,13 @@ local function ocultarAlerta()
 	end
 	if alertaBarraCuenta ~= nil then
 		alertaBarraCuenta:Hide();
+	end
+	-- MIENTRAS SE EDITA, EN PAUSA (petición del dueño, 25/12): la ventana del
+	-- jefe no puede cerrarse sola mientras el editor está abierto. Y también
+	-- en PAUSA mientras el debug del hover está ON (sin esto, los 15 s mataban
+	-- la prueba: «ventana no a la vista» en medio de la sesión de debug).
+	if editorAbierto or (hoverDebug ~= nil and hoverDebug.on) then
+		return;
 	end
 	if alertaFrame == nil or alertaFrame:IsShown() == false then
 		return;
@@ -884,6 +1771,11 @@ local function ocultarAlerta()
 		if alertaOcultarTimer ~= nil then
 			alertaOcultarTimer:Cancel();
 			alertaOcultarTimer = nil;
+		end
+		-- CINTURÓN Y TIRANTES (dueño, 25/12): aunque un temporizador se
+		-- escapara de la cancelación, con el editor abierto NO se oculta.
+		if editorAbierto then
+			return;
 		end
 		if alertaFrame ~= nil and alertaFrame.nombre ~= nil and alertaFrame.cuerpo ~= nil then
 			alertaFrame.nombre:SetText("");
@@ -914,7 +1806,12 @@ function salidaEnPantalla(linea, nueva)
 		if type(UISpecialFrames) == "table" then
 			tinsert(UISpecialFrames, "BossesAlertaFrame");
 		end
-		alertaFrame:SetFrameStrata("TOOLTIP"); -- encima de cualquier UI del jugador
+		-- OJO (fallo real, 25/12): la ventana estaba en la capa TOOLTIP, la
+		-- MISMA que el GameTooltip. Al compartir capa, el tooltip de los
+		-- hechizos se dibujaba POR DEBAJO de la ventana: existía, pero no se
+		-- veía al pasar el ratón. En HIGH sigue por encima de toda la UI del
+		-- jugador y el tooltip (TOOLTIP) queda por encima de ella.
+		alertaFrame:SetFrameStrata("HIGH");
 		alertaFrame:SetClampedToScreen(true);
 		alertaFrame:SetWidth(360);
 		alertaFrame:EnableMouse(true);
@@ -995,7 +1892,7 @@ function salidaEnPantalla(linea, nueva)
 				fp.w = alertaFrame:GetWidth();
 				fp.h = alertaFrame:GetHeight();
 				BossesConfig.alertaAltoAuto = false;
-				rewragAlertaResize();
+				rewrapAlertaResize();
 			end
 		end);
 		grip:SetScript("OnEnter", function(self)
@@ -1037,9 +1934,13 @@ function salidaEnPantalla(linea, nueva)
 				if self.scrollChild ~= nil then
 					self.scrollChild:SetWidth(math.max(80, ww - 4));
 				end
+				-- La cabecera de la casa (1.0.29) también se reenvuelve.
+				if self.cabecera ~= nil and type(self.cabecera.setAncho) == "function" then
+					self.cabecera.setAncho(ww);
+				end
 				return;
 			end
-			rewragAlertaResize();
+			rewrapAlertaResize();
 		end);
 		-- Botón X de cierre (además de la tecla ESC). En retail usamos el
 		-- atlas "RedButton-Exit" del juego (la X roja oficial, la misma que
@@ -1049,7 +1950,7 @@ function salidaEnPantalla(linea, nueva)
 		-- existir en el CASC del MoP Classic 5.5.x: el aspa quedó vacía en
 		-- la prueba del 2026-10-31 — la plantilla clásica UIPanelCloseButton
 		-- usa la serie UI-Panel-MinimizeButton-*).
-		local cerrar = botonIcono(alertaFrame, 18, "RedButton-Exit", { { {TEX_X_CERRAR}, {TEX_X_MINIMIZE} } }, { "x" }, nil, function()
+		local cerrar = botonIconoCasa(alertaFrame, 18, "RedButton-Exit", { { {TEX.X_CERRAR}, {TEX.X_MINIMIZE} } }, { "x" }, nil, function()
 			if alertaOcultar ~= nil then
 				alertaOcultar:Cancel();
 				alertaOcultar = nil;
@@ -1061,22 +1962,22 @@ function salidaEnPantalla(linea, nueva)
 		-- candado. En retail, atlases vectoriales del juego; en los clásicos,
 		-- la primera textura de la lista que exista en el cliente (verificada
 		-- con GetFileIDFromPath) y, si no hay ninguna, texto ASCII de respaldo.
-		local histPrev = botonIcono(alertaFrame, 18, "common-icon-backarrow", { { {TEX_FLECHA_ARR, "izquierda"} } }, { "<" }, L["Previous"], function()
+		local histPrev = botonIconoCasa(alertaFrame, 18, "common-icon-backarrow", { { {TEX.FLECHA_ARR, "izquierda"} } }, { "<" }, L["Previous"], function()
 			navegarHistorial(-1);
 		end);
 		histPrev:SetPoint("TOPRIGHT", cerrar, "TOPLEFT", -4, 0);
 		alertaFrame.histPrev = histPrev;
-		local histNext = botonIcono(alertaFrame, 18, "common-icon-forwardarrow", { { {TEX_FLECHA_ARR, "derecha"} } }, { ">" }, L["Next"], function()
+		local histNext = botonIconoCasa(alertaFrame, 18, "common-icon-forwardarrow", { { {TEX.FLECHA_ARR, "derecha"} } }, { ">" }, L["Next"], function()
 			navegarHistorial(1);
 		end);
 		histNext:SetPoint("RIGHT", histPrev, "LEFT", -2, 0);
 		alertaFrame.histNext = histNext;
-		local colapsarBtn = botonIcono(alertaFrame, 18, "auctionhouse-ui-dropdown-arrow-up", { { {TEX_FLECHA_ARR}, {TEX_MENOS} }, { {TEX_FLECHA_ABA}, {TEX_MAS} } }, { "^", "v" }, L["Collapse"], function()
+		local colapsarBtn = botonIconoCasa(alertaFrame, 18, "auctionhouse-ui-dropdown-arrow-up", { { {TEX.FLECHA_ARR}, {TEX.MENOS} }, { {TEX.FLECHA_ABA}, {TEX.MAS} } }, { "^", "v" }, L["Collapse"], function()
 			alternarColapso();
 		end);
 		colapsarBtn:SetPoint("RIGHT", histNext, "LEFT", -2, 0);
 		alertaFrame.colapsarBtn = colapsarBtn;
-		local candadoBtn = botonIcono(alertaFrame, 18, "communities-icon-lock", { { {TEX_CANDADO_AB} }, { {TEX_CANDADO_CE} } }, { "U", "L" }, L["Lock"], function()
+		local candadoBtn = botonIconoCasa(alertaFrame, 18, "communities-icon-lock", { { {TEX.CANDADO_AB} }, { {TEX.CANDADO_CE} } }, { "U", "L" }, L["Lock"], function()
 			alternarCandado();
 		end);
 		candadoBtn:SetPoint("RIGHT", colapsarBtn, "LEFT", -2, 0);
@@ -1119,17 +2020,55 @@ function salidaEnPantalla(linea, nueva)
 		});
 		local opacidad = tonumber(BossesConfig.alertaOpacidad) or 0.85;
 		alertaFrame:SetBackdropColor(0.06, 0.06, 0.08, opacidad);
-		-- Etiqueta pequeña dorada con la marca del addon
-		local marca = alertaFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-		marca:SetPoint("TOPLEFT", 16, -10);
-		marca:SetText("BOSSES");
-		marca:SetTextColor(1, 0.85, 0.4);
+		-- CABECERA (1.0.29): la de la casa (PMingLib 12.1.010) — banda de
+		-- fondo, etiqueta de acento, título grande, línea secundaria gris y
+		-- divisoria, con el RETRATO del jefe a la derecha. Sin la librería (o
+		-- con una versión anterior) sigue la cabecera de antes, a mano: el
+		-- frame tiene que verse igual con y sin ella.
+		local tema = temaAlerta();
+		local marca, nombre, subtitulo, divisor, retrato;
+		local pmlUI = rawget(_G, "PMING_LIB");
+		if type(pmlUI) == "table" and type(pmlUI.mkHeader) == "function" then
+			local cabecera = pmlUI.mkHeader(alertaFrame, {
+				x = 16, y = -8,
+				ancho = anchoTextoAlerta(),
+				etiqueta = "BOSSES",
+				-- TÍTULO a la izquierda y RETRATO centrado, LOS DOS pegados al
+				-- borde superior; la franja se da el alto del más alto de los
+				-- dos, con 8 px de aire arriba y abajo (dueño, 25/12). El texto
+				-- ocupa todo el ancho: si pasa por detrás del retrato, se deja.
+				retrato = true,
+				retratoArriba = true,
+				tamRetrato = 48,
+				tema = tema,
+			});
+			marca = cabecera.etiqueta;
+			nombre = cabecera.titulo;
+			subtitulo = cabecera.subtitulo;
+			divisor = cabecera.divisor;
+			retrato = cabecera.retrato;
+			alertaFrame.cabecera = cabecera;
+			-- El título/los textos de la cabecera son regiones del frame
+			-- «cabecera»: ahí es donde llegan los eventos de sus enlaces.
+			habilitarEnlaces(cabecera, cabecera.titulo);
+			instalarHyperlinks(cabecera);
+		else
+			-- Etiqueta pequeña dorada con la marca del addon
+			marca = alertaFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+			marca:SetPoint("TOPLEFT", 16, -10);
+			marca:SetText("BOSSES");
+			marca:SetTextColor(tema.marca[1], tema.marca[2], tema.marca[3]);
+			-- Nombre del jefe como cabecera grande de la explicación
+			nombre = alertaFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
+			nombre:SetPoint("TOPLEFT", marca, "BOTTOMLEFT", 0, -4);
+			nombre:SetWidth(anchoTextoAlerta());
+			nombre:SetJustifyH("LEFT");
+			nombre:SetTextColor(tema.titulo[1], tema.titulo[2], tema.titulo[3]);
+		end;
 		alertaFrame.marca = marca;
-		-- Nombre del jefe como cabecera grande de la explicación
-		local nombre = alertaFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
-		nombre:SetPoint("TOPLEFT", marca, "BOTTOMLEFT", 0, -4);
-		nombre:SetWidth(anchoTextoAlerta());
-		nombre:SetJustifyH("LEFT");
+		alertaFrame.nombre = nombre;
+		alertaFrame.subtitulo = subtitulo;
+		alertaFrame.retrato = retrato;
 		if nombre.SetHyperlinksEnabled ~= nil then
 			nombre:SetHyperlinksEnabled(true); -- links clicables; sin el método el texto sale igual, solo sin link
 		end
@@ -1191,11 +2130,17 @@ function salidaEnPantalla(linea, nueva)
 		local pmlAlerta = rawget(_G, "PMING_LIB");
 		local conAscensorAlerta = type(pmlAlerta) == "table"
 			and type(pmlAlerta.applyScrollBar) == "function";
-		local divisor = alertaFrame:CreateTexture(nil, "OVERLAY");
-		divisor:SetColorTexture(1, 0.85, 0.4, 0.55);
-		divisor:SetHeight(1);
-		divisor:SetPoint("TOPLEFT", nombre, "BOTTOMLEFT", 0, -6);
-		divisor:SetPoint("RIGHT", conAscensorAlerta and -34 or -16, 0);
+		if divisor == nil then
+			-- Divisoria dorada fina bajo el nombre. Con el ascensor de la casa
+			-- (lib 12.1.005, «adelante con todo»): el raíl ocupa la franja de la
+			-- derecha (empuje 24 desde el borde del scroll), así que la
+			-- divisoria termina antes de pisarlo; sin lib termina donde siempre.
+			divisor = alertaFrame:CreateTexture(nil, "OVERLAY");
+			divisor:SetColorTexture(tema.acentoTenue[1], tema.acentoTenue[2], tema.acentoTenue[3], tema.acentoTenue[4] or 0.55);
+			divisor:SetHeight(1);
+			divisor:SetPoint("TOPLEFT", nombre, "BOTTOMLEFT", 0, -6);
+			divisor:SetPoint("RIGHT", conAscensorAlerta and -34 or -16, 0);
+		end;
 		alertaFrame.divisor = divisor;
 		-- Cuerpo dentro de un ScrollFrame (1.0.18): alto con tope y rueda de
 		-- ratón; el texto conserva el marcado del pack y los links.
@@ -1241,24 +2186,148 @@ function salidaEnPantalla(linea, nueva)
 		local scrollChild = CreateFrame("Frame", nil, scroll);
 		scrollChild:SetSize(anchoTextoAlerta() - 4, 1);
 		scroll:SetScrollChild(scrollChild);
-		local cuerpo = scrollChild:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-		cuerpo:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0);
-		cuerpo:SetWidth(anchoTextoAlerta() - 4);
-		cuerpo:SetJustifyH("LEFT");
-		if cuerpo.SetHyperlinksEnabled ~= nil then
-			cuerpo:SetHyperlinksEnabled(true);
-		end
+		-- CUERPO: SimpleHTML cuando el cliente lo trae. Es lo que usa Blizzard
+		-- en los libros (ItemTextFrame) para texto con enlaces dentro de un
+		-- scroll: el tooltip del enlace es NATIVO y no depende de los eventos
+		-- OnHyperlink*, que en un FontString no llegaban por más vueltas que
+		-- se le daban (25/12). Si SimpleHTML no existiera, FontString de antes.
+		local cuerpo;
+		local simpleOK = false;
+		local okSH, sh = pcall(CreateFrame, "SimpleHTML", nil, scrollChild);
+		if okSH and sh ~= nil then
+			cuerpo = sh;
+			simpleOK = true;
+			cuerpo:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0);
+			cuerpo:SetWidth(anchoTextoAlerta() - 4);
+		else
+			cuerpo = scrollChild:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
+			cuerpo:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0);
+			cuerpo:SetWidth(anchoTextoAlerta() - 4);
+			cuerpo:SetJustifyH("LEFT");
+			if cuerpo.SetHyperlinksEnabled ~= nil then
+				cuerpo:SetHyperlinksEnabled(true);
+			end
+		end;
+		alertaFrame.cuerpoSimple = simpleOK;
 		-- Escala de fuente configurable (1.0.18): guardamos la ruta de la
 		-- fuente base para recalcular el tamaño al mover el slider.
-		alertaFrame.cuerpoFuente = select(1, cuerpo:GetFont());
-		local escala = tonumber(BossesConfig.alertaFuente) or 1.0;
-		if cuerpo.SetFont ~= nil and alertaFrame.cuerpoFuente ~= nil then
-			local _, alto, flags = cuerpo:GetFont();
-			cuerpo:SetFont(alertaFrame.cuerpoFuente, (alto or 12) * escala, flags or "");
-		end
+		-- OJO (fallo cazado el 25/12): hay que guardar el alto BASE antes de
+		-- escalar. Antes se escalaba aquí y aplicarFuenteAlerta() volvía a
+		-- capturar ese valor ya escalado como «base», así que cada movimiento
+		-- del deslizador aplicaba la escala dos veces (crecía al cuadrado).
+		-- Y OJO (DeepSeek, 25/12): en SimpleHTML GetFont necesita la ETIQUETA
+		-- («p»), no va sin argumentos como en un FontString.
+		local rutaF, altoBase, flagsBase;
+		if simpleOK then
+			local okG, p, a, fl = pcall(cuerpo.GetFont, cuerpo, "p");
+			if okG then rutaF, altoBase, flagsBase = p, a, fl; end;
+		else
+			rutaF, altoBase, flagsBase = cuerpo:GetFont();
+		end;
+		alertaFrame.cuerpoFuente = (type(rutaF) == "string" and rutaF) or "Fonts\\FRIZQT__.TTF";
+		-- En SimpleHTML, GetFont("p") devuelve 0 si la fuente aún no está
+		-- configurada: un 0 como base dejaría el texto a 6 px para siempre.
+		if type(altoBase) ~= "number" or altoBase < 6 then
+			altoBase = 12;
+		end;
+		alertaFrame.cuerpoAltoBase = altoBase;
+		alertaFrame.cuerpoFlags = (type(flagsBase) == "string" and flagsBase) or "";
+		if simpleOK then
+			-- SimpleHTML SÍ dispara los eventos de hipervínculo, pero NO pinta
+			-- tooltip por su cuenta (DeepSeek, 25/12): hay que engancharlos EN
+			-- ÉL. Y la fuente va por la etiqueta «p» (minúscula).
+			cuerpo:EnableMouse(true);
+			instalarHyperlinks(cuerpo);
+			habilitarEnlaces(cuerpo, nil);
+			if cuerpo.SetFont ~= nil then
+				pcall(cuerpo.SetFont, cuerpo, "p",
+					alertaFrame.cuerpoFuente or "Fonts\\FRIZQT__.TTF",
+					alertaFrame.cuerpoAltoBase, alertaFrame.cuerpoFlags or "");
+			end;
+			local okF, f = pcall(CreateFont, "BossesCuerpoFuente");
+			if okF and f ~= nil then
+				pcall(f.SetFont, f, alertaFrame.cuerpoFuente or "Fonts\\FRIZQT__.TTF",
+					alertaFrame.cuerpoAltoBase, alertaFrame.cuerpoFlags or "");
+				alertaFrame.cuerpoFuenteObj = f;
+				pcall(cuerpo.SetFontObject, cuerpo, "p", f);
+			end;
+		end;
+		-- Fuente de MEDIDA (invisible): mide el ancho de cada línea para
+		-- estimar cuántas filas ocupa al ajustarse y dar el alto al scroll.
+		alertaFrame.medidor = alertaFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
+		pcall(alertaFrame.medidor.SetFont, alertaFrame.medidor,
+			alertaFrame.cuerpoFuente or "Fonts\\FRIZQT__.TTF",
+			alertaFrame.cuerpoAltoBase, alertaFrame.cuerpoFlags or "");
+		-- Subrayado del enlace bajo el cursor + temporizador del hover
+		-- (hoverAlertaTick mide el texto: el hit-test de enlaces no llega en
+		-- este cliente, ni FontString ni SimpleHTML).
+		alertaFrame.subrayado = cuerpo:CreateTexture(nil, "OVERLAY");
+		alertaFrame.subrayado:SetHeight(1);
+		alertaFrame.subrayado:Hide();
+		C_Timer.NewTicker(0.2, function() hoverAlertaTick(); end);
 		alertaFrame.scroll = scroll;
 		alertaFrame.scrollChild = scrollChild;
 		alertaFrame.cuerpo = cuerpo;
+		-- El cuerpo vive en el scrollChild: ES ESE frame el que recibe los
+		-- eventos de hipervínculo (tooltip del spell al pasar el ratón) y el
+		-- que hay que habilitar con SetHyperlinksEnabled.
+		habilitarEnlaces(scrollChild, cuerpo);
+		instalarHyperlinks(scrollChild);
+		-- Además del scrollChild, el SCROLL y la ventana: los eventos de
+		-- hipervínculo necesitan que el contenedor capture el ratón y, si el
+		-- cliente los propaga al padre, que el padre también los escuche
+		-- (Gemini, 25/12). La propagación se fuerza si el cliente la tiene.
+		instalarHyperlinks(scroll);
+		instalarHyperlinks(alertaFrame);
+		scroll:EnableMouse(true);
+		if scroll.SetPropagateHyperlinkEvents ~= nil then
+			pcall(scroll.SetPropagateHyperlinkEvents, scroll, true);
+		end;
+		if scrollChild.SetPropagateHyperlinkEvents ~= nil then
+			pcall(scrollChild.SetPropagateHyperlinkEvents, scrollChild, true);
+		end;
+		-- Y además hay que darle RATÓN: sin EnableMouse el cliente no
+		-- despacha los eventos del texto y el tooltip no sale nunca (era el
+		-- motivo de que no apareciera, dueño 25/12). Se le devuelven al padre
+		-- la rueda (para el scroll) y el arrastre (para mover la ventana).
+		scrollChild:EnableMouse(true);
+		scrollChild:SetScript("OnMouseWheel", function(_, delta)
+			local barra = scroll.ScrollBar;
+			if barra ~= nil then
+				local paso = barra:GetHeight() > 0 and (barra:GetHeight() * 0.2) or 20;
+				barra:SetValue(barra:GetValue() - delta * paso);
+			else
+				local top = scroll:GetVerticalScrollRange() or 0;
+				local pos = (scroll:GetVerticalScroll() or 0) - delta * ((scroll:GetHeight() or 0) * 0.2);
+				if pos < 0 then pos = 0 end;
+				if pos > top then pos = top end;
+				scroll:SetVerticalScroll(pos);
+			end;
+		end);
+		scrollChild:SetScript("OnMouseDown", function(_, boton)
+			if boton ~= "LeftButton" then return end;
+			if redimensionando then return end;
+			if BossesConfig.alertaBloqueado then return end;
+			alertaFrame:StartMoving();
+		end);
+		scrollChild:SetScript("OnMouseUp", function()
+			if BossesConfig.alertaBloqueado then return end;
+			alertaFrame:StopMovingOrSizing();
+			local punto, _, relativo, x, y = alertaFrame:GetPoint(1);
+			if punto ~= nil then
+				local fp = BossesConfig.framePos;
+				if type(fp) ~= "table" then fp = {}; BossesConfig.framePos = fp; end
+				fp.point = punto; fp.rel = relativo or punto; fp.x = x or 0; fp.y = y or 0;
+			end;
+		end);
+		-- Banda del pie (1.0.29): una franja algo más oscura detrás de los
+		-- botones, para que el pie no flote sobre el fondo del panel. Va en
+		-- BACKGROUND: el texto del cuerpo (OVERLAY del scroll) queda encima.
+		local pieBanda = alertaFrame:CreateTexture(nil, "BACKGROUND");
+		pieBanda:SetPoint("BOTTOMLEFT", 3, 3);
+		pieBanda:SetPoint("BOTTOMRIGHT", -3, 3);
+		pieBanda:SetHeight(26);
+		alertaFrame.pieBanda = pieBanda;
 		-- Barra de cuenta atrás del auto-ocultado (1.0.18): línea fina en el
 		-- borde inferior que se vacía en los 15 s previos al cierre.
 		local barraCuenta = alertaFrame:CreateTexture(nil, "ARTWORK");
@@ -1267,7 +2336,13 @@ function salidaEnPantalla(linea, nueva)
 		barraCuenta:SetPoint("BOTTOMLEFT", 6, 3);
 		barraCuenta:Hide();
 		alertaBarraCuenta = barraCuenta;
-		-- El dueño arrastra el frame; los links del texto se tratan como en el chat
+		-- El dueño arrastra el frame; los links del texto se tratan como en el chat.
+		-- IMPORTANTE (fallo real, dueño 25/12): los eventos de hipervínculo
+		-- los recibe el frame DUEÑO del FontString, no el de la ventana. El
+		-- cuerpo vive en el scrollChild y el título en la cabecera, así que
+		-- poner los manejadores solo en alertaFrame hacía que NO pasara nada
+		-- al pasar el ratón. Se instalan en todos los que tienen texto con
+		-- enlaces (ver más abajo: cuerpo → scrollChild; título → cabecera).
 		alertaFrame:SetScript("OnHyperlinkClick", function(_, link, textoLiga, boton, chatFrame)
 			pcall(ChatFrame_OnHyperlinkShow, DEFAULT_CHAT_FRAME, link, textoLiga, boton, chatFrame);
 		end);
@@ -1277,34 +2352,10 @@ function salidaEnPantalla(linea, nueva)
 		-- clientes lo resetean) y fallback al nombre del pack si el tooltip
 		-- del cliente no resuelve el spell.
 		alertaFrame:SetScript("OnHyperlinkEnter", function(_, link)
-			if GameTooltip ~= nil then
-				pcall(function()
-					GameTooltip:SetOwner(alertaFrame, "ANCHOR_CURSOR", 24, 0);
-					GameTooltip:SetHyperlink(link);
-					GameTooltip:Show();
-				end);
-				-- Fallback: si el tooltip quedó vacío (spell sin datos en este
-				-- cliente), mostramos el nombre tal como lo trae el pack.
-				local nombrePack = nil;
-				local idSpell = string.match(link, "^spell:(%d+)");
-				if idSpell ~= nil then
-					nombrePack = nombreSpellPack(idSpell) or nombreSpellPack("-" .. idSpell);
-				end
-				if nombrePack ~= nil and nombrePack ~= "" then
-					pcall(function()
-						local txt = GameTooltip:GetName() ~= nil and GameTooltipTextLeft1 ~= nil and GameTooltipTextLeft1:GetText() or nil;
-						if txt == nil or txt == "" then
-							GameTooltip:SetText(nombrePack, 0.55, 0.8, 1);
-							GameTooltip:Show();
-						end
-					end);
-				end
-			end
+			mostrarTooltipEnlace(alertaFrame, link);
 		end);
 		alertaFrame:SetScript("OnHyperlinkLeave", function()
-			if GameTooltip ~= nil then
-				GameTooltip:Hide();
-			end
+			ocultarTooltipEnlace();
 		end);
 		-- Botón "al chat": reenvía la entrada del jefe en pantalla por la
 		-- ruta fría normal (reparto espaciado + firma — la vía del grito
@@ -1314,11 +2365,12 @@ function salidaEnPantalla(linea, nueva)
 		-- explicación, la automática incluida (v1 solo lo armaba el
 		-- desplegable y tras un pull de mazmorra el dueño nunca veía el
 		-- botón).
-		local boton = CreateFrame("Button", nil, alertaFrame, "UIPanelButtonTemplate");
-		boton:SetSize(96, 22);
-		boton:SetPoint("BOTTOMRIGHT", -14, 12);
-		boton:SetText(L["BotonAlChat"]);
-		boton:SetScript("OnClick", function()
+		-- Los botones del pie usan la fábrica de la casa (PMingLib
+		-- 12.1.010) cuando está: el mismo aspecto que en el resto de la
+		-- familia. Sin ella, los botones de siempre.
+		local pmlBotones = rawget(_G, "PMING_LIB");
+		local conBotonesCasa = type(pmlBotones) == "table" and type(pmlBotones.mkButton) == "function";
+		local function alChatOnClick()
 			-- Modo "solo frame": la explicación es privada y no sale sola a
 			-- ningún canal, así que el botón la manda a mano al chat del
 			-- grupo (raid / grupo de instancia / grupo / say según dónde
@@ -1329,7 +2381,28 @@ function salidaEnPantalla(linea, nueva)
 			else
 				enviarJefeDelFrame();
 			end
-		end);
+		end;
+		local function editarOnClick()
+			-- el id en pantalla AUNQUE no esté descrito (el dueño marca un
+			-- npc que pasa por allí: la nota se puede crear desde cero)
+			local idFrame = frameNpcId or frameIdEditor;
+			if idFrame ~= nil then
+				abrirEditor(idFrame);
+			end
+		end;
+		local boton;
+		if conBotonesCasa then
+			boton = pmlBotones.mkButton(alertaFrame, L["BotonAlChat"], 96, 22, { onclick = alChatOnClick });
+		else
+			boton = CreateFrame("Button", nil, alertaFrame, "UIPanelButtonTemplate");
+			boton:SetSize(96, 22);
+			boton:SetText(L["BotonAlChat"]);
+			boton:SetScript("OnClick", alChatOnClick);
+		end;
+		-- Los botones del pie se retiran a la izquierda el ancho del ASCENSOR
+		-- de la casa (24 px): el raíl vive en la franja derecha del scroll y
+		-- los botones quedaban debajo de él (petición del dueño, 25/12).
+		boton:SetPoint("BOTTOMRIGHT", -38, 12);
 		boton:Hide();
 		alertaFrame.botonChat = boton;
 		-- Botón "editar": abre el editor in-game de explicaciones con el
@@ -1338,29 +2411,31 @@ function salidaEnPantalla(linea, nueva)
 		-- UI del editor no toca APIs bloqueadas en combate (puro
 		-- CreateFrame/EditBox) — editar en pelea está permitido y el
 		-- botón "probar" del editor respeta las reglas del canal.
-		local botonEditar = CreateFrame("Button", nil, alertaFrame, "UIPanelButtonTemplate");
-		botonEditar:SetSize(78, 22);
+		local botonEditar;
+		if conBotonesCasa then
+			botonEditar = pmlBotones.mkButton(alertaFrame, L["BotonEditar"], 78, 22, { onclick = editarOnClick });
+		else
+			botonEditar = CreateFrame("Button", nil, alertaFrame, "UIPanelButtonTemplate");
+			botonEditar:SetSize(78, 22);
+			botonEditar:SetText(L["BotonEditar"]);
+			botonEditar:SetScript("OnClick", editarOnClick);
+		end;
 		botonEditar:SetPoint("RIGHT", boton, "LEFT", -8, 0);
-		botonEditar:SetText(L["BotonEditar"]);
-		botonEditar:SetScript("OnClick", function()
-			-- el id en pantalla AUNQUE no esté descrito (el dueño marca un
-			-- npc que pasa por allí: la nota se puede crear desde cero)
-			local idFrame = frameNpcId or frameIdEditor;
-			if idFrame ~= nil then
-				abrirEditor(idFrame);
-			end
-		end);
 		botonEditar:Hide();
 		alertaFrame.botonEditar = botonEditar;
+		-- Que el tamaño de letra guardado se aplique YA en la primera
+		-- pintada (cuerpo y cabecera), sin tener que abrir el panel.
+		aplicarFuenteAlerta();
 	end
 	if nueva then
 		-- Nueva explicación: la primera línea es el nombre del jefe, va a
 		-- la cabecera; reinicia el cuerpo para que no se mezclen jefes.
 		-- Se registra en el historial (1.0.18) para poder releer con ◀ ▶.
 		alertaFrame.nombre:SetText(linea);
-		if alertaFrame.nombre.SetHyperlinksEnabled ~= nil then alertaFrame.nombre:SetHyperlinksEnabled(true); end
-		alertaFrame.cuerpo:SetText("");
-		if alertaFrame.cuerpo.SetHyperlinksEnabled ~= nil then alertaFrame.cuerpo:SetHyperlinksEnabled(true); end
+		-- Enlaces del TÍTULO: se habilitan en su frame dueño (la cabecera).
+		habilitarEnlaces(alertaFrame.cabecera or alertaFrame, alertaFrame.nombre);
+		cuerpoLineas = {};
+		renderCuerpoAlerta();
 		-- Explicación nueva: el scroll vuelve arriba (el texto se lee desde
 		-- el principio, no desde donde quedó la anterior).
 		if alertaFrame.scroll ~= nil and alertaFrame.scroll.ScrollBar ~= nil then
@@ -1380,23 +2455,37 @@ function salidaEnPantalla(linea, nueva)
 		-- Estado de colapso inicial (guardado en config)
 		alertaColapsado = BossesConfig.alertaColapsado and true or false;
 	else
-		local cuerpo = alertaFrame.cuerpo;
-		local actuales = cuerpo:GetText();
 		local fila = linea;
-		if string.sub(fila, 1, 2) == "* " then -- viñeta dorada, solo en el frame
-			fila = "|cffffd100*|r " .. string.sub(fila, 3);
+		if string.sub(fila, 1, 2) == "* " then -- viñeta de acento, solo en el frame
+			fila = colorHex(temaAlerta().vineta) .. "*|r " .. string.sub(fila, 3);
 		end
-		cuerpo:SetText(actuales ~= nil and actuales ~= "" and actuales .. "\n" .. fila or fila);
-		if cuerpo.SetHyperlinksEnabled ~= nil then cuerpo:SetHyperlinksEnabled(true); end
+		table.insert(cuerpoLineas, fila);
+		renderCuerpoAlerta();
 		-- Acumula la línea en la entrada actual del historial
 		local actual = historialAlerta[#historialAlerta];
 		if actual ~= nil and historialIdx == 0 then
 			tinsert(actual.lineas, fila);
 		end
 	end
+	-- Colores del frame (1.0.29): el tema elegido se aplica al vivo.
+	aplicarTemaAlerta();
+	-- La cabecera de la casa: línea secundaria (zona/encuentro) y retrato
+	-- del jefe; se remiden los textos tras cambiar el título.
+	refrescarCabeceraAlerta();
 	aplicarColapso();
 	aplicarCandado();
 	ajustarAlturaAlerta();
+	ajustarBandaAlerta();
+	-- Geometría de la ventana (diagnóstico: /bosses DEBUG on + /bosses log).
+	-- Con esto se ve de un vistazo si el cuerpo se mide a tiempo (su alto) y
+	-- si el scroll tiene hueco para él (su alto): si el cuerpo mide 0 y el
+	-- scroll 0, el texto se recorta y la ventana sale vacía.
+	debugLog("frame", "alto", tostring(alertaFrame:GetHeight()),
+		"cabecera", tostring(altoCabeceraAlerta()),
+		"cuerpo", tostring(alertaFrame.cuerpo:GetHeight()),
+		"scroll", tostring(alertaFrame.scroll:GetHeight()),
+		"hijo", tostring(alertaFrame.scrollChild:GetHeight()),
+		"titulo", tostring(alertaFrame.nombre:GetText()));
 	alertaFrame:Show();
 	-- Fuera de zona de combate el frame se apaga solo a los 15s: las
 	-- vistas frías (menú del minimapa, avisos, explicaciones con el pull
@@ -1452,23 +2541,34 @@ function ajustarAlturaAlerta()
 	if conBotones then
 		pie = 44;
 	end
+	-- La banda del pie (1.0.29) sigue al alto del pie.
+	if alertaFrame.pieBanda ~= nil then
+		alertaFrame.pieBanda:SetHeight(pie);
+	end
 	-- Colapsado: solo cabecera (marca + nombre + fila de botones superiores)
 	if alertaColapsado then
-		alertaFrame:SetHeight(10 + alertaFrame.marca:GetHeight() + 4 + alertaFrame.nombre:GetHeight() + 10);
+		-- Colapsado: la cabecera tal y como queda SIN retrato ni subtítulo
+		-- (que es lo que oculta aplicarColapso) más el aire de arriba y abajo.
+		alertaFrame:SetHeight(altoCabeceraAlerta() + 10);
+		ajustarBandaAlerta();
 		return;
 	end
 	-- Alto del cuerpo con tope del scroll
 	local altoCuerpo = alertaFrame.cuerpo:GetHeight();
 	local tope = tonumber(BossesConfig.alertaMaxAlto) or 0;
+	-- El alto de la cabecera (1.0.29): con la de la casa mide lo que miden
+	-- sus piezas (etiqueta + título + subtítulo + divisoria); sin ella, el
+	-- cálculo de siempre.
+	local altoCabecera = altoCabeceraAlerta();
 	if tope > 0 then
 		local altoPantalla = UIParent:GetHeight() or 1080;
-		local maxCuerpo = altoPantalla * tope - (10 + alertaFrame.marca:GetHeight() + 4 + alertaFrame.nombre:GetHeight() + 6 + 1 + 8 + pie);
+		local maxCuerpo = altoPantalla * tope - (altoCabecera + 8 + pie);
 		if maxCuerpo > 40 and altoCuerpo > maxCuerpo then
 			altoCuerpo = maxCuerpo;
 		end
 	end
 	-- Cabecera (marca + nombre + divisoria) + hueco del cuerpo
-	local cabecera = 10 + alertaFrame.marca:GetHeight() + 4 + alertaFrame.nombre:GetHeight() + 6 + 1 + 8;
+	local cabecera = altoCabecera + 8;
 	local altoAuto = cabecera + altoCuerpo + pie;
 	-- ALTO MANUAL: si el dueño redimensionó el frame con el grip, su alto se
 	-- respeta (si no, el alto se recalculaba con el texto y el resize se
@@ -1496,6 +2596,7 @@ end
 
 -- Ajusta el scrollChild al alto real del texto y el rango de la barra de
 -- scroll. Se llama desde ajustarAlturaAlerta (tras fijar el alto del frame).
+local pendienteMedida = false;
 function ajustarScrollAlerta()
 	if alertaFrame == nil or alertaFrame.scroll == nil or alertaFrame.scrollChild == nil then
 		return;
@@ -1507,9 +2608,78 @@ function ajustarScrollAlerta()
 	local w = math.max(80, anchoTextoAlerta() - 4);
 	child:SetWidth(w);
 	cuerpo:SetWidth(w);
-	local alto = cuerpo:GetHeight() or 0;
+	-- OJO (fallo real, 25/12): SimpleHTML NO tiene GetText. Se usa la lista
+	-- de líneas, que es la fuente de la verdad del cuerpo.
+	local texto;
+	if alertaFrame.cuerpoSimple then
+		texto = table.concat(cuerpoLineas, "\n");
+	elseif cuerpo.GetText ~= nil then
+		texto = cuerpo:GetText() or "";
+	else
+		texto = "";
+	end;
+	local alto = 0;
+	if cuerpo.GetHeight ~= nil then
+		local okA, hA = pcall(cuerpo.GetHeight, cuerpo);
+		if okA and type(hA) == "number" then alto = hA end;
+	end;
+	-- SimpleHTML no devuelve un alto fiable: se estima con la FUENTE DE
+	-- MEDIDA, contando cuántas filas ocupa cada línea al ajustarse al ancho.
+	if alertaFrame.cuerpoSimple then
+		-- SimpleHTML tiene su PROPIA medida: GetContentHeight() (DeepSeek,
+		-- 25/12). GetHeight() daría el alto del frame, no el del contenido.
+		if cuerpo.GetContentHeight ~= nil then
+			local okH, h = pcall(cuerpo.GetContentHeight, cuerpo);
+			if okH and type(h) == "number" and h > 1 then
+				alto = h;
+			end;
+		end;
+	end;
+	if alertaFrame.cuerpoSimple and alto <= 1 then
+		local medidor = alertaFrame.medidor;
+		local altoLinea = (tonumber(alertaFrame.cuerpoAltoBase) or 12)
+			* (tonumber(BossesConfig.alertaFuente) or 1.0) * 1.45;
+		if medidor ~= nil and #cuerpoLineas > 0 then
+			alto = 0;
+			for _, l in ipairs(cuerpoLineas) do
+				pcall(medidor.SetText, medidor, l);
+				local anchoL = 0;
+				pcall(function() anchoL = medidor:GetStringWidth() or 0 end);
+				local filas = math.max(1, math.ceil((anchoL + 2) / math.max(1, w)));
+				alto = alto + filas * altoLinea;
+			end;
+		elseif #cuerpoLineas > 0 then
+			alto = #cuerpoLineas * altoLinea;
+		end;
+	end;
+	-- OJO (1.0.29, el fallo de "la ventana salía VACÍA"): la altura de un
+	-- FontString puede ir UN LAYOUT por detrás del SetText. Si aquí se mide
+	-- antes de tiempo, el alto sale 0, el scrollChild se queda en 1 px y el
+	-- ScrollFrame RECORTA el texto: la ventana se ve con su cabecera y SIN
+	-- contenido. Con la cabecera de la casa el ajuste ocurre en el mismo
+	-- ciclo en que se pinta el texto, y ahí se pasa. Si no hay texto, el alto
+	-- 0 es correcto y no se estima nada.
+	if alto < 1 and texto ~= "" then
+		local lineas = 1;
+		for _ in string.gmatch(texto, "\n") do lineas = lineas + 1; end;
+		alto = lineas * 12;
+		if not pendienteMedida then
+			pendienteMedida = true;
+			C_Timer.After(0, function()
+				pendienteMedida = false;
+				ajustarScrollAlerta();
+				ajustarAlturaAlerta();
+			end);
+		end;
+	end;
 	if alto < 1 then alto = 1; end
 	child:SetHeight(alto);
+	-- Vaciar la caché del rect del contenido: si el cliente sigue con el
+	-- rect viejo, el hit-test del ratón (y por tanto el hover de los enlaces)
+	-- apunta a una zona que ya no es la del texto.
+	if scroll.UpdateScrollChildRect ~= nil then
+		pcall(scroll.UpdateScrollChildRect, scroll);
+	end;
 	local barra = scroll.ScrollBar;
 	if barra ~= nil then
 		local visible = scroll:GetHeight() or 1;
@@ -1525,7 +2695,7 @@ end
 
 -- Reajuste del texto al redimensionar el frame (llamado por OnSizeChanged y
 -- por el grip de resize). Reenvuelve nombre y cuerpo al ancho actual.
-function rewragAlertaResize()
+function rewrapAlertaResize()
 	if alertaFrame == nil or alertaFrame.nombre == nil then return; end
 	local w = anchoTextoAlerta();
 	alertaFrame.nombre:SetWidth(w);
@@ -1534,6 +2704,11 @@ function rewragAlertaResize()
 	end
 	if alertaFrame.scrollChild ~= nil then
 		alertaFrame.scrollChild:SetWidth(math.max(80, w - 4));
+	end
+	-- La cabecera de la casa (1.0.29): el bloque entero (y el ancho que
+	-- queda libre junto al retrato) siguen al ancho del frame.
+	if alertaFrame.cabecera ~= nil and type(alertaFrame.cabecera.setAncho) == "function" then
+		alertaFrame.cabecera.setAncho(w);
 	end
 	-- La barra de cuenta atrás sigue el ancho
 	if alertaBarraCuenta ~= nil and alertaBarraCuenta:IsShown() then
@@ -1552,13 +2727,14 @@ function navegarHistorial(delta)
 	local h = historialAlerta[#historialAlerta - historialIdx];
 	if h == nil or alertaFrame == nil then return; end
 	alertaFrame.nombre:SetText(h.titulo);
-	local texto = table.concat(h.lineas, "\n");
-	alertaFrame.cuerpo:SetText(texto);
-	if alertaFrame.nombre.SetHyperlinksEnabled ~= nil then alertaFrame.nombre:SetHyperlinksEnabled(true); end
-	if alertaFrame.cuerpo.SetHyperlinksEnabled ~= nil then alertaFrame.cuerpo:SetHyperlinksEnabled(true); end
+	cuerpoLineas = {};
+	for _, l in ipairs(h.lineas) do table.insert(cuerpoLineas, l); end;
+	renderCuerpoAlerta();
 	frameNpcId = h.npcId;
 	frameGuid = h.guid;
 	frameIdEditor = h.npcId;
+	-- 1.0.29: el retrato y el subtítulo siguen al jefe del historial.
+	refrescarCabeceraAlerta();
 	actualizarBotonChat();
 	ajustarAlturaAlerta();
 	alertaFrame:Show();
@@ -1628,7 +2804,7 @@ function actualizarBotonChat()
 	-- calcula al pasar el ratón (el dueño puede cambiar de grupo o de
 	-- instancia con el frame abierto).
 	if BossesConfig.CANAL == "FRAME" then
-		alertaFrame.botonChat:SetText(L["BotonAlGrupo"]);
+		textoBoton(alertaFrame.botonChat, L["BotonAlGrupo"]);
 		alertaFrame.botonChat:SetScript("OnEnter", function(self)
 			if GameTooltip ~= nil then
 				GameTooltip:SetOwner(self, "ANCHOR_BOTTOM");
@@ -1640,7 +2816,7 @@ function actualizarBotonChat()
 			if GameTooltip ~= nil then GameTooltip:Hide(); end
 		end);
 	else
-		alertaFrame.botonChat:SetText(L["BotonAlChat"]);
+		textoBoton(alertaFrame.botonChat, L["BotonAlChat"]);
 		alertaFrame.botonChat:SetScript("OnEnter", nil);
 		alertaFrame.botonChat:SetScript("OnLeave", nil);
 	end
@@ -1664,6 +2840,7 @@ end
 local function limpiarJefeFrame()
 	frameNpcId = nil;
 	frameGuid = nil;
+	frameEncID = nil;
 	actualizarBotonChat();
 end
 
@@ -1677,8 +2854,20 @@ end
 -- lo que la zona permita (nada en caliente, espaciado en frío) y las
 -- líneas que el pull caza se pierden para el grupo: el frame ya las
 -- llevaba. La antigua lineaEnCombate quedó RETIRADA con este modelo.
-local function enviarEntrada(entrada, npcId)
-	for i, c in ipairs(entrada) do
+local function enviarEntrada(entrada, npcId, nombreVisible)
+	-- El nombre que da el cliente (target o encuentro) manda en la cabecera y
+	-- en el chat; el cuerpo sigue saliendo de la entrada del pack. Se usa una
+	-- copia para no mutar la tabla compartida (bos) ni la SavedVariable.
+	local texto = entrada;
+	if type(nombreVisible) == "string" and nombreVisible ~= "" and not esSecreto(nombreVisible)
+		and entrada[1] ~= nombreVisible then
+		texto = {};
+		for i, c in ipairs(entrada) do
+			texto[i] = (i == 1) and nombreVisible or c;
+		end
+	end
+
+	for i, c in ipairs(texto) do
 		salidaEnPantalla(c, i == 1); -- la primera línea es el nombre: cabecera
 	end
 
@@ -1693,6 +2882,9 @@ local function enviarEntrada(entrada, npcId)
 	-- demanda del dueño.
 	frameNpcId = npcId;
 	frameIdEditor = npcId; -- el editor también sabe de qué jefe se trata
+	-- 1.0.29: con el id ya fijado, el retrato de la cabecera muestra al jefe
+	-- de verdad (la explicación se pintó antes de saber el id).
+	refrescarCabeceraAlerta();
 	-- 1.0.18: si el target actual es ese jefe, guardamos su GUID para que el
 	-- click en la cabecera del frame haga target (pcall TargetUnit).
 	local guidTarget = nil;
@@ -1720,7 +2912,7 @@ local function enviarEntrada(entrada, npcId)
 		-- Salida solo-local: la copia inmediata por chat del dueño (su
 		-- lectura nunca se bloquea); el frame ya la lleva completa.
 		if not salidaCompartida() and BossesConfig.CANAL ~= "FRAME" then
-			for _, c in ipairs(entrada) do
+			for _, c in ipairs(texto) do
 				escribir(localizarEnlaces(c));
 			end
 		end
@@ -1733,7 +2925,7 @@ local function enviarEntrada(entrada, npcId)
 	-- mientras tanto, las líneas restantes no salen: el grupo no las
 	-- habría recibido de todos modos (bloqueo) y el frame ya lleva la
 	-- explicación COMPLETA desde el lanzamiento.
-	for i, c in ipairs(entrada) do
+	for i, c in ipairs(texto) do
 		if i == 1 then
 			salida(c);
 		else
@@ -1750,7 +2942,7 @@ local function enviarEntrada(entrada, npcId)
 	-- para el grupo: si para entonces la zona ya está caliente, se
 	-- pierde (al frame del dueño no va nunca).
 	if BossesConfig.FIRMA and salidaCompartida() then
-		C_Timer.After(#entrada * 0.25 + 0.25, function()
+		C_Timer.After(#texto * 0.25 + 0.25, function()
 			if not enZonaCaliente() then
 				salida(textoCortesia(), true);
 			end
@@ -1806,7 +2998,8 @@ local function programarEnvio(clave, explicar)
 		-- sin retardo aleatorio no hay reparto anti-spam entre jugadores.
 		pendientes[clave] = nil;
 		debugLog("envío inmediato", "en combate", clave);
-		pcall(SendAddonMessage, "Bosses", "enc|" .. tostring(clave), grupo);
+		local ok, err = pcall(SendAddonMessage, "Bosses", "enc|" .. tostring(clave), grupo);
+		if not ok then debugLog("addon_msg_error", "SendAddonMessage falló: " .. tostring(err)); end
 		explicar();
 		return;
 	end
@@ -1816,7 +3009,8 @@ local function programarEnvio(clave, explicar)
 		-- La reclamación es para los DEMÁS (el emisor no se oye su propio
 		-- CHAT_MSG_ADDON). NO la anotamos en reclamados: si este envío se
 		-- aborta (grito de derrota) bloquearía nuestra propia reprogramación.
-		pcall(SendAddonMessage, "Bosses", "enc|" .. tostring(clave), grupo);
+		local ok, err = pcall(SendAddonMessage, "Bosses", "enc|" .. tostring(clave), grupo);
+		if not ok then debugLog("addon_msg_error", "SendAddonMessage falló: " .. tostring(err)); end
 		debugLog("envío diferido", clave, "combate=" .. tostring(InCombatLockdown()));
 		-- Si el combate muerde mientras tanto, enZonaCaliente() lo detecta
 		-- (la huella cubre la gracia de los últimos 5s con señal real,
@@ -1842,12 +3036,27 @@ end
 
 BossesAPI = BossesAPI or {};
 
-local packSources = {};
+-- Marca de capacidad para los consumidores (contrato de lectura, §2.1): si
+-- no está o es menor, el addon que pregunta se comporta como si Bosses no
+-- estuviera. Solo sube si cambia una firma; los campos nuevos son aditivos.
+BossesAPI.API = 1;
+
+-- OJO: `packSources` se declara ARRIBA, junto a las demás tablas del core
+-- (ver el principio del fichero). Aquí solo se dejaba la declaración, y eso
+-- hacía que las funciones definidas ANTES de esta línea (nombreSpellPack, que
+-- llama al tooltip de los hechizos) vieran un GLOBAL nil: «bad argument #1 to
+-- 'ipairs' (table expected, got nil)» al pasar el ratón por un enlace.
 
 -- Índice global de zonas (instanceID → { nombre, jefes }): se reconstruye
 -- en activarPacks con los índices de todos los packs; lo usa el radar de
 -- instancia (desplegable del minimapa).
 local zonasActuales = {};
+
+-- Candidatas por mapID con la era de su pack (contrato de lectura, §4.1):
+-- varias entradas por id cuando dos packs escriben el mismo mapa (Minas de
+-- la Muerte 36: el remodel en Cata, la clásica en Forever). Lo consume
+-- BossesAPI.censoDeZona; el radar sigue usando zonasActuales, sin cambios.
+local zonasCandidatas = {};
 
 -- Idiomas válidos de las tablas multilenguaje de un pack (ES/EN obligatorios
 -- de facto; FR/DE clásicos; RU/PT/ZH/KO los añade el editor web — el pack
@@ -1896,22 +3105,66 @@ local indiceNombres = nil;
 -- reactivar los packs).
 local nombresEnc = nil;
 
+-- ---------------------------------------------------------------------------
+-- Era de cada pack (contrato de lectura, §4.1)
+-- ---------------------------------------------------------------------------
+-- El .toc de cada pack la declara en ## X-Bosses-Era. Hace falta porque dos
+-- packs pueden escribir el MISMO mapID con jefes distintos (Minas de la
+-- Muerte 36: el remodel en Cata, la clásica en Forever) y, sin era, el índice
+-- se queda con el último que escribe y el censo saldría de otra expansión.
+local ORDEN_ERA = {
+	"vanilla", "tbc", "wotlk", "cata", "mop", "wod",
+	"legion", "bfa", "shadowlands", "dragonflight", "tww", "midnight", "forever",
+};
+local RANGO_ERA = {};
+for i, e in ipairs(ORDEN_ERA) do
+	RANGO_ERA[e] = i;
+end
+
+-- Respaldo si el .toc no declara la era (pack antiguo o copia suelta).
+local ERA_POR_PACK = {
+	Vanilla = "vanilla", TBC = "tbc", WotLK = "wotlk", Cata = "cata",
+	MoP = "mop", WoD = "wod", Legion = "legion", BfA = "bfa",
+	Shadowlands = "shadowlands", Dragonflight = "dragonflight", TWW = "tww",
+	Midnight = "midnight", Forever = "forever",
+};
+
+-- Era declarada por el pack, memorizada en src.era. Sin dato: vanilla, la más
+-- conservadora (pierde contra cualquier pack que sí la declare).
+local function eraDePack(src)
+	if src.era ~= nil then
+		return src.era;
+	end
+	local declarada = getAddOnMetadata("Bosses_" .. tostring(src.name), "X-Bosses-Era");
+	if type(declarada) == "string" then
+		declarada = string.lower(string.gsub(declarada, "^%s*(.-)%s*$", "%1"));
+		if RANGO_ERA[declarada] ~= nil then
+			src.era = declarada;
+			return src.era;
+		end
+	end
+	src.era = ERA_POR_PACK[src.name] or "vanilla";
+	return src.era;
+end
+
 -- (Re)activa los packs: elige la tabla activa de cada pack multilenguaje
 -- según BossesConfig.IDIOMA. Requiere BossesConfig cargado; con nil usa AUTO.
 
 -- Tabla de idioma de un pack con cascada: la pedida si existe y, si no,
 -- EN → ES (el fallback inglés lo cubre todo; ES queda de respaldo histórico).
--- AUTO sigue el idioma del cliente con MAPA_LOCALES (arriba).
+-- AUTO sigue el idioma del cliente con MAPA_LOCALES (arriba). Devuelve también
+-- la CLAVE usada: la API de lectura la necesita para decir en qué idioma dio
+-- el nombre (contrato §2.2).
 local function tablaIdiomaDePack(src, idioma)
 	if idioma == "AUTO" then
 		local loc = GetLocale();
 		-- MAPA_LOCALES[nil] es nil → "EN"; cubre también GetLocale secreto.
 		idioma = MAPA_LOCALES[loc] or "EN";
 	end
-	if type(src[idioma]) == "table" then return src[idioma]; end
-	if type(src.EN) == "table" then return src.EN; end
-	if type(src.ES) == "table" then return src.ES; end
-	return nil;
+	if type(src[idioma]) == "table" then return src[idioma], idioma; end
+	if type(src.EN) == "table" then return src.EN, "EN"; end
+	if type(src.ES) == "table" then return src.ES, "ES"; end
+	return nil, nil;
 end
 
 local function activarPacks()
@@ -1926,10 +3179,13 @@ local function activarPacks()
 			if src[clave] ~= nil then multilenguaje = true; break end
 		end
 		if multilenguaje then
-			src.data = tablaIdiomaDePack(src, idioma);
+			local tabla, clave = tablaIdiomaDePack(src, idioma);
+			src.data = tabla;
+			src.idiomaActivo = clave;
 		else
-			-- Formato plano (legacy)
+			-- Formato plano (legacy): sin idioma propio
 			src.data = src.plain;
+			src.idiomaActivo = nil;
 		end
 	end
 
@@ -1940,6 +3196,24 @@ local function activarPacks()
 		if src.zonas ~= nil then
 			for idZona, z in pairs(src.zonas) do
 				zonasActuales[idZona] = z;
+			end
+		end
+	end
+
+	-- Candidatas por mapID con su era (contrato de lectura, §4.1). El índice
+	-- inverso NPC → encounterID se invalida aquí porque depende de src.enc.
+	zonasCandidatas = {};
+	for _, src in ipairs(packSources) do
+		src.encInverso = nil;
+		local rango = RANGO_ERA[eraDePack(src)];
+		if src.zonas ~= nil then
+			for idZona, z in pairs(src.zonas) do
+				local lista = zonasCandidatas[idZona];
+				if lista == nil then
+					lista = {};
+					zonasCandidatas[idZona] = lista;
+				end
+				lista[#lista + 1] = { zona = z, src = src, rango = rango };
 			end
 		end
 	end
@@ -1978,6 +3252,12 @@ function BossesAPI.register(name, data)
 	-- radar de instancia y el desplegable del minimapa
 	src.zonas = (type(data.ZON) == "table") and data.ZON or nil;
 
+	-- Alias opcionales de nombres (nombre localizado del cliente → NPC id del
+	-- pack). Sirven para jefes con el mismo id pero distinto nombre según la
+	-- era (p. ej. la Stratholme clásica y la de Timewalking en retail). No
+	-- traen entrada propia: el id se resuelve con la tabla de idioma activa.
+	src.alias = (type(data.ALIAS) == "table") and data.ALIAS or nil;
+
 	-- Si un pack con el mismo nombre ya estaba registrado se reemplaza
 	local replaced = false;
 	for i, old in ipairs(packSources) do
@@ -2014,6 +3294,151 @@ function BossesAPI.list()
 	return names;
 end
 
+-- ---------------------------------------------------------------------------
+-- API de lectura (contrato: _WOW/_docs/CONTRATO-BOSSES.md)
+-- ---------------------------------------------------------------------------
+-- Dos consultas para otros addons (Kudos, Ithildin). Lectura pura: no
+-- guardan nada, no tocan SavedVariables y no cambian nada si nadie llama.
+
+-- Índice inverso NPC → encounterID, por pack y perezoso (se invalida en
+-- activarPacks: src.encInverso = nil). Deduplicar después por encounterID es
+-- cosa del censo: aquí solo se traduce.
+local function encInverso(src)
+	if src.encInverso ~= nil then
+		return src.encInverso;
+	end
+	local inv = {};
+	if type(src.enc) == "table" then
+		for encId, lista in pairs(src.enc) do
+			local clave = tostring(encId);
+			for npc in tostring(lista):gmatch("%d+") do
+				if inv[npc] == nil then
+					inv[npc] = clave;
+				end
+			end
+		end
+	end
+	src.encInverso = inv;
+	return inv;
+end
+
+-- Era del cliente por su número de interfaz (GetBuildInfo, 4.º valor):
+-- 11509 Era, 20506 TBC, 50504 MoP, 120105/120107 retail, 16001 Forever.
+local function eraCliente()
+	local i = tonumber(interfazCliente);
+	if i == nil then
+		return "midnight";
+	end
+	if i >= 16000 and i < 20000 then return "forever"; end
+	if i >= 11500 and i < 12000 then return "vanilla"; end
+	if i >= 20000 and i < 30000 then return "tbc"; end
+	if i >= 30000 and i < 40000 then return "wotlk"; end
+	if i >= 40000 and i < 50000 then return "cata"; end
+	if i >= 50000 and i < 60000 then return "mop"; end
+	return "midnight";
+end
+
+-- Elige, entre las zonas candidatas de un mapID, la del pack de era más
+-- reciente que no supere la del cliente. Forever es otra línea temporal: solo
+-- compite consigo misma. En empate gana la última registrada, que es lo que
+-- hacía zonasActuales.
+local function elegirZona(candidatas, era)
+	local pedida = (type(era) == "string") and RANGO_ERA[string.lower(era)] or nil;
+	local limite = pedida or RANGO_ERA[eraCliente()] or RANGO_ERA.midnight;
+	local rangoForever = RANGO_ERA.forever;
+	local esForever = (limite == rangoForever);
+	local mejor, mejorRango = nil, -1;
+	for _, c in ipairs(candidatas) do
+		local r = c.rango or 0;
+		local vale;
+		if esForever then
+			vale = (r == rangoForever);
+		else
+			vale = (r <= limite and r < rangoForever);
+		end
+		if vale and r >= mejorRango then
+			mejor, mejorRango = c, r;
+		end
+	end
+	return mejor;
+end
+
+-- Nombre de un jefe por encounterID, en el idioma activo de Bosses.
+-- Devuelve nombre, npcID, idioma (o nil).
+function BossesAPI.nombreDeEncuentro(encounterID)
+	if encounterID == nil then
+		return nil;
+	end
+	local clave = tostring(encounterID);
+	for _, src in ipairs(packSources) do
+		if type(src.enc) == "table" and src.data ~= nil then
+			local lista = src.enc[clave] or src.enc[tonumber(clave)];
+			if lista ~= nil then
+				-- Mismo criterio con el que se generó encnames.lua: el PRIMER
+				-- NPC de la lista con nombre en el idioma activo.
+				for npc in tostring(lista):gmatch("%d+") do
+					local entrada = src.data[npc];
+					if type(entrada) == "table" and type(entrada[1]) == "string" and entrada[1] ~= "" then
+						return entrada[1], npc, src.idiomaActivo;
+					end
+				end
+			end
+		end
+	end
+	return nil;
+end
+
+-- Censo de una instancia por mapID (UiMapID), en la era del cliente o en la
+-- que pida el consumidor. Los opcionales NO suman en total (decisión del
+-- dueño: el censo es "jefes que hay que hacer"); se devuelven aparte.
+function BossesAPI.censoDeZona(mapID, era)
+	if mapID == nil then
+		return nil;
+	end
+	local candidatas = zonasCandidatas[tostring(mapID)];
+	if type(candidatas) ~= "table" or #candidatas == 0 then
+		return nil;
+	end
+	local elegida = elegirZona(candidatas, era);
+	if elegida == nil then
+		return nil;
+	end
+
+	local zona = elegida.zona;
+	local inv = encInverso(elegida.src);
+	local ids, opcionales, npcs, otros = {}, {}, {}, {};
+	local vistos = {};
+	local function anotar(npc, destino)
+		npc = tostring(npc);
+		local enc = inv[npc];
+		if enc == nil then
+			otros[#otros + 1] = npc;
+		elseif not vistos[enc] then
+			vistos[enc] = true;
+			destino[#destino + 1] = tonumber(enc) or enc;
+		end
+	end
+	for _, npc in ipairs(zona.jefes or {}) do
+		npcs[#npcs + 1] = tostring(npc);
+		anotar(npc, ids);
+	end
+	for _, npc in ipairs(zona.opcionales or {}) do
+		anotar(npc, opcionales);
+	end
+
+	return {
+		mapID = mapID,
+		nombre = zona.nombre,
+		era = elegida.src.era,
+		ids = ids,
+		opcionales = opcionales,
+		npcs = npcs,
+		otros = otros,
+		total = #ids,
+		totalCenso = #ids + #opcionales + #otros,
+	};
+end
+
 -- Prioridad de fuentes: notas del usuario > packs (el último registrado
 -- gana, el orden de carga es alfabético por carpeta) > base del addon
 local function buscarEntrada(nbos)
@@ -2040,8 +3465,10 @@ local function buscarEntrada(nbos)
 	return nil;
 end
 
--- Función principal para la explicación de un bos
-local function explica(nbos)
+-- Función principal para la explicación de un bos. nombreVisible (opcional)
+-- es el nombre que da el cliente (target, encuentro...) y se usa como
+-- cabecera/texto del chat en lugar del nombre de la entrada del pack.
+local function explica(nbos, nombreVisible)
 	if nbos == nil or nbos == "" then
 		return;
 	end
@@ -2049,7 +3476,7 @@ local function explica(nbos)
 	local entrada = buscarEntrada(nbos);
 
 	if entrada ~= nil then
-		enviarEntrada(entrada, nbos);
+		enviarEntrada(entrada, nbos, nombreVisible);
 	else
 		debugLog("sin entrada (id)", tostring(nbos));
 		-- El frame del dueño lleva SIEMPRE la copia (casa: "el frame del
@@ -2129,6 +3556,20 @@ local function construirIndice()
 			end
 		end
 	end
+
+	-- Alias al final: un nombre retail como «La Imperdonable» pisa al nombre
+	-- clásico de la misma entrada, pero apunta al mismo NPC id. No llevan
+	-- entrada propia; explicaPorNombre la resuelve con buscarEntrada(id).
+	for _, src in ipairs(packSources) do
+		if src.alias ~= nil then
+			for nombre, id in pairs(src.alias) do
+				local clave = normalizarNombre(nombre);
+				if clave ~= nil and clave ~= "" then
+					indiceNombres[clave] = { id = tostring(id), alias = nombre };
+				end
+			end
+		end
+	end
 end
 
 -- Asegura los índices de nombres a la primera consulta (y los precalienta en
@@ -2176,12 +3617,6 @@ construirCoberturaEnc = function()
 			end
 		end
 	end
-end
-
--- Helper único para el chequeo de secretos de Midnight: true si el valor ES
--- secreto (o el cliente no tiene issecretvalue → false).
-esSecreto = function(v)
-	return issecretvalue ~= nil and issecretvalue(v);
 end
 
 -- Anti-duplicado multi-vía: el mismo jefe puede llegar por el grito de
@@ -2353,9 +3788,13 @@ local function explicaPorNombre(nombre)
 		if entrada == nil then
 			entrada = registro.entrada;
 		end
-		debugLog("explicado (nombre)", aTexto(nombre), registro.id);
-		enviarEntrada(entrada, registro.id);
-		return;
+		if entrada ~= nil then
+			debugLog("explicado (nombre)", aTexto(nombre), registro.id);
+			-- La cabecera muestra el nombre con el que lo ha resuelto el
+			-- cliente (alias retail o variante de otro idioma).
+			enviarEntrada(entrada, registro.id, nombre);
+			return;
+		end
 	end
 
 	-- Última vía: el diario de la instancia actual mapea el nombre
@@ -2442,7 +3881,7 @@ explicarPorEJ = function(nombreCliente)
 					local entrada = buscarEntrada(id);
 					if entrada ~= nil then
 						debugLog("explicado (EJ)", id, tostring(nombreCliente));
-						enviarEntrada(entrada, id);
+						enviarEntrada(entrada, id, nombreCliente);
 						return true;
 					end
 				end
@@ -2478,7 +3917,7 @@ explicarPorEncuentroActivo = function(nombreUtilizable)
 				if id ~= nil and id ~= "" then
 					local entrada = buscarEntrada(id);
 					if entrada ~= nil then
-						enviarEntrada(entrada, id);
+						enviarEntrada(entrada, id, nombreUtilizable);
 						return true;
 					end
 				end
@@ -2491,7 +3930,7 @@ explicarPorEncuentroActivo = function(nombreUtilizable)
 	-- la primera entrada existente gana
 	local entrada, elegido = entradaDeCandidatos(candidatosDeEncuentro(encuentroActivoID, nil));
 	if entrada ~= nil then
-		enviarEntrada(entrada, elegido.id);
+		enviarEntrada(entrada, elegido.id, nombreUtilizable or encuentroActivo);
 		return true;
 	end
 
@@ -2544,7 +3983,7 @@ local function explicarEncuentroAutomatico(encounterID, nombreEncuentro, claveGr
 				programarEnvio(claveGrupo, function()
 					local entrada = buscarEntrada(id2);
 					if entrada ~= nil then
-						enviarEntrada(entrada, id2);
+						enviarEntrada(entrada, id2, nombreEncuentro);
 					end
 				end);
 			else
@@ -2584,7 +4023,10 @@ local function explicarEncuentroAutomatico(encounterID, nombreEncuentro, claveGr
 	programarEnvio(claveGrupo, function()
 		local entrada = buscarEntrada(id);
 		if entrada ~= nil then
-			enviarEntrada(entrada, id);
+			-- El encuentro se guarda ANTES de pintar: la cabecera resuelve con
+			-- él el displayID del retrato (vía EJ_GetCreatureInfo).
+			frameEncID = encounterID;
+			enviarEntrada(entrada, id, nombreEncuentro);
 		end
 	end);
 end
@@ -2657,14 +4099,18 @@ local function explicaTarget(unit)
 		return;
 	end
 
+	local nombre = GetUnitName(unit);
+	if nombre ~= nil and (esSecreto(nombre) or nombre == UNKNOWNOBJECT or nombre == "") then
+		nombre = nil;
+	end
+
 	local tar = npcIdFromGUIDChecked(UnitGUID(unit));
 	if tar ~= nil then
 		debugLog("target", "id=" .. tostring(tar));
-		explica(tar);
+		explica(tar, nombre);
 		return;
 	end
 
-	local nombre = GetUnitName(unit);
 	debugLog("target sin guid", "nombre=" .. aTexto(nombre));
 
 	-- Nombre utilizable: no secreto, conocido y no vacío
@@ -2759,6 +4205,32 @@ local function setAutoEnc(value)
 	syncAutoEncCheck();
 end
 
+-- Estilo de acento del frame (1.0.29): el color de la casa con el que se
+-- pinta la ventana de explicación. Se aplica al vivo (al frame abierto).
+local function syncEstiloChecks()
+	if estiloChecks == nil then
+		return;
+	end;
+	local estilo = BossesConfig.alertaEstilo or "dorado";
+	for key, btn in pairs(estiloChecks) do
+		-- Con muestras de color, el «activo» se marca con el marco, no con
+		-- la casilla (algunos estilos son botones planos).
+		if type(btn.__marco) == "table" then
+			btn.__marco:SetShown(estilo == key);
+		elseif btn.SetChecked ~= nil then
+			btn:SetChecked(estilo == key);
+		end;
+	end;
+end
+
+local function setEstilo(value)
+	BossesConfig.alertaEstilo = value;
+	aplicarTemaAlerta();
+	ajustarBandaAlerta();
+	ajustarAlturaAlerta();
+	syncEstiloChecks();
+end
+
 local function syncDebugCheck()
 	if debugCheck == nil then
 		return;
@@ -2786,11 +4258,11 @@ local function createSettingsPanel()
 	local conLib = (_G.PMING_LIB ~= nil and _G.PMING_LIB.mkWindow ~= nil);
 	local frame;
 	if conLib then
-		frame = _G.PMING_LIB.mkWindow("BossesSettingsPanel", "Bosses", 440, 620,
+		frame = _G.PMING_LIB.mkWindow("BossesSettingsPanel", "Bosses", 520, 640,
 			{ rotulo = "Bosses" });
 	else
 		frame = CreateFrame("Frame", "BossesSettingsPanel");
-		frame:SetSize(440, 620); -- alto fijo del canvas; el contenido scrollea dentro (1.0.18: la sección del frame de alerta desbordaba el alto)
+		frame:SetSize(520, 640); -- más ancha (dueño 25/12: los botones de tamaño de letra pisaban el borde derecho); el contenido scrollea dentro
 	end
 	-- Ventana un poco más ancha (420→440, nota del dueño 28/11): el ascensor
 	-- de la casa (24 px) es más ancho que el de Blizzard y a 420 se comía el
@@ -2847,7 +4319,7 @@ local function createSettingsPanel()
 		pcall(_G.PMING_LIB.applyScrollBar, scroll, { x = 24 });
 	end
 	local cont = CreateFrame("Frame", nil, scroll);
-	cont:SetSize(390, 1); -- el alto se fija al final con el último y usado
+	cont:SetSize(470, 1); -- el alto se fija al final con el último y usado
 	scroll:SetScrollChild(cont);
 
 	if conLib then
@@ -2859,9 +4331,24 @@ local function createSettingsPanel()
 		titulo:SetText("Bosses");
 	end
 
-	local subtitulo = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-	subtitulo:SetPoint("TOPLEFT", 10, -14);
-	subtitulo:SetText(L["Select output channel"]);
+	-- SECCIONES DEL PANEL (dueño, 25/12: «es muy sosa»): cada bloque abre con
+	-- un rótulo en el color de acento de la casa y una línea fina debajo, en
+	-- vez del texto plano de antes.
+	local temaPanel = temaAlerta();
+	local function seccion(texto, yPos)
+		local fs = cont:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+		fs:SetPoint("TOPLEFT", 10, yPos);
+		fs:SetText(texto);
+		fs:SetTextColor(temaPanel.acento[1], temaPanel.acento[2], temaPanel.acento[3]);
+		local div = cont:CreateTexture(nil, "BACKGROUND");
+		div:SetColorTexture(temaPanel.acentoTenue[1], temaPanel.acentoTenue[2],
+			temaPanel.acentoTenue[3], 0.35);
+		div:SetHeight(1);
+		div:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", -4, -3);
+		div:SetPoint("RIGHT", cont, "RIGHT", -6, 0);
+		return fs;
+	end;
+	local subtitulo = seccion(L["Select output channel"], -14);
 
 	canalChecks = {};
 
@@ -2894,9 +4381,7 @@ local function createSettingsPanel()
 	y = y - 30;
 
 	-- Idioma de las explicaciones
-	local subtitulo2 = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-	subtitulo2:SetPoint("TOPLEFT", 10, y - 4);
-	subtitulo2:SetText(L["Language"]);
+	local subtitulo2 = seccion(L["Language"], y - 4);
 
 	langChecks = {};
 
@@ -2926,9 +4411,7 @@ local function createSettingsPanel()
 	y = y - 90; -- tres filas de 30
 
 	-- Explicación automática de encuentros
-	local subtitulo3 = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-	subtitulo3:SetPoint("TOPLEFT", 10, y - 4);
-	subtitulo3:SetText(L["Encuentros"]);
+	local subtitulo3 = seccion(L["Encuentros"], y - 4);
 
 	autoEncCheck = CreateFrame("CheckButton", nil, cont, "UICheckButtonTemplate");
 	autoEncCheck:SetPoint("TOPLEFT", 0, y - 28);
@@ -2938,9 +4421,7 @@ local function createSettingsPanel()
 	y = y - 58;
 
 	-- Depuración ------------------------------------------------------------
-	local subtitulo4 = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-	subtitulo4:SetPoint("TOPLEFT", 10, y - 4);
-	subtitulo4:SetText(L["Depuracion"]);
+	local subtitulo4 = seccion(L["Depuracion"], y - 4);
 
 	debugCheck = CreateFrame("CheckButton", nil, cont, "UICheckButtonTemplate");
 	debugCheck:SetPoint("TOPLEFT", 0, y - 28);
@@ -2979,9 +4460,7 @@ local function createSettingsPanel()
 	end);
 
 	-- Frame de alerta (1.0.18) ----------------------------------------------
-	local subtitulo5 = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-	subtitulo5:SetPoint("TOPLEFT", 10, y - 4);
-	subtitulo5:SetText(L["Alert frame"]);
+	local subtitulo5 = seccion(L["Alert frame"], y - 4);
 	y = y - 28;
 
 	local alertaSiempreCheck = CreateFrame("CheckButton", nil, cont, "UICheckButtonTemplate");
@@ -3024,13 +4503,25 @@ local function createSettingsPanel()
 	alertaAltoAutoCheck:SetChecked(BossesConfig.alertaAltoAuto ~= false);
 	y = y - 30;
 
+	-- Sangría del bloque de mandos (nota del dueño, 24/12/2026). La plantilla
+	-- del deslizador (OptionsSliderTemplate → UISliderTemplateWithLabels)
+	-- ancla su rótulo «LOW» 4 px a la IZQUIERDA de la barra (TOPLEFT x=-4):
+	-- con la barra en x=0 el rótulo se sale del ancho del contenido y el
+	-- scrollframe lo recorta en SU borde izquierdo — por eso la «L» de LOW
+	-- no se veía (el texto «empezaba a pintarse» fuera del marco). A 12 px el
+	-- rótulo arranca 8 px DENTRO del contenido, la perilla de la plantilla
+	-- (32 px, centrada en el valor) no se recorta al llevar el mando al
+	-- mínimo y el «HIGH» sigue de sobra (212 + 4 de los 390 del contenido).
+	-- Los tres deslizadores y sus rótulos de valor viajan juntos para no
+	-- romper la alineación.
+	local xAlerta = 12;
 	-- Opacidad del fondo (0.5–1.0) como slider simple de texto numérico
 	local opacidadLabel = cont:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-	opacidadLabel:SetPoint("TOPLEFT", 0, y - 4);
+	opacidadLabel:SetPoint("TOPLEFT", xAlerta, y - 4);
 	opacidadLabel:SetText((L["Frame opacity"] or "") .. ": " .. string.format("%.2f", tonumber(BossesConfig.alertaOpacidad) or 0.85));
 	y = y - 18;
 	local opacidadSlider = CreateFrame("Slider", nil, cont, "OptionsSliderTemplate");
-	opacidadSlider:SetPoint("TOPLEFT", 0, y);
+	opacidadSlider:SetPoint("TOPLEFT", xAlerta, y);
 	opacidadSlider:SetWidth(200);
 	opacidadSlider:SetMinMaxValues(0.4, 1.0);
 	opacidadSlider:SetValueStep(0.05);
@@ -3038,17 +4529,19 @@ local function createSettingsPanel()
 	opacidadSlider:SetScript("OnValueChanged", function(self, v)
 		BossesConfig.alertaOpacidad = v;
 		opacidadLabel:SetText((L["Frame opacity"] or "") .. ": " .. string.format("%.2f", v));
-		if alertaFrame ~= nil then alertaFrame:SetBackdropColor(0.06, 0.06, 0.08, v); end
+		-- 1.0.29: la opacidad se aplica con el tema (el color de fondo sale
+		-- de la paleta del estilo elegido).
+		aplicarTemaAlerta();
 	end);
 	y = y - 34;
 
 	-- Alto máximo del cuerpo (fracción de pantalla, 0 = sin tope)
 	local altoMaxLabel = cont:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-	altoMaxLabel:SetPoint("TOPLEFT", 0, y - 4);
+	altoMaxLabel:SetPoint("TOPLEFT", xAlerta, y - 4);
 	altoMaxLabel:SetText((L["Frame max height"] or "") .. ": " .. string.format("%.2f", tonumber(BossesConfig.alertaMaxAlto) or 0.6));
 	y = y - 18;
 	local altoMaxSlider = CreateFrame("Slider", nil, cont, "OptionsSliderTemplate");
-	altoMaxSlider:SetPoint("TOPLEFT", 0, y);
+	altoMaxSlider:SetPoint("TOPLEFT", xAlerta, y);
 	altoMaxSlider:SetWidth(200);
 	altoMaxSlider:SetMinMaxValues(0, 0.9);
 	altoMaxSlider:SetValueStep(0.05);
@@ -3060,13 +4553,47 @@ local function createSettingsPanel()
 	end);
 	y = y - 34;
 
-	-- Escala de la fuente del cuerpo (0.8–1.3)
+	-- TAMAÑO DE LETRA DE TODA LA VENTANA (0.8–1.3). Se muestra en PUNTOS
+	-- (además del factor) para que se entienda de un vistazo, y lleva tres
+	-- botones rápidos Pequeña / Normal / Grande.
+	local function puntosFuente()
+		local base = 12;
+		if alertaFrame ~= nil and alertaFrame.cuerpoAltoBase ~= nil then
+			base = alertaFrame.cuerpoAltoBase;
+		end;
+		return math.floor(base * (tonumber(BossesConfig.alertaFuente) or 1.0) + 0.5);
+	end;
 	local fuenteLabel = cont:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-	fuenteLabel:SetPoint("TOPLEFT", 0, y - 4);
-	fuenteLabel:SetText((L["Font scale"] or "") .. ": " .. string.format("%.2f", tonumber(BossesConfig.alertaFuente) or 1.0));
+	fuenteLabel:SetPoint("TOPLEFT", xAlerta, y - 4);
+	fuenteLabel:SetText((L["Font scale"] or "")
+		.. ": " .. string.format("%.2f", tonumber(BossesConfig.alertaFuente) or 1.0)
+		.. " (" .. puntosFuente() .. " pt)");
+	-- Botones rápidos a la derecha del rótulo (declaración adelantada del
+	-- deslizador: los botones lo usan y se crea unas líneas más abajo).
+	local fuenteSlider;
+	local presetsFuente = {
+		{ 0.85, "Small" }, { 1.0, "Normal" }, { 1.15, "Large" },
+	};
+	for i, d in ipairs(presetsFuente) do
+		local b = CreateFrame("Button", nil, cont, "UIPanelButtonTemplate");
+		b:SetSize(64, 18);
+		b:SetPoint("TOPLEFT", xAlerta + 210 + (i - 1) * 68, y - 2);
+		b:SetText(L[d[2]] or d[2]);
+		b:SetScript("OnClick", function()
+			BossesConfig.alertaFuente = d[1];
+			if fuenteSlider ~= nil and fuenteSlider.SetValue ~= nil then
+				fuenteSlider:SetValue(d[1]); -- dispara OnValueChanged
+			else
+				aplicarFuenteAlerta();
+			end;
+			BossesConfig.alertaFuente = d[1];
+			fuenteLabel:SetText((L["Font scale"] or "")
+				.. ": " .. string.format("%.2f", d[1]) .. " (" .. puntosFuente() .. " pt)");
+		end);
+	end;
 	y = y - 18;
-	local fuenteSlider = CreateFrame("Slider", nil, cont, "OptionsSliderTemplate");
-	fuenteSlider:SetPoint("TOPLEFT", 0, y);
+	fuenteSlider = CreateFrame("Slider", nil, cont, "OptionsSliderTemplate");
+	fuenteSlider:SetPoint("TOPLEFT", xAlerta, y);
 	fuenteSlider:SetWidth(200);
 	fuenteSlider:SetMinMaxValues(0.8, 1.3);
 	fuenteSlider:SetValueStep(0.05);
@@ -3074,14 +4601,64 @@ local function createSettingsPanel()
 	fuenteSlider:SetScript("OnValueChanged", function(self, v)
 		BossesConfig.alertaFuente = v;
 		fuenteLabel:SetText((L["Font scale"] or "") .. ": " .. string.format("%.2f", v));
-		if alertaFrame ~= nil and alertaFrame.cuerpo ~= nil and alertaFrame.cuerpoFuente ~= nil then
-			local _, alto, flags = alertaFrame.cuerpo:GetFont();
-			alertaFrame.cuerpo:SetFont(alertaFrame.cuerpoFuente, (alto or 12) * v / (tonumber(BossesConfig.alertaFuente) or 1), flags or "");
-			-- Guardar la fuente base para el próximo cambio (una sola vez)
-			if alertaFrame.cuerpoFuente == nil then alertaFrame.cuerpoFuente = select(1, alertaFrame.cuerpo:GetFont()); end
-			ajustarAlturaAlerta();
-		end
+		-- El tamaño manda en TODA la ventana de aviso: título del jefe, línea
+		-- de encuentro/zona y cuerpo (dueño, 25/12).
+		aplicarFuenteAlerta();
 	end);
+	y = y - 34;
+
+	-- Estilo de acento (1.0.29): el color de la casa con el que se pinta la
+	-- ventana de explicación. Botones de opción (uno activo), como los del
+	-- canal y del idioma.
+	local estiloLabel = cont:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+	estiloLabel:SetPoint("TOPLEFT", 10, y - 4);
+	estiloLabel:SetText(L["Accent style"]);
+	y = y - 26;
+	-- MUESTRAS DE COLOR (dueño, 25/12: «selector de colores con los colores
+	-- estaría bien»): cinco cuadraditos con el color de verdad de cada
+	-- estilo; el activo lleva un marco dorado. Adiós a las casillas con
+	-- nombre, que no dejaban ver el color.
+	estiloChecks = {};
+	local estilos = {
+		{ "dorado", "Gold", 1.00, 0.85, 0.40 },
+		{ "rojo", "Red", 0.95, 0.35, 0.32 },
+		{ "azul", "Blue", 0.40, 0.70, 1.00 },
+		{ "verde", "Green", 0.45, 0.90, 0.50 },
+		{ "violeta", "Purple", 0.78, 0.58, 1.00 },
+	};
+	for i, d in ipairs(estilos) do
+		local key, label, r, g, b = d[1], d[2], d[3], d[4], d[5];
+		local btn = CreateFrame("Button", nil, cont);
+		btn:SetSize(26, 26);
+		btn:SetPoint("TOPLEFT", (i - 1) * 38, y);
+		-- marco (se ve solo en el estilo activo)
+		local marco = btn:CreateTexture(nil, "BACKGROUND");
+		marco:SetPoint("TOPLEFT", -2, 2);
+		marco:SetPoint("BOTTOMRIGHT", 2, -2);
+		marco:SetColorTexture(1, 1, 1, 0.85);
+		marco:Hide();
+		-- color de la muestra
+		local color = btn:CreateTexture(nil, "ARTWORK");
+		color:SetAllPoints();
+		color:SetColorTexture(r, g, b, 1);
+		local hi = btn:CreateTexture(nil, "HIGHLIGHT");
+		hi:SetAllPoints();
+		hi:SetColorTexture(1, 1, 1, 0.22);
+		btn:SetHighlightTexture(hi);
+		btn.__marco = marco;
+		btn:SetScript("OnClick", function() setEstilo(key); end);
+		btn:SetScript("OnEnter", function(self)
+			if GameTooltip ~= nil then
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+				GameTooltip:SetText(L[label], 1, 1, 1);
+				GameTooltip:Show();
+			end;
+		end);
+		btn:SetScript("OnLeave", function()
+			if GameTooltip ~= nil then GameTooltip:Hide(); end;
+		end);
+		estiloChecks[key] = btn;
+	end;
 	y = y - 34;
 
 	cont:SetHeight(math.max(300, -y + 24)); -- alto real del contenido para el scroll
@@ -3107,6 +4684,7 @@ local function createSettingsPanel()
 	syncLanguageChecks();
 	syncAutoEncCheck();
 	syncDebugCheck();
+	syncEstiloChecks();
 
 	-- El frame nace visible por defecto: se construye pronto (ADDON_LOADED,
 	-- registro del lienzo) y debe quedar oculto hasta que se abra.
@@ -3219,6 +4797,9 @@ local function mostrarJefeEnFrame(id)
 		return;
 	end
 	frameNpcId = id;
+	-- Del desplegable no se conoce el encuentro: se intenta resolver por la
+	-- zona actual (la lista de jefes de la instancia trae su encounterID).
+	frameEncID = nil;
 	for i, c in ipairs(entrada) do
 		salidaEnPantalla(c, i == 1);
 	end
@@ -3231,7 +4812,9 @@ end
 -- packs. Alimenta el desplegable del minimapa. v1: solo por id (el
 -- diario está muerto dentro de instancias en Midnight; los nombres
 -- localizados quedan como fallback futuro).
-local instanciaActual = nil;
+-- OJO: `instanciaActual` se DECLARA arriba (junto a las variables del frame
+-- de alerta): la cabecera de la casa (1.0.29) la usa para el subtítulo y,
+-- declarada aquí, el código de arriba la vería como global (nil).
 local function detectarInstancia()
 	instanciaActual = nil;
 	local nombre, tipo, _, dif = GetInstanceInfo();
@@ -3514,9 +5097,51 @@ end
 
 local editorRefrescar = function() end; -- (re)asignada justo tras el cuerpo
 
+-- Repinta la VENTANA DEL JEFE con la entrada actual de un npc (dueño, 25/12:
+-- al guardar en el editor, la ventana abierta debe mostrar el contenido
+-- nuevo). Solo actúa si la ventana está a la vista y muestra a ese jefe;
+-- si la nota se ha quedado vacía y tampoco hay pack, sale el aviso de
+-- «no descrito» de siempre.
+local function refrescarVentanaDelJefe(id)
+	if id == nil then
+		return "sin id";
+	end;
+	local clave = tostring(id);
+	-- Si la ventana está A LA VISTA mostrando OTRO jefe, no se toca (no se le
+	-- cambia el texto al jugador por debajo). Si está oculta, o muestra a este
+	-- mismo npc, se repinta y se enseña: al guardar quiere verse el cambio.
+	local mostrando = (frameNpcId ~= nil and tostring(frameNpcId) == clave)
+		or (frameIdEditor ~= nil and tostring(frameIdEditor) == clave);
+	if not mostrando and alertaFrame ~= nil and alertaFrame:IsShown() then
+		return "otro jefe en pantalla";
+	end;
+
+	local entrada = buscarEntrada(clave);
+	frameNpcId = clave;
+	frameIdEditor = clave;
+	if entrada ~= nil then
+		for i, c in ipairs(entrada) do
+			salidaEnPantalla(c, i == 1);
+		end;
+	else
+		local rotulo = (alertaFrame ~= nil and alertaFrame.nombre ~= nil
+			and alertaFrame.nombre:GetText()) or clave;
+		salidaEnPantalla(rotulo, true);
+		salidaEnPantalla(L[": This NPC is not described."]);
+	end;
+	actualizarBotonChat();
+	if alertaFrame ~= nil then
+		alertaFrame:Show();
+		-- Contador completo otra vez, para leer lo recién guardado.
+		ocultarAlerta();
+	end;
+	debugLog("editor", "ventana del jefe repintada", clave);
+	return "actualizada";
+end
+
 local function cerrarEditor()
 	if editorFrame ~= nil then
-		editorFrame:Hide();
+		editorFrame:Hide(); -- su OnHide rearma el auto-ocultado
 	end
 end
 
@@ -3586,7 +5211,7 @@ editorRefrescar = function()
 	local n = #editorNota;
 	local y = -6;
 	local altoFila = 26;
-	local anchoFila = 502; -- el scroll mide 530 en la ventana de 580
+	local anchoFila = 606; -- el scroll mide 630 en la ventana de 680
 	local anchoBoton = 20;
 	local anchoEd = anchoFila - 3 * (anchoBoton + 4);
 
@@ -3599,7 +5224,8 @@ editorRefrescar = function()
 			ed:SetAutoFocus(false);
 			ed:SetScript("OnEnterPressed", function(self) self:ClearFocus(); end);
 			ed:SetScript("OnEscapePressed", function(self) self:ClearFocus(); end);
-			ed:SetScript("OnEditFocusGained", function(self) editorLinea = tonumber(self.__i); end); -- OJO: OnFocusGained NO existe en EditBox (SetScript rechaza el nombre de script)
+			-- OnEditFocusGained existe en retail; en Classic puede fallar → pcall
+			pcall(ed.SetScript, ed, "OnEditFocusGained", function(self) editorLinea = tonumber(self.__i); end);
 			ed:SetScript("OnTextChanged", function(self, userInput)
 				local txt = tostring(self:GetText());
 				-- semáforo del límite: mientras la línea pese más de lo que el
@@ -3781,9 +5407,18 @@ function abrirEditor(id)
 	for _, v in ipairs(notaDisc ~= nil and notaDisc or {}) do
 		table.insert(editorNota, v);
 	end
-	if notaDisc == nil and base ~= nil and type(base[1]) == "string" then
-		-- cabecera provisional con el nombre del pack
-		table.insert(editorNota, 1, base[1]);
+	if notaDisc == nil and base ~= nil then
+		-- SIN nota propia: se carga la entrada del pack ENTERA (nombre +
+		-- líneas) como punto de partida editable. Antes solo se copiaba la
+		-- cabecera, así que el editor abría con UNA línea y sin ninguna fila
+		-- que escribir (el cuerpo se construye de la 2 en adelante): el dueño
+		-- veía la ventana sin área de texto (fallo del 25/12). No se guarda
+		-- nada hasta que él toque algo.
+		for _, v in ipairs(base) do
+			if type(v) == "string" then
+				table.insert(editorNota, v);
+			end
+		end
 	end
 	if notaDisc == nil and not (base ~= nil and type(base[1]) == "string") then
 		-- el dueño: «cuando no lo conozca debería de recuperar su nombre» —
@@ -3796,12 +5431,42 @@ function abrirEditor(id)
 		end
 	end
 
+	-- GARANTÍA DE FILA (dueño, 25/12): el cuerpo se construye de la 2.ª línea
+	-- en adelante, así que con 0 o 1 líneas no había NADA donde escribir («no
+	-- veo el área donde escribir el texto»), sobre todo en jefes SIN entrada
+	-- en ningún pack. Siempre se deja al menos una viñeta editable y vacía.
+	if #editorNota < 1 then
+		editorNota[1] = "";
+	end;
+	if #editorNota < 2 then
+		editorNota[2] = "* ";
+	end;
+
+	-- La VENTANA DEL EDITOR es la ventana de la CASA (petición del dueño,
+	-- 25/12: «no parece usar pminglib; el aspa de cierre no es la estándar»):
+	-- con la librería se construye con PMING_LIB.mkWindow —cuero, título en su
+	-- cuadro, aspa de cierre del juego, arrastre, ESC y posición recordada—;
+	-- sin ella se queda el marco a mano de siempre.
+	local pmlEd = rawget(_G, "PMING_LIB");
+	local conLibEd = type(pmlEd) == "table" and type(pmlEd.mkWindow) == "function";
+	local editorConLib = false;
 	if editorFrame == nil then
-		editorFrame = CreateFrame("Frame", "BossesEditorFrame", UIParent, "BackdropTemplate");
-		tinsert(UISpecialFrames, "BossesEditorFrame"); -- ESC cierra (con X)
+		if conLibEd then
+			editorConLib = true;
+			-- 680 de ancho y 600 de alto (dueño 25/12: con 580 el «Guardar» se
+			-- solapaba con «quitar nota»). Redimensionable, como la casa.
+			editorFrame = pmlEd.mkWindow("BossesEditorFrame",
+				"Bosses · " .. L["Editor"], 680, 600,
+				{ rotulo = L["Editor"], redimensionable = true });
+		else
+			editorFrame = CreateFrame("Frame", "BossesEditorFrame", UIParent, "BackdropTemplate");
+			tinsert(UISpecialFrames, "BossesEditorFrame"); -- ESC cierra (con X)
+		end;
 		editorFrame:SetFrameStrata("HIGH");
 		editorFrame:SetClampedToScreen(true);
-		editorFrame:SetSize(580, 580); -- el dueño: la ventana era estrecha
+		-- Más ancha (680, dueño 25/12): con 580 el botón «Guardar» se pegaba
+		-- (y se solapaba 14 px) con «quitar nota». También algo más alta.
+		editorFrame:SetSize(680, 600);
 		editorFrame:EnableMouse(true);
 		editorFrame:SetMovable(true);
 		editorFrame:RegisterForDrag("LeftButton");
@@ -3813,49 +5478,92 @@ function abrirEditor(id)
 				BossesConfig.editorPos = { point = punto, rel = relativo or punto, x = x or 0, y = y or 0 };
 			end
 		end);
-		editorFrame:SetBackdrop({
-			bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-			tile = true, tileSize = 16, edgeSize = 16,
-			insets = { left = 3, right = 3, top = 3, bottom = 3 },
-		});
-		editorFrame:SetBackdropColor(0.06, 0.06, 0.08, 0.95);
+		if not editorConLib then
+			editorFrame:SetBackdrop({
+				bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+				edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+				tile = true, tileSize = 16, edgeSize = 16,
+				insets = { left = 3, right = 3, top = 3, bottom = 3 },
+			});
+			editorFrame:SetBackdropColor(0.06, 0.06, 0.08, 0.95);
+		end;
+		-- Al CERRAR (X, ESC o cerrarEditor) el editor deja de estar abierto y
+		-- el auto-ocultado de la ventana del jefe se rearma (se reinicia a
+		-- 15 s, como cuando se acaba de abrir un NPC).
+		editorFrame:SetScript("OnHide", function()
+			editorAbierto = false;
+			-- El frame del jefe vuelve a responder a ESC.
+			saqueDeEspeciales("BossesAlertaFrame", false);
+			-- Al cerrar también se refresca la ventana: los cambios se guardan
+			-- solos al escribir, así que esto deja ver lo editado sin tener que
+			-- pulsar «Guardar».
+			if editorId ~= nil then
+				refrescarVentanaDelJefe(editorId);
+			end;
+			if alertaFrame ~= nil and alertaFrame:IsShown() and not enZonaCaliente() then
+				ocultarAlerta();
+			end;
+		end);
 
-		-- pie de ventana: marca dorada + X (patrón del frame de alerta)
-		local marca = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-		marca:SetPoint("TOPLEFT", 16, -10);
-		marca:SetText("BOSSES · " .. L["Editor"]);
-		marca:SetTextColor(1, 0.85, 0.4);
-		local cerrar = CreateFrame("Button", nil, editorFrame);
-		cerrar:SetSize(18, 18);
-		cerrar:SetPoint("TOPRIGHT", -6, -6);
-		cerrar:SetNormalFontObject("GameFontHighlightLarge");
-		cerrar:SetText("×");
-		local resalteCerrar = cerrar:CreateTexture(nil, "HIGHLIGHT");
-		resalteCerrar:SetAllPoints(cerrar);
-		resalteCerrar:SetColorTexture(1, 0.4, 0.4, 0.3);
-		cerrar:SetHighlightTexture(resalteCerrar);
-		cerrar:SetScript("OnClick", cerrarEditor);
+		local titulo, fuente;
+		if editorConLib then
+			-- Ventana de la casa: el título vive en SU cuadro (TitleText) y el
+			-- aspa de cierre es la del juego (CloseButton de mkWindow). Aquí
+			-- solo se usa ese título para el nombre del jefe, con links.
+			titulo = editorFrame.TitleText;
+			titulo:SetJustifyH("LEFT");
+			if titulo.SetWidth ~= nil then titulo:SetWidth(648) end;
+			if titulo.SetHyperlinksEnabled ~= nil then
+				titulo:SetHyperlinksEnabled(true);
+			end
+			editorFrame.titulo = titulo;
 
-		-- cabecera: título (nombre del jefe, con links) + fuente/id
-		local titulo = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
-		titulo:SetPoint("TOPLEFT", marca, "BOTTOMLEFT", 0, -4);
-		titulo:SetWidth(548);
-		titulo:SetJustifyH("LEFT");
-		if titulo.SetHyperlinksEnabled ~= nil then
-			titulo:SetHyperlinksEnabled(true);
-		end
-		editorFrame.titulo = titulo;
+			fuente = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+			fuente:SetPoint("TOPLEFT", editorFrame, "TOPLEFT", 16, -34);
+			fuente:SetPoint("RIGHT", editorFrame, "RIGHT", -20, 0);
+			fuente:SetJustifyH("LEFT");
+			fuente:SetTextColor(0.7, 0.7, 0.75);
+			if fuente.SetHyperlinksEnabled ~= nil then
+				fuente:SetHyperlinksEnabled(true);
+			end
+			editorFrame.fuente = fuente;
+		else
+			-- pie de ventana: marca dorada + X (patrón del frame de alerta)
+			local marca = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+			marca:SetPoint("TOPLEFT", 16, -10);
+			marca:SetText("BOSSES · " .. L["Editor"]);
+			marca:SetTextColor(1, 0.85, 0.4);
+			local cerrar = CreateFrame("Button", nil, editorFrame);
+			cerrar:SetSize(18, 18);
+			cerrar:SetPoint("TOPRIGHT", -6, -6);
+			cerrar:SetNormalFontObject("GameFontHighlightLarge");
+			cerrar:SetText("×");
+			local resalteCerrar = cerrar:CreateTexture(nil, "HIGHLIGHT");
+			resalteCerrar:SetAllPoints(cerrar);
+			resalteCerrar:SetColorTexture(1, 0.4, 0.4, 0.3);
+			cerrar:SetHighlightTexture(resalteCerrar);
+			cerrar:SetScript("OnClick", cerrarEditor);
 
-		local fuente = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-		fuente:SetPoint("TOPLEFT", titulo, "BOTTOMLEFT", 0, -3);
-		fuente:SetPoint("RIGHT", editorFrame, "RIGHT", -16, 0);
-		fuente:SetJustifyH("LEFT");
-		fuente:SetTextColor(0.7, 0.7, 0.75);
-		if fuente.SetHyperlinksEnabled ~= nil then
-			fuente:SetHyperlinksEnabled(true);
-		end
-		editorFrame.fuente = fuente;
+			-- cabecera: título (nombre del jefe, con links) + fuente/id
+			titulo = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
+			titulo:SetPoint("TOPLEFT", marca, "BOTTOMLEFT", 0, -4);
+			titulo:SetWidth(648);
+			titulo:SetJustifyH("LEFT");
+			if titulo.SetHyperlinksEnabled ~= nil then
+				titulo:SetHyperlinksEnabled(true);
+			end
+			editorFrame.titulo = titulo;
+
+			fuente = editorFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+			fuente:SetPoint("TOPLEFT", titulo, "BOTTOMLEFT", 0, -3);
+			fuente:SetPoint("RIGHT", editorFrame, "RIGHT", -16, 0);
+			fuente:SetJustifyH("LEFT");
+			fuente:SetTextColor(0.7, 0.7, 0.75);
+			if fuente.SetHyperlinksEnabled ~= nil then
+				fuente:SetHyperlinksEnabled(true);
+			end
+			editorFrame.fuente = fuente;
+		end;
 
 		editorFrame:SetScript("OnHyperlinkClick", function(_, link, textoLiga, botonLink, chatFrame)
 			pcall(ChatFrame_OnHyperlinkShow, DEFAULT_CHAT_FRAME, link, textoLiga, botonLink, chatFrame);
@@ -3925,7 +5633,7 @@ function abrirEditor(id)
 		scroll:SetPoint("TOPLEFT", 14, -140);
 		scroll:SetPoint("BOTTOMRIGHT", -36, 78); -- 530 de ancho: las filas (502) respiran
 		local cuerpo = CreateFrame("Frame", nil, scroll);
-		cuerpo:SetWidth(506);
+		cuerpo:SetWidth(606);
 		scroll:SetScrollChild(cuerpo);
 		editorFrame.cuerpo = cuerpo;
 
@@ -3987,6 +5695,26 @@ function abrirEditor(id)
 		btnQuitar:SetPoint("LEFT", btnProbar, "RIGHT", 10, 0);
 		btnQuitar:SetText(L["EditorQuitar"]);
 		btnQuitar:SetScript("OnClick", editorQuitarNota);
+
+		-- GUARDAR explícito (petición del dueño, 25/12): los cambios ya se
+		-- guardan solos al escribir, pero un botón visible lo deja claro y
+		-- fuerza el guardado + aviso. Va abajo a la derecha.
+		local btnGuardar = CreateFrame("Button", nil, editorFrame, "UIPanelButtonTemplate");
+		btnGuardar:SetSize(96, 24);
+		btnGuardar:SetPoint("BOTTOMRIGHT", -14, 12);
+		btnGuardar:SetText(L["EditorGuardar"]);
+		btnGuardar:SetScript("OnClick", function()
+			if editorId == nil then return end;
+			editorGuardar();
+			-- La ventana del jefe se repinta con lo recién guardado (dueño,
+			-- 25/12): si está abierta y muestra a este mismo npc, se ve el
+			-- cambio al instante, sin cerrar y volver a explicar. Se dice en
+			-- el chat qué ha pasado, para no quedarse a oscuras.
+			local res = refrescarVentanaDelJefe(editorId);
+			escribir("|cff33ff99Bosses|r: " .. (L["EditorGuardado"] or "nota guardada")
+				.. " (id " .. tostring(editorId) .. ") — ventana: " .. tostring(res));
+		end);
+		editorFrame.btnGuardar = btnGuardar;
 	end
 
 	-- posición recordada (como el frame de alerta)
@@ -3999,6 +5727,14 @@ function abrirEditor(id)
 	editorFrame.edNombre:SetText(tostring(editorNota[1] or ""));
 	editorFrame.edNombre:SetCursorPosition(0); -- principio del nombre a la vista
 	editorRefrescar();
+	-- Con el editor abierto el auto-ocultado de la ventana del jefe queda en
+	-- PAUSA y el contador se reinicia: ocultarAlerta() cancela y, al ver
+	-- editorAbierto, no vuelve a armar nada.
+	editorAbierto = true;
+	-- Con el editor abierto, ESC cierra el EDITOR (el frame del jefe sale de
+	-- UISpecialFrames hasta que se cierre el editor).
+	saqueDeEspeciales("BossesAlertaFrame", true);
+	ocultarAlerta();
 	editorFrame:Show();
 	debugLog("editor", "abrir", tostring(editorId), "#lineas=" .. tostring(#editorNota));
 end
@@ -4109,6 +5845,139 @@ local function bossesGestor(msg, editbox)
 		if #packs > 0 then
 			dsp(L["Data packs"] .. ": " .. table.concat(packs, ", "));
 		end
+	elseif cmd == "RETRATO" then
+		-- Diagnóstico del retrato de la ventana (sin documentar en la ayuda:
+		-- es una herramienta de soporte). Dice qué API hay, qué unidad se ve
+		-- y qué devuelve el intento de pintar, y deja el recuadro VISIBLE
+		-- para verlo aunque el addon lo hubiera ocultado.
+		-- Sin ventana abierta no hay nada que diagnosticar: si hay un jefe
+		-- apuntado, se explica AHORA (crea la ventana) y se sigue con la
+		-- prueba. Así basta con apuntar al jefe y escribir el comando.
+		if alertaFrame == nil and UnitExists("target") then
+			pcall(explicaTarget, "target");
+			alertaFrame:Show();
+		end;
+		local r = alertaFrame and alertaFrame.retrato;
+		local function si(v) return v and "si" or "NO" end;
+		dsp("retrato: frame=" .. si(alertaFrame ~= nil) .. " hueco=" .. si(r ~= nil));
+		dsp("API SetPortraitTexture=" .. tostring(type(SetPortraitTexture))
+			.. " FromDisplayID=" .. tostring(type(SetPortraitTextureFromCreatureDisplayID)));
+		dsp("target existe=" .. si(UnitExists("target"))
+			.. " nombre=" .. (UnitExists("target") and aTexto(GetUnitName("target")) or "-"));
+		dsp("jefe en ventana=" .. tostring(frameNpcId) .. " encuentro=" .. tostring(frameEncID));
+		if r ~= nil then
+			r:SetShown(true);
+			-- ¿Qué textura queda? (nil = no se pintó nada; una ruta = sí).
+			local function texturaDe()
+				local tex = r.pmTextura or r.textura;
+				if tex == nil or tex.GetTexture == nil then return "sin textura" end;
+				return tostring(tex:GetTexture() or "nil");
+			end;
+			if type(r.setUnit) == "function" then
+				local unidad = UnitExists("target") and "target" or nil;
+				if unidad == nil then
+					for i = 1, 10 do
+						if UnitExists("boss" .. i) then unidad = "boss" .. i; break end;
+					end;
+				end;
+				if unidad == nil then
+					dsp("sin unidad a la vista: apunta al jefe (o espera a que aparezca como boss1)");
+				else
+					local ok = r.setUnit(unidad);
+					dsp("setUnit(" .. unidad .. ")=" .. tostring(ok)
+						.. " error=" .. tostring(r.pmError or "-")
+						.. " textura=" .. texturaDe());
+				end;
+			end;
+			if frameNpcId ~= nil then
+				local info, icono = displayDeNpc(frameNpcId, frameEncID);
+				dsp("displayInfo del jefe=" .. tostring(info)
+					.. " icono=" .. tostring(icono));
+				if info == nil then
+					dsp("(sin encuentro conocido: el retrato solo puede venir de la unidad)");
+				end;
+			end;
+		end
+	elseif cmd == "TOOLTIP" then
+		-- Diagnóstico del tooltip de hechizos (soporte): cuántos enlaces hay
+		-- en el cuerpo y si el frame que los contiene tiene los manejadores.
+		-- (SimpleHTML no tiene GetText: la fuente es la lista de líneas.)
+		local texto = table.concat(cuerpoLineas, "\n");
+		if texto == "" and alertaFrame ~= nil and alertaFrame.cuerpo ~= nil
+			and alertaFrame.cuerpo.GetText ~= nil then
+			texto = alertaFrame.cuerpo:GetText() or "";
+		end;
+		local n = 0;
+		local primero = nil;
+		for link in tostring(texto):gmatch("|H([^|]+)|h") do
+			n = n + 1;
+			if primero == nil then primero = link end;
+		end;
+		-- Estado del cuerpo (para saber si el SimpleHTML pinta o no)
+		if alertaFrame ~= nil and alertaFrame.cuerpo ~= nil then
+			local altoCont = "?";
+			if alertaFrame.cuerpo.GetContentHeight ~= nil then
+				local okH, h = pcall(alertaFrame.cuerpo.GetContentHeight, alertaFrame.cuerpo);
+				if okH then altoCont = tostring(h) end;
+			end;
+			local altoFrame = "?";
+			if alertaFrame.cuerpo.GetHeight ~= nil then
+				local okF, hf = pcall(alertaFrame.cuerpo.GetHeight, alertaFrame.cuerpo);
+				if okF then altoFrame = tostring(hf) end;
+			end;
+			local altoHijo = alertaFrame.scrollChild ~= nil
+				and tostring(alertaFrame.scrollChild:GetHeight()) or "?";
+			dsp("cuerpo: simple=" .. tostring(alertaFrame.cuerpoSimple)
+				.. " plano=" .. tostring(alertaFrame.cuerpoModoPlano == true)
+				.. " lineas=" .. tostring(#cuerpoLineas)
+				.. " contenido=" .. tostring(altoCont)
+				.. " alto=" .. tostring(altoFrame)
+				.. " hijo=" .. tostring(altoHijo));
+		end;
+		dsp("tooltip: enlaces en el cuerpo=" .. n
+			.. " | enters recibidos=" .. tostring(hyperEnterConteo()));
+		dsp("primero=" .. tostring(primero or "-"));
+		local hijo = alertaFrame and alertaFrame.scrollChild;
+		if hijo ~= nil then
+			local raton = "?";
+			if hijo.IsMouseEnabled ~= nil then
+				raton = tostring(hijo:IsMouseEnabled());
+			end;
+			dsp("scrollChild: OnHyperlinkEnter="
+				.. tostring(hijo:GetScript("OnHyperlinkEnter") ~= nil)
+				.. " raton=" .. raton);
+		else
+			dsp("sin ventana abierta: explica un jefe primero");
+		end;
+		if primero ~= nil and hijo ~= nil then
+			mostrarTooltipEnlace(hijo, primero);
+			-- Qué ha quedado en el tooltip: si pone «Spell #NNNN» o el nombre
+			-- del pack, el enlace no existe en este cliente; si pone el nombre
+			-- real, hay datos. Y si está vacío, no se pudo resolver.
+			local linea = nil;
+			pcall(function()
+				linea = (GameTooltipTextLeft1 ~= nil) and GameTooltipTextLeft1:GetText() or nil;
+			end);
+			dsp("tooltip de prueba: " .. primero
+				.. " -> muestra: " .. tostring(linea or "(nada)"));
+			local idSpell = string.match(primero, "^spell:(%d+)");
+			if idSpell ~= nil then
+				dsp("nombre en el pack: " .. tostring(nombreSpellPack(idSpell) or "(sin nombre)"));
+			end;
+		end
+	elseif cmd == "HOVER" then
+		-- Debug del hover de enlaces por medición: on|off. Escribe en el chat
+		-- cada cambio de estado mientras se mueve el ratón sobre la ventana.
+		txt = string.lower(txt);
+		if txt == "on" or txt == "si" or txt == "sí" then
+			hoverDebug.on = true; hoverDebug.ultima = nil;
+			dsp("hover debug ON (se apaga con /bosses hover off)");
+		elseif txt == "off" or txt == "no" then
+			hoverDebug.on = false;
+			dsp("hover debug OFF");
+		else
+			dsp("/bosses hover on|off");
+		end;
 	elseif txt == "" then
 		-- Explicamos el bos del parametro
 		explica(cmd);
@@ -4127,6 +5996,11 @@ eventFrame:RegisterEvent("ENCOUNTER_END");
 eventFrame:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT");
 eventFrame:RegisterEvent("BOSS_KILL");
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD");
+-- PORTRAITS_UPDATED: los retratos del cliente se pintan de forma ASÍNCRONA;
+-- cuando el modelo está listo el cliente avisa (es lo que usa el propio
+-- diario de encuentros: Blizzard_EncounterJournal.lua registra este evento y
+-- repinta sus retratos). Sin esto, el retrato se quedaba VACÍO para siempre.
+eventFrame:RegisterEvent("PORTRAITS_UPDATED");
 eventFrame:RegisterEvent("CHAT_MSG_MONSTER_SAY");
 eventFrame:RegisterEvent("CHAT_MSG_MONSTER_YELL");
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
@@ -4233,6 +6107,12 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		debugLog("init", getVersion(), "locale=" .. tostring(GetLocale()), "canal=" .. tostring(BossesConfig.CANAL), "idioma=" .. tostring(BossesConfig.IDIOMA), "auto=" .. tostring(BossesConfig.AUTO_ENC), "debug=" .. tostring(BossesConfig.DEBUG));
 
 		createMinimapIcon();
+	elseif event == "PORTRAITS_UPDATED" then
+		-- El cliente ya tiene los modelos: se repinta el retrato del jefe si
+		-- la ventana está abierta (si no, no se hace nada).
+		if alertaFrame ~= nil and alertaFrame:IsShown() then
+			refrescarCabeceraAlerta();
+		end;
 	elseif event == "ENCOUNTER_START" then
 		encuentroActivo = arg2; -- nombre localizado del encuentro (fallback de los GUIDs secretos)
 		encuentroActivoID = arg1; -- id del encuentro (para las criaturas vía diario)
@@ -4306,7 +6186,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 					programarEnvio("id:" .. u.id, function()
 						local actual = buscarEntrada(u.id);
 						if actual ~= nil then
-							enviarEntrada(actual, u.id);
+							enviarEntrada(actual, u.id, u.nombre);
 						end
 					end);
 					break; -- una sola explicación por IEEU
@@ -4337,10 +6217,10 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 			-- pcall: un arg profundo puede ser valor secreto de Midnight;
 			-- type() y string.find() sobre él lanzarían y contaminarían el
 			-- handler. Degradamos a nil como en el resto del archivo.
-			local okArgs, args = pcall(function(...) return {...} end, ...);
-			if okArgs then
-				for i = 1, select("#", unpackArgs(args)) do
-					local v = select(i, unpackArgs(args));
+			local okArgs, nArgs, args = pcall(function(...) return select("#", ...), {...} end, ...);
+			if okArgs and type(args) == "table" then
+				for i = 1, (tonumber(nArgs) or 0) do
+					local v = args[i];
 					if type(v) == "string" and not esSecreto(v)
 						and string.find(v, "^Creature%-", 1, false) ~= nil then
 						guidHablante = v;
@@ -4366,17 +6246,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 					local marca = "enc:" .. tostring(clave);
 					local t = hablantesAnotados[marca];
 					if t == nil or (GetTime() - t) > 60 then
-						-- Tope de claves: si se llena, limpiamos las viejas (>10 min)
-						-- para no crecer sin límite en sesiones largas.
-						local n = 0;
-						for _ in pairs(hablantesAnotados) do n = n + 1; end
-						if n >= MAX_HABLANTES then
-							local ahora = GetTime();
-							for k, v in pairs(hablantesAnotados) do
-								if (ahora - v) > 600 then hablantesAnotados[k] = nil; end
-							end
-						end
-						hablantesAnotados[marca] = GetTime();
+						anotarHablante(marca);
 						debugLog("grito suprimido", "cobertura ENC (espera al pull)", clave, "id=" .. tostring(npcIdEnc));
 					end
 				else
@@ -4400,15 +6270,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 				-- explicación); como mucho una vez por minuto y hablante.
 				local t = hablantesAnotados[clave];
 				if t == nil or (GetTime() - t) > 60 then
-					local n = 0;
-					for _ in pairs(hablantesAnotados) do n = n + 1; end
-					if n >= MAX_HABLANTES then
-						local ahora = GetTime();
-						for k, v in pairs(hablantesAnotados) do
-							if (ahora - v) > 600 then hablantesAnotados[k] = nil; end
-						end
-					end
-					hablantesAnotados[clave] = GetTime();
+					anotarHablante(clave);
 					debugLog("hablante sin entrada", string.lower(event), tostring(sender), "id=" .. tostring(npcIdHablante));
 				end
 			end

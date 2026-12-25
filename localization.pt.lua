@@ -45,6 +45,8 @@ if GetLocale() == "ptBR" then
     L["EditorCopiar"] = "copiar do pack";
     L["EditorProbar"] = "testar no frame";
     L["EditorQuitar"] = "remover nota";
+    L["EditorGuardar"] = "Salvar";
+    L["EditorGuardado"] = "nota salva";
     L["EditorFilaSubir"] = "subir linha";
     L["EditorFilaBajar"] = "baixar linha";
     L["EditorFilaQuitar"] = "remover linha";
@@ -81,6 +83,9 @@ if GetLocale() == "ptBR" then
     L["Frame opacity"] = "Opacidade do fundo do frame";
     L["Always visible"] = "Manter o frame visível (não esconder aos 15 s)";
     L["Font scale"] = "Escala do tipo de letra do corpo";
+    L["Small"] = "Pequena";
+    L["Normal"] = "Normal";
+    L["Large"] = "Grande";
     L["Lock position"] = "Bloquear posição (arrastar desativado)";
     L["Start collapsed"] = "Começar colapsado (só cabeçalho)";
     L["Auto height"] = "Altura automática (o frame cresce com o texto)";
@@ -91,4 +96,11 @@ if GetLocale() == "ptBR" then
     L["Target boss"] = "Alvo: chefe";
     L["Previous"] = "Anterior";
     L["Next"] = "Seguinte";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "Estilo de acento";
+    L["Gold"] = "Dourado";
+    L["Red"] = "Vermelho";
+    L["Blue"] = "Azul";
+    L["Green"] = "Verde";
+    L["Purple"] = "Violeta";
 end

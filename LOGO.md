@@ -1,15 +1,24 @@
 # Prompt para el logo (CurseForge, proporciones cuadradas)
 
-Pega esto en la IA de dibujo (Stable Diffusion / Midjourney / DALL·E; funcionan mejor en inglés):
+> Sistema común: [PROMPTS-LOGOS.md](../_WOW/_docs/PROMPTS-LOGOS.md)
+
+## Prompt
 
 ```text
-Square video game addon icon, World of Warcraft fantasy art style. A single centered emblem: a stylized menacing boss skull with glowing amber eyes, speaking a bold rounded speech bubble containing two crossed golden swords (battle tactics), subtle ember-red glow behind the skull. Rich warm gold, ember red and charcoal palette, strong rim lighting, painted texture, thick clean silhouette with a bold dark fantasy border, emblem composition, reads clearly at very small sizes. No text, no letters, no watermark. Plain dark background, 1:1 aspect ratio.
+World of Warcraft-inspired fantasy addon icon, square 1:1, a single centered emblem inside a thick rounded-square frame. The frame is dark forged iron with a thin antique-gold inner bevel. The frame is plain, with no star, gem or ornament. The frame is the outer boundary and fills the canvas edge-to-edge: its outer straight edges touch the top, bottom, left and right edges of the square image with zero margin or padding. Only the rounded corners are transparent, with no square background and no drop shadow outside the frame. The interior is a deep teal vignette with subtle smoke and embers. Deep teal and warm gold palette with ember accents, dramatic warm rim light, hand-painted fantasy illustration in the style of World of Warcraft, bold readable silhouette at 64 px, one dominant symbol and at most two supporting elements. Subject: a menacing boss skull with glowing amber eyes, with a speech bubble beside it holding two crossed golden swords. No text, no letters, no numbers, no runes, no logos, no watermarks, no game UI.
 ```
 
-Variante guiño al icono in-game (piñata de ogro, `INV_Misc_OgrePinata`): sustituye la primera frase del emblema por
-`a colorful festive ogre-head piñata with crossed-out eyes and a playful smirk, speaking a bold rounded speech bubble containing two crossed golden swords` y elimina el glow rojo.
+## Negative prompt
 
-Variante con la inicial grabada: sustituye la última frase por
-`…with the letter "B" subtly carved in fantasy style at the bottom of the emblem. No other text, no watermark.`
+```text
+text, typography, letters, numbers, runes, watermark, logo, signature, square background, rectangular frame, drop shadow outside the frame, photorealistic, sci-fi, modern objects, extra characters, cropped emblem, blurry, low detail, multiple panels, borderless image, star on frame, gem on frame, ornament on frame, protruding ornament, broken silhouette, frame overflow, element outside frame, margin, padding, inset frame, floating badge, empty border around the badge, gap between frame and canvas edge, square border around badge, transparent padding, extra background around badge
+```
 
-Exportación para CurseForge: cuadrado, PNG, 512×512 (o 1024×1024 y reescalar). Fondo liso oscuro, sin transparencia.
+## Notas
+
+- Marco redondeado con alfa 0 fuera; no es un cuadrado con fondo rectangular.
+- Master 1024×1024, 1:1. Final 512×512 (o 400×400) PNG RGBA.
+- Sin texto, letras, números, runas, logos, marcas de agua ni UI del juego.
+- La estrella de la casa va en la plantilla fija del marco; la IA no debe dibujar estrellas en el marco.
+- Sin margen: el marco toca el borde del lienzo; solo las esquinas redondeadas son transparentes.
+- Si la IA no entrega alfa limpio, usar el marco fijo del documento común.

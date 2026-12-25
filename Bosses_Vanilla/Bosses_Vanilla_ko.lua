@@ -11,6 +11,61 @@ local pack = ko;
 local bos; -- 공유 엔트리 재사용(여러 NPC ID, 같은 테이블)
 
 
+
+-- 죽음의 폐광 : Zona 36 (classic) --
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["639"] = { "에드윈 밴클리프",
+"* His Allies (|cff71d5ff|Hspell:5200|h[Allies]|h|r)은 그의 경비병을 죽이도록 지시합니다: 그들이 탱커에게 뭉치기 전에 먼저 제거하십시오.",
+"* His Thrash (|cff71d5ff|Hspell:3391|h[Thrash]|h|r)이 자신의 동료에 맞을 때: 추가 몬스터가 강해지므로 먼저 제거하십시오."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["642"] = { "스니드의 벌목기",
+"* 그의 테러라이프 (|cff71d5ff|Hspell:7399|h[Terrify]|h|r)는 플레이어를 두려워합니다: 두려움을 해제하면, 효과가 지속되는 동안 전투가 멈춥니다.",
+"* 그의 디스아름 (|cff71d5ff|Hspell:6713|h[Disarm]|h|r)는 표시된 플레이어의 무기를 제거합니다: 이는 탱크 교체가 아니라, 탱커의 데미지에 타격하는 것입니다.",
+"* 그의 이젝트 스니드 (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r)는 스니드를 기계에서 던집니다: 스니드는 자유롭게 달립니다, 죽이고 다시 쉐더로 돌아갑니다."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["643"] = { "스니드의 벌목기",
+"* 그의 테러라이프 (|cff71d5ff|Hspell:7399|h[Terrify]|h|r)는 플레이어를 두려워합니다: 두려움을 해제하면, 효과가 지속되는 동안 전투가 멈춥니다.",
+"* 그의 디스아름 (|cff71d5ff|Hspell:6713|h[Disarm]|h|r)는 표시된 플레이어의 무기를 제거합니다: 이는 탱크 교체가 아니라, 탱커의 데미지에 타격하는 것입니다.",
+"* 그의 이젝트 스니드 (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r)는 스니드를 기계에서 던집니다: 스니드는 자유롭게 달립니다, 죽이고 다시 쉐더로 돌아갑니다."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["644"] = { "라크조르",
+"* 그의 펀치 (|cff71d5ff|Hspell:6304|h[Slam]|h|r)는 무작위 플레이어를 맞출 것입니다: 탱커는 위치를 바꾸어 데미지가 멈추지 않습니다."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["645"] = { "쿠키",
+"* 그의 치유 (|cff71d5ff|Hspell:5174|h[Heal]|h|r)는 유일한 능력: 매번 방해하세요."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["646"] = { "스마이트 씨",
+"* 그의 스마이트 텀프 (|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r)는 10초 카운트다운: 버프가 적용되면, 땅을 밟는 공격이 발생합니다 — 마지막 순간에.",
+"* 그의 스마이트 슬램 (|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r)은 지정된 플레이어를 맞추는 공격: 탱커가 교체합니다.",
+"* 그의 닐블 렉스 (|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r)는 플레이어에게 적용되는 버프: 해제합니다."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["647"] = { "선장 그린스킨",
+"* 그의 독성 해머 (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r)은 원거리 공격으로 독을 발사하며: 독을 제거하고 탱커의 체력을 유지하세요."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["1763"] = { "길니드",
+"* 그의 용융 금 (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) 은 플레이어에게 타는 금을 떨어뜨립니다: 불에서 벗어나고 탱커가 다시 잡도록 하세요."
+};
+
+-- [editor web 2026-10-22] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
+pack["3586"] = { "마이너 존슨",
+"* 그의 피어스 아머 (|cff71d5ff|Hspell:12097|h[Pierce Armor]|h|r)는 탱커의 방어구를 파괴하는 공격: 그를 가까이 붙여서 방어력 버프를 유지하세요."
+};
+
 -- The Stockade : Zona 34 (classic) --
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -260,11 +315,13 @@ pack["7228"] = { "아이로나야",
 };
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["7267"] = { "족장 우코르즈 샌드스칼프",
-"* 피라미드의 꼭대기에 있는 장군, 그의 오른손인 루즈루(별도의 항목 없음): 정면 전투, 하드 물리 피해로 탱킹.",
+bos = { "족장 우코르즈 샌드스칼프",
+"* 피라미드의 꼭대기에 있는 장군, 그의 오른손인 루즈루: 정면 전투, 하드 물리 피해로 탱킹.",
 "* 루즈루가 FIRST 죽는다: 장군이 죽으면 (+30% 피해 및 +40% 공격 속도) 분노를 일으키고 방에 남은 모든 것을 처벌한다.",
 "* 체력이 줄어들 때, 그는 분노(|cff71d5ff|Hspell:8269|h[Enrage]|h|r)를 사용한다: 탱커는 굳고, 치유가 마지막 구간을 담당한다."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["7271"] = { "위치 도터 줌라",
@@ -385,12 +442,14 @@ pack["10439"] = { "람슈테인 더 고거",
 };
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["10440"] = { "바론 리벤데어",
+bos = { "바론 리벤데어",
 "* 최종 바론: 그의 Raise Dead (|cff71d5ff|Hspell:17473|h[Raise Dead]|h|r)은 뼈를 소환하여 그를 향해 행진하고, 접촉 시 그를 치유하며, 약 12초 후에 Death Pact (|cff71d5ff|Hspell:17471|h[Death Pact]|h|r)을 사용합니다.",
 "* — 거리를 유지하면서 미리 AoE 공격을 사용하세요.",
 "* 그의 Shadow Bomb (|cff71d5ff|Hspell:17434|h[Shadow Bomb]|h|r)이 플레이어에게 맞을 경우, 그룹 전체에 영향을 미칩니다.",
 "* 그의 unholy aura는 가까운 사람을 공격하고 탱커에게 Mortal Wounds를 부여합니다: 밴드 전체에 지속적인 치유 효과를 제공합니다."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["10502"] = { "레이디 일루시아 바로프",

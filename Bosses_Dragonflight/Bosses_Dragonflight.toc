@@ -3,10 +3,11 @@
 ## Notes: Boss explanations for Dragonflight dungeons and raids (ES/EN)
 ## Notes-esES: Explicaciones de los jefes de Dragonflight (mazmorras y bandas) (ES/EN)
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 1.0.22
+## Version: 2.0.01
 ## X-Curse-Project-ID: 1718012
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Dependencies: Bosses
+## X-Bosses-Era: dragonflight
 Bosses_Dragonflight_es.lua
 Bosses_Dragonflight_en.lua
 Bosses_Dragonflight_ru.lua

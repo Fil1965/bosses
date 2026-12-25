@@ -11,6 +11,61 @@ local pack = pt;
 local bos; -- reutilizada para as entradas compartidas (vários NPC ID, mesma tabela)
 
 
+
+-- Minas Mortas : Zona 36 (classic) --
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["639"] = { "Edwin VanCleef",
+"* Se aliados (|cff71d5ff|Hspell:5200|h[Allies]|h|r) pedem que seus guardas: os eliminem antes que se acumulem no tanque.",
+"* Seu Thrash (|cff71d5ff|Hspell:3391|h[Thrash]|h|r) atinge seus próprios aliados: os adicionais ficam mais fortes, então elimine-os primeiro."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["642"] = { "Sneed",
+"* Seu Terrify (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) tem um jogador: dispelar o medo, a luta para enquanto dura.",
+"* Seu Disarm (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) remove a arma do jogador marcado: não é uma troca de tanque, é um ataque no dano do tanque.",
+"* Seu Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) joga Sneed da máquina: Sneed corre solto, mate-o e volte para o Shredder."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["643"] = { "Sneed",
+"* Seu Terrify (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) tem um jogador: dispelar o medo, a luta para enquanto dura.",
+"* Seu Disarm (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) remove a arma do jogador marcado: não é uma troca de tanque, é um ataque no dano do tanque.",
+"* Seu Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) joga Sneed da máquina: Sneed corre solto, mate-o e volte para o Shredder."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["644"] = { "Rhahk'Zor",
+"* Seu Soco (|cff71d5ff|Hspell:6304|h[Slam]|h|r) atinge um jogador aleatório: o tanque troca de posição para que o dano nunca pare."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["645"] = { "Biscoito",
+"* Seu cura (|cff71d5ff|Hspell:5174|h[Heal]|h|r) é o único que ele usa: interrompa-o sempre que possível."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["646"] = { "Sr. Castiga",
+"* Seu Smite Stomp (|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r) tem um tempo de contagem de 10 segundos: quando o buff termina, o impacto no chão atinge — espalhando-se logo antes de acabar.",
+"* Seu Smite Slam (|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r) atinge um jogador marcado: o tanque troca de lugar.",
+"* Seus Nimble Reflexes (|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r) é um buff em um jogador: desfaça-o."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["647"] = { "Capitão Peleverde",
+"* Seu arpão envenenado (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) é um ataque à distância que envenena: dispare o veneno e mantenha o tanque com a cura."
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["1763"] = { "Gilnid",
+"* Seu Metal Derretido (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) causa que um jogador receba metal em chamas: afaste-se do fogo e deixe o tanque pegá-lo novamente."
+};
+
+-- [editor web 2026-10-22] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
+pack["3586"] = { "Minerador João",
+"* Seu Pierce Armor (|cff71d5ff|Hspell:12097|h[Pierce Armor]|h|r) é um ataque que destrói a armadura do tanque: mantenha-o próximo e mantenha os buffs de armadura ativos."
+};
+
 -- The Stockade : Zona 34 (classic) --
 
 -- [editor web 2026-10-14] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -257,11 +312,13 @@ pack["7228"] = { "Ironaya",
 };
 
 -- [editor web 2026-10-14] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["7267"] = { "Chefe Ukorz Sandscalp",
-"* O guerreiro no topo da pirâmide, com a mão direita Ruuzlu (sem entrada própria): combate frontal, absorvendo dano físico intenso.",
+bos = { "Chefe Ukorz Sandscalp",
+"* O guerreiro no topo da pirâmide, com a mão direita Ruuzlu: combate frontal, absorvendo dano físico intenso.",
 "* Ruuzlu cai PRIMEIRO: quando o chefe morre, ele entra em fúria (+30% de dano e +40% de velocidade de ataque) e pune o que restou na sala.",
 "* Quando sua vida diminui, ele usa sua Habilidade de Fúria (|cff71d5ff|Hspell:8269|h[Enrage]|h|r): o tanque se concentra e a cura completa a etapa final."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
 -- [editor web 2026-10-14] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["7271"] = { "Médico Bruxo Zum'rah",
@@ -382,11 +439,13 @@ pack["10439"] = { "Ramstein o Gorger",
 };
 
 -- [editor web 2026-10-14] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["10440"] = { "Barão Rivendare",
+bos = { "Barão Rivendare",
 "* O último barão: sua habilidade Raise Dead (|cff71d5ff|Hspell:17473|h[Raise Dead]|h|r) invoca esqueletos que MARCHAM em direção a ele e o curam ao contato, e ~12 segundos depois, ele termina com Death Pact (|cff71d5ff|Hspell:17471|h[Death Pact]|h|r) — Elimine-os de longo alcance ANTES.",
 "* Sua Shadow Bomb (|cff71d5ff|Hspell:17434|h[Shadow Bomb]|h|r) atinge um jogador: o grupo se espalha.",
 "* Sua aura unholy ataca qualquer um próximo e causa Mortal Wounds no tanque: cura constante para o grupo."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- [editor web 2026-10-14] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["10502"] = { "Lady Illucia Barov",

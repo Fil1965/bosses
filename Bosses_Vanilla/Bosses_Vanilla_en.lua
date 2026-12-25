@@ -16,6 +16,51 @@ local bos; -- reused for shared entries (several NPC IDs, same table)
 -- Entry format (one per boss, decimal NPC IDs from GUID field 6):
 -- pack["NPC_ID"] = { "Boss name", "* tip 1", "* tip 2" };
 
+-- ------------------------------------- --
+-- Deadmines : Zona 36 (classic) --
+-- ---------------------------------- --
+
+pack["644"] = { "Rhahk'Zor", -- (classic era)
+	"* His Slam (|cff71d5ff|Hspell:6304|h[Slam]|h|r) hits a random player: the tank swaps so the damage never stops."
+};
+
+bos = {
+	"Sneed's Shredder",
+	"* His Terrify (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) fears a player: dispel the fear, the fight stops while it lasts.",
+	"* His Disarm (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) strips the weapon of the marked player: it is not a tank swap, it is a hit on the tank's damage.",
+	"* His Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) throws Sneed out of the machine: Sneed runs loose, kill him and go back to the Shredder."
+};
+pack["642"] = bos;
+pack["643"] = bos;
+
+pack["1763"] = { "Gilnid", -- (classic era)
+	"* His Molten Metal (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) drops burning metal on a player: move out of the fire and let the tank pick him up again."
+};
+
+pack["646"] = { "Mr. Smite", -- (classic era)
+	"* His Smite Stomp (|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r) is a 10 s countdown: when the buff falls, the ground stomp lands — spread right before it ends.",
+	"* His Smite Slam (|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r) hits a marked player: the tank swaps.",
+	"* His Nimble Reflexes (|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r) is a buff on a player: dispel it."
+};
+
+pack["647"] = { "Captain Greenskin", -- (classic era)
+	"* His Poisoned Harpoon (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) is a ranged shot that poisons: dispel the poison and keep the tank topped up."
+};
+
+pack["639"] = { "Edwin VanCleef", -- (classic era)
+	"* His Allies (|cff71d5ff|Hspell:5200|h[Allies]|h|r) calls his guards: kill them before they pile on the tank.",
+	"* His Thrash (|cff71d5ff|Hspell:3391|h[Thrash]|h|r) lands on his own allies: the adds get stronger, so clear them first."
+};
+
+pack["3586"] = { "Miner Johnson", -- (classic era)
+	"* His Pierce Armor (|cff71d5ff|Hspell:12097|h[Pierce Armor]|h|r) is a shot that sunders the tank's armor: hold him close and keep the armor buffs up."
+};
+
+pack["645"] = { "Cookie", -- (classic era)
+	"* His heal (|cff71d5ff|Hspell:5174|h[Heal]|h|r) is his only one: interrupt it every time."
+};
+
+
 -- ============================= --
 -- Ragefire Chasm : Zona 389 (classic) --
 -- ============================= --
@@ -627,7 +672,7 @@ bos = {
 };
 pack["23682"] = bos;
 pack["23775"] = bos;
--- Zone 349: Maraudon (two entry branches converging before the Princess's
+-- Maraudon : Zona 349 (two entry branches converging before the Princess's
 -- hall). Kit and CIDs from the DBM Shared\Maraudon modules in _doc;
 -- element-1 names from the 4-locale corpus (journal).
 pack["12203"] = { "Landslide",
@@ -669,7 +714,7 @@ pack["12201"] = { "Princess Theradras",
 	"* Dust Field (|cff71d5ff|Hspell:21909|h[Dust Field]|h|r) whips the area around her: melee runs out of the radius (DBM yells run) and returns when it ends."
 };
 
--- Zone 70: Uldaman (the titan vault beneath the Badlands). Kit and CIDs from
+-- Uldaman : Zona 70 (the titan vault beneath the Badlands). Kit and CIDs from
 -- the DBM Shared\Uldaman modules in _doc; element-1 names from the corpus
 -- (journal; the dwarf trio carries the ENCOUNTER name, no per-piece names,
 -- like the Menagerie).
@@ -714,11 +759,11 @@ pack["2748"] = { "Archaedas",
 	"* Classic rule: the tank pins him on his pedestal, damage sweeps the guardians and Archaedas falls last."
 };
 
--- Zone 209: Zul'Farrak (the sand city of the Sandfury trolls in Tanaris).
+-- Zul'Farrak : Zona 209 (the sand city of the Sandfury trolls in Tanaris).
 -- Kit and CIDs from the DBM Shared\ZulFarrak modules in _doc; element-1
 -- names from the corpus (journal; the Nekrum+Sezz'ziz pair carries the
 -- shared ENCOUNTER name, like the Menagerie); Ward of Zum'rah 11086 and the
--- enrage of his right hand Ruuzlu 7797 (no entry of its own) verified by
+-- enrage of his right hand Ruuzlu 7797 (shares the chief's entry) verified by
 -- the owner via Wowhead 2026-10.
 pack["8127"] = { "Antu'sul",
 	"* First boss, in the entrance pit: troll healer who props himself up with totems and minions.",
@@ -751,13 +796,15 @@ bos = { "Nekrum & Sezz'ziz",
 };
 pack["7796"] = bos;
 pack["7275"] = bos;
-pack["7267"] = { "Chief Ukorz Sandscalp",
-	"* The warlord atop the pyramid, with his right hand Ruuzlu (no entry of its own): head-on fight, tanked in place with hard physical damage.",
+bos = { "Chief Ukorz Sandscalp",
+	"* The warlord atop the pyramid, with his right hand Ruuzlu: head-on fight, tanked in place with hard physical damage.",
 	"* Ruuzlu falls FIRST: when the chief dies he enrages (+30% damage and +40% attack speed) and punishes whatever is left of the room.",
 	"* As his health drops he pops his Enrage (|cff71d5ff|Hspell:8269|h[Enrage]|h|r): the tank tightens up and healing carries the final stretch."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
--- Zone 109: Sunken Temple (the Temple of Atal'Hakkar, in the Swamp of
+-- Sunken Temple : Zona 109 (the Temple of Atal'Hakkar, in the Swamp of
 -- Sorrows), covering BOTH eras: the classic one (kit from DBM
 -- Shared\SunkenTemple) and the 10-man SoD raid remake (DBM-Raids-Vanilla
 -- \VanillaSoD_SunkenTemple). The classic Zolo 5712 (optional troll mini-boss
@@ -1114,11 +1161,13 @@ pack["10439"] = { "Ramstein the Gorger", -- (classic era)
 	"* The one before the Baron's room: BRUTAL hits on the tank with sustained healing; his Knockout (|cff71d5ff|Hspell:17307|h[Knockout]|h|r) STUNS the whole party and his Trample (|cff71d5ff|Hspell:5568|h[Trample]|h|r) punishes the melee.",
 	"* When he drops, the wave of undead guards floods the plaza: group up and sweep them before the Baron."
 };
-pack["10440"] = { "Baron Rivendare", -- (classic era)
+bos = { "Baron Rivendare", -- (classic era)
 	"* The final baron: his Raise Dead (|cff71d5ff|Hspell:17473|h[Raise Dead]|h|r) summons skeletons that MARCH toward him and heal him on contact, and ~12 s later he finishes with Death Pact (|cff71d5ff|Hspell:17471|h[Death Pact]|h|r) — AoE them down from range BEFORE.",
 	"* His Shadow Bomb (|cff71d5ff|Hspell:17434|h[Shadow Bomb]|h|r) lands on a player: the group spreads.",
 	"* His unholy aura bites anyone close and puts Mortal Wounds on the tank: constant healing on the band."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- Dire Maul : Zona 429 (classic) --
 -- Element-1 names from the 4-locale journal corpus, journal order; kits from

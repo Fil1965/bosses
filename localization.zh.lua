@@ -45,6 +45,8 @@ if GetLocale() == "zhCN" then
     L["EditorCopiar"] = "从包复制";
     L["EditorProbar"] = "在框架上测试";
     L["EditorQuitar"] = "删除备注";
+    L["EditorGuardar"] = "保存";
+    L["EditorGuardado"] = "笔记已保存";
     L["EditorFilaSubir"] = "上移行";
     L["EditorFilaBajar"] = "下移行";
     L["EditorFilaQuitar"] = "删除行";
@@ -81,6 +83,9 @@ if GetLocale() == "zhCN" then
     L["Frame opacity"] = "框体背景不透明度";
     L["Always visible"] = "保持框体可见（15 秒后不自动隐藏）";
     L["Font scale"] = "正文字体缩放";
+    L["Small"] = "小";
+    L["Normal"] = "标准";
+    L["Large"] = "大";
     L["Lock position"] = "锁定位置（禁用左键拖动）";
     L["Start collapsed"] = "启动时折叠（仅标题）";
     L["Auto height"] = "自动高度（框体随文字增长）";
@@ -91,4 +96,11 @@ if GetLocale() == "zhCN" then
     L["Target boss"] = "选中首领";
     L["Previous"] = "上一个";
     L["Next"] = "下一个";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "强调色样式";
+    L["Gold"] = "金色";
+    L["Red"] = "红色";
+    L["Blue"] = "蓝色";
+    L["Green"] = "绿色";
+    L["Purple"] = "紫色";
 end

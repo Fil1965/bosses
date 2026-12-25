@@ -11,6 +11,61 @@ local pack = zh;
 local bos; -- 复用于共享条目(多个 NPC ID,同一张表)
 
 
+
+-- 死亡矿井 : Zona 36 (classic) --
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["639"] = { "艾德温·范克里夫",
+"* 他的盟友 (|cff71d5ff|Hspell:5200|h[Allies]|h|r) 呼唤他的卫兵：先消灭他们，以免他们压在坦克身上。",
+"* 他的狂击 (|cff71d5ff|Hspell:3391|h[Thrash]|h|r) 落在自己的盟友身上：这些小怪会变得更强，所以先消灭它们。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["642"] = { "斯尼德的伐木机",
+"* 他的恐吓 (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) 害怕玩家：解除恐惧效果，战斗在此期间停止。",
+"* 他的脱手 (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) 剥夺标记玩家的武器：这并不是坦克换位，而是对坦克造成的伤害。",
+"* 他的扔斯尼德 (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) 将斯尼德从机器中扔出：斯尼德自由奔跑，杀死他，然后返回 Shredder。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["643"] = { "斯尼德的伐木机",
+"* 他的恐吓 (|cff71d5ff|Hspell:7399|h[Terrify]|h|r) 害怕玩家：解除恐惧效果，战斗在此期间停止。",
+"* 他的脱手 (|cff71d5ff|Hspell:6713|h[Disarm]|h|r) 剥夺标记玩家的武器：这并不是坦克换位，而是对坦克造成的伤害。",
+"* 他的扔斯尼德 (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) 将斯尼德从机器中扔出：斯尼德自由奔跑，杀死他，然后返回 Shredder。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["644"] = { "拉克佐",
+"* 他的重击 (|cff71d5ff|Hspell:6304|h[Slam]|h|r) 攻击随机玩家：坦克会换位置，以确保持续造成伤害。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["645"] = { "曲奇",
+"* 他的治疗 (|cff71d5ff|Hspell:5174|h[Heal]|h|r) 是他唯一的技能：每次都打断。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["646"] = { "重拳先生",
+"* 他的“神圣冲击”（|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r）是一个10秒倒计时：当增益生效时，地面冲击会造成范围伤害。",
+"* 他的“神圣重击”（|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r）会攻击标记的目标：坦克需要切换位置。",
+"* 他的“敏捷反射”（|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r）是一个给玩家的增益：解除它。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["647"] = { "绿皮船长",
+"* 他的毒性海矛 (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) 是一种远程攻击，会造成中毒：解除中毒效果并保持坦克血量充足。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --
+pack["1763"] = { "基尔尼格",
+"* 他的熔岩金属 (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) 会在玩家身上落下燃烧的金属：离开火焰，让坦克再把他捡起来。"
+};
+
+-- [editor web 2026-10-22] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
+pack["3586"] = { "矿约翰逊",
+"* 他的穿刺护甲 (|cff71d5ff|Hspell:12097|h[Pierce Armor]|h|r) 是一种击击，可以破坏坦克护甲：靠近他并保持护甲加成。"
+};
+
 -- The Stockade : Zona 34 (classic) --
 
 -- [editor web 2026-10-15] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -258,11 +313,13 @@ pack["7228"] = { "铁娜娅",
 };
 
 -- [editor web 2026-10-15] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["7267"] = { "酋长乌科兹·桑斯凯普",
+bos = { "酋长乌科兹·桑斯凯普",
 "* 站在金字塔上的指挥官，用右手攻击 Ruuzlu：正面战斗，坦克在原地承受高物理伤害。",
 "* Ruuzlu 会先倒：当首领死亡时，他会进入狂暴状态（+30%伤害和+40%攻击速度），并对房间里剩余的任何人都造成惩罚。",
 "* 随着他的生命值下降，他会释放狂暴 (|cff71d5ff|Hspell:8269|h[Enrage]|h|r)：坦克会更加紧密，治疗会完成最后的阶段。"
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
 -- [editor web 2026-10-15] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["7271"] = { "巫医 Zum'rah",
@@ -383,11 +440,13 @@ pack["10439"] = { "拉姆斯廷，吞噬者",
 };
 
 -- [editor web 2026-10-15] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
-pack["10440"] = { "巴洛恩·里文达雷",
+bos = { "巴洛恩·里文达雷",
 "* 最终 barons：他的复活 (|cff71d5ff|Hspell:17473|h[Raise Dead]|h|r) 召唤骷髅，它们向他行进，并在接触时治愈他，并且 ~12 秒后，他会使用死亡契约 (|cff71d5ff|Hspell:17471|h[Death Pact]|h|r) — 在距离内优先消灭它们。",
 "* 他的影炸 (|cff71d5ff|Hspell:17434|h[Shadow Bomb]|h|r) 落在玩家身上：群体会扩散。",
 "* 他的不圣之光会攻击附近的任何玩家，并给坦克造成致命伤：持续治疗给乐队。"
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- [editor web 2026-10-15] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
 pack["10502"] = { "莉迪·伊卢西亚·巴罗夫",

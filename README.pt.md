@@ -1,5 +1,11 @@
 [English](README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Português** · [中文](README.zh.md) · [Русский](README.ru.md) · [한국어](README.ko.md)
 
+# Bosses
+
+*Made by [pMingo](https://www.curseforge.com/members/pmingo/projects).*
+
+> *Dedicado ao meu amigo **Katxikamo**. Esta é para ti.*
+
 **Conheça a luta antes do pull. Sobreviva a ela durante o combate.**
 
 O Bosses explica como funciona um combate de chefe — em poucas linhas afiadas, no momento certo, no canal certo. Marque o chefe (ou deixe o addon detectar o início do encontro) e receba o resumo tático: o que o tanque deve vigiar, quem precisa desviar de quê, o que interromper, o que nunca pisar. O addon deixa a base pronta: estrutura e sugestões para cada raid, masmorra e chefe de mundo, prontas para usar sem escrever nada. O ganho de verdade vem por cima: as correções e as explicações que cada jogador — ou cada guilda — acrescentam transformam essa base na tática da sua raid.
@@ -8,29 +14,29 @@ O Bosses explica como funciona um combate de chefe — em poucas linhas afiadas,
 
 **13 pacotes de dados · ~1.810 entradas de chefe · Espanhol / Inglês / Francês / Alemão / Português (Brasil) / Chinês (simplificado) / Russo / Coreano.** Do Molten Core a Midnight e tudo o que há no meio, mais a linha WoW Forever (Classic+):
 
-| Expansão | Packs | Chefes | Idiomas |
-|---|---|---|---|
-| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + as masmorras clássicas (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| The Burning Crusade | De Karazhan a Sunwell, masmorras heroicas, Zul'Aman | 130 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 masmorras, Onyxia, Trial of the Champion | 173 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Cataclysm | Firelands, Dragon Soul, BWD + masmorras, remakes de ZA/ZG | 113 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Mists of Pandaria | As 5 raids, 9 masmorras, chefes de mundo | 135 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Warlords of Draenor | Highmaul, Blackrock Foundry, Hellfire Citadel + 8 masmorras, elites de Tanaan | 91 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Legion | As 5 raids, 12 masmorras, 20 chefes de mundo | 147 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Battle for Azeroth | Uldir → Ny'alotha, 12 masmorras, chefes de frentes de guerra | 133 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Shadowlands | Castle Nathria, Sanctum, Sepulcher + 9 masmorras + Tazavesh + chefes de mundo | 90 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 masmorras + chefes de mundo | 92 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| The War Within | As raids e masmorras de Khaz Algar | 80 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Midnight | Raids, masmorras, lairs e chefes de mundo da expansão atual | 71 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| WoW Forever (Classic+) | A linha Camelot: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 masmorras clássicas | 222 | EN · ES · FR · DE · PT · ZH · RU · KO |
+| Expansão | Packs | Chefes |
+|---|---|---|
+| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + as masmorras clássicas (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 |
+| The Burning Crusade | De Karazhan a Sunwell, masmorras heroicas, Zul'Aman | 130 |
+| Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 masmorras, Onyxia, Trial of the Champion | 173 |
+| Cataclysm | Firelands, Dragon Soul, BWD + masmorras, remakes de ZA/ZG | 113 |
+| Mists of Pandaria | As 5 raids, 9 masmorras, chefes de mundo | 135 |
+| Warlords of Draenor | Highmaul, Blackrock Foundry, Hellfire Citadel + 8 masmorras, elites de Tanaan | 91 |
+| Legion | As 5 raids, 12 masmorras, 20 chefes de mundo | 147 |
+| Battle for Azeroth | Uldir → Ny'alotha, 12 masmorras, chefes de frentes de guerra | 133 |
+| Shadowlands | Castle Nathria, Sanctum, Sepulcher + 9 masmorras + Tazavesh + chefes de mundo | 90 |
+| Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 masmorras + chefes de mundo | 92 |
+| The War Within | As raids e masmorras de Khaz Algar | 80 |
+| Midnight | Raids, masmorras, lairs e chefes de mundo da expansão atual | 71 |
+| WoW Forever (Classic+) | A linha Camelot: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 masmorras clássicas | 222 |
 
 Cada um dos treze packs acima embarca com **os oito idiomas completos**; um locale só é listado no jogo quando todas as entradas daquele pack estão prontas, então o que você vê é o que funciona.
 
-## Destaques
+## O que faz
 
 - **Explica o NPC marcado** em poucas linhas telegráficas — um comando, ou totalmente automático ao começar cada encontro (sem timers, sem automação de combate; o modo automático pode ser desativado)
 - **Sugestões prontas e corrigíveis** com links de feitiço verificados: cada tópico nomeia a habilidade real, com o link direto no seu chat
-- **Seu próprio frame de alerta**: durante o combate o jogo bloqueia o chat de addons, então a explicação completa vive na sua tela — arrastável, fechável (X / ESC), **redimensionável**, recolhível até uma única barra de título, com posição travável, botões de anterior/próximo para voltar às explicações já vistas, e opacidade, altura máxima e tamanho da fonte configuráveis (seção "Frame de alerta" do painel, com a opção de mantê-lo sempre visível em vez de ocultá-lo sozinho após 15 s); fora de combate um botão **"Para o chat"** a compartilha com o grupo, e no modo só frame um botão **"Para o grupo"** a manda para seu chat de raid / instância / grupo / say
+- **Seu próprio frame de alerta**: durante o combate o jogo bloqueia o chat de addons, então a explicação completa vive na sua tela — arrastável, fechável (X / ESC), **redimensionável**, recolhível até uma única barra de título, com posição travável, botões de anterior/próximo para voltar às explicações já vistas, e opacidade, altura máxima e tamanho da fonte configuráveis (seção "Frame de alerta" do painel, com a opção de mantê-lo sempre visível em vez de ocultá-lo sozinho após 15 s); fora de combate um botão **"Para o chat"** a compartilha com o grupo, e no modo só frame um botão **"Para o grupo"** a manda para seu chat de raid / instância / grupo / say — além disso mostra o retrato do chefe, um cabeçalho com o encontro em curso e a zona onde você está, e cinco estilos de acento à escolha (dourado, vermelho, azul, verde, violeta)
 - **Nomes de feitiços no idioma do leitor**, resolvidos em tempo real na base de dados do jogo (o tooltip mostra a habilidade ao passar o mouse)
 - **Escolha inteligente de canal**: raid / grupo / chat de masmorra LFG automaticamente — ou force guilda / local / apenas frame
 - **Botão de minimapa**: dentro de uma instância abre um menu suspenso com cada chefe daquela zona; fora, explica o seu alvo
@@ -39,7 +45,7 @@ Cada um dos treze packs acima embarca com **os oito idiomas completos**; um loca
 - Painel de ajustes em **Definições → AddOns → Bosses** — as mudanças aplicam na hora, sem bibliotecas externas
 - **Modo de depuração** opcional que escreve um registro de detecção na sua pasta `WTF`, para que um chefe mudo seja fácil de relatar
 
-## Comandos
+## Início rápido
 
 ```text
 /bosses               explica o NPC marcado
@@ -58,16 +64,34 @@ Cada um dos treze packs acima embarca com **os oito idiomas completos**; um loca
 
 **Experimente já:** `/bosses 23576` — Nalorakk, Zul'Aman.
 
+## Instalação
+
+- **CurseForge** — instale o Bosses na página do projeto; o aplicativo CurseForge instala o PMingLib automaticamente como addon próprio.
+- **Manual** — extraia o zip de modo que a pasta `Bosses` e os pacotes de dados `Bosses_*` fiquem em `World of Warcraft\_retail_\Interface\AddOns\` (ou na pasta do seu cliente), e instale o [PMingLib](https://www.curseforge.com/wow/addons/pminglib) na mesma pasta.
+
 ## Mais recursos
 
 O **projeto do GitHub** acompanhante traz o changelog completo, listas de cobertura e documentação extra: [github.com/Fil1965/bosses](https://github.com/Fil1965/bosses). Faltou um chefe que você quer ver explicado? Tudo é guardado por personagem — me envie o seu `Bosses.lua` salvo e o seu conhecimento entra na próxima versão.
 
 ## Bom saber
 
-- Nasceu como *Boses* em 2011; o veterano da família: experimente também **[Nas](https://www.curseforge.com/wow/addons/nas)** (saudações automáticas) e **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** (automação de mercador). No outro extremo do espectro — tirar o spam do seu chat — veja **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)**.
-- Da mesma família: **[Kudos](https://www.curseforge.com/wow/addons/kudos)** (lembra com quem você jogou, com suas avaliações e notas) e **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** (a mesma detecção de spam, como complemento do BadBoy) e **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** (conta suas tentativas de venda por item: vendido, expirado e cancelado) e o novato **[Ithildin](https://www.curseforge.com/wow/addons/ithildin-watching-your-group-come-together)** (observa como o grupo se forma no Localizador de Grupos: as funções que faltam, as esperas e quem entra junto).
 - O mesmo momento em dois addons: ao entrar na instância, este explica o chefe e **[Kudos](https://www.curseforge.com/wow/addons/kudos)** lembra com quem você jogou da última vez.
-- Funciona no **retail (Midnight 12.1)** e no **Classic**: MoP Classic, TBC Classic, Classic Era e **WoW Forever (1.60.1, Classic+)**
-- Em plena linha com a política de addons do Modern: informação sob o seu controle, nunca automação de combate
-- O repositório também traz um **editor web** local para retocar os pacotes de dados (ferramenta de desenvolvimento; roda em local com `npm start`)
+- Funciona no **Retail 12.1.5 e 12.1.7 (Midnight)**, **MoP Classic 5.5.4**, **TBC Classic 2.5.6**, **Classic Era 1.15.9** e **WoW Forever (1.60.1, Classic+)**
+- Em plena linha com a política de addons da Blizzard: informação sob o seu controle, nunca automação de combate
 - **Atualizando do addon antigo Boses?** Copie `WTF\Account\<conta>\SavedVariables\Boses.lua` → `Bosses.lua` (mais a cópia por personagem), recarregue, e suas notas, ajustes e registro de depuração viajam sozinhos
+
+## Mais addons de pMingo
+
+- **[Nas](https://www.curseforge.com/wow/addons/nas)** — saudações automáticas para a sua guilda ao entrar e para o seu grupo, raide ou campo de batalha ao entrar numa instância.
+- **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** — automação de mercadores: vende itens cinzentos, repara equipamento e mantém um estoque de reagentes.
+- **[Kudos](https://www.curseforge.com/wow/addons/kudos)** — lembra com quem você jogou em cada instância e raide, com suas avaliações e notas de cada jogador.
+- **[Ithildin](https://www.curseforge.com/wow/addons/ithildin-watching-your-group-come-together)** — inspeção da fila do olho do Localizador de Grupos: quais funções faltam, quanto espera cada função e quem já está entrando no grupo.
+- **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — conta suas tentativas de venda na casa de leilões, item por item: vendido, expirado e cancelado; anuncia o número da tentativa ao anunciar e adiciona o histórico à dica do item.
+- **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — o bloqueador de spam independente: coloca automaticamente os spammers do chat na lista negra e oculta todas as suas mensagens, sem precisar do BadBoy.
+- **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — o mesmo motor de detecção como complemento do BadBoy, para quem já usa o bloqueador de spam do Funkeh.
+
+Nenhum deles precisa dos outros; eles simplesmente convivem na mesma caixa de ferramentas.
+
+## Licença
+
+MIT.

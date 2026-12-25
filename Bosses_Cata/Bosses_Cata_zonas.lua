@@ -20,7 +20,7 @@ local zonas = {};
 zonas["33"] = { nombre = "Castillo de Colmillo Oscuro", jefes = { "3887", "4278", "46962", "46963", "46964" } };
 zonas["36"] = { nombre = "Minas de la muerte", jefes = { "47162", "47296", "47626", "43778", "47739", "49429" } };
 zonas["645"] = { nombre = "Cavernas Roca Negra", jefes = { "39665", "39698", "39679", "39700", "39705" } };
-zonas["644"] = { nombre = "Cámaras de los Orígenes", jefes = { "39425", "39428", "39731", "39732", "39587", "39788", "39378" } };
+zonas["644"] = { nombre = "Cámaras de los Orígenes", jefes = { "39425", "39428", "39731", "39732", "39587", "39788", "39378" }, opcionales = { "39428" } };
 zonas["643"] = { nombre = "Trono de las Mareas", jefes = { "40586", "40765", "40825", "40788", "40792", "44566", "213770" } };
 zonas["657"] = { nombre = "La Cumbre del Vórtice", jefes = { "43878", "43873", "43875" } };
 zonas["670"] = { nombre = "Grim Batol", jefes = { "39625", "40177", "40319", "40484" } };

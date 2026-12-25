@@ -3,10 +3,11 @@
 ## Notes: Boss explanations for Vanilla (Classic Era) dungeons and raids (ES/EN/FR/DE)
 ## Notes-esES: Explicaciones de los jefes de Vanilla (mazmorras y bandas del Clásico) (ES/EN/FR/DE)
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 1.0.22
+## Version: 2.0.01
 ## X-Curse-Project-ID: 1718012
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Dependencies: Bosses
+## X-Bosses-Era: vanilla
 Bosses_Vanilla_es.lua
 Bosses_Vanilla_en.lua
 Bosses_Vanilla_ru.lua
@@ -17,4 +18,5 @@ Bosses_Vanilla_fr.lua
 Bosses_Vanilla_de.lua
 Bosses_Vanilla_enc.lua
 Bosses_Vanilla_zonas.lua
+Bosses_Vanilla_alias.lua
 Bosses_Vanilla.lua

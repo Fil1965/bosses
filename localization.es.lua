@@ -46,6 +46,8 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
     L["EditorCopiar"] = "copiar del pack";
     L["EditorProbar"] = "probar en el frame";
     L["EditorQuitar"] = "quitar nota";
+    L["EditorGuardar"] = "Guardar";
+    L["EditorGuardado"] = "nota guardada";
     L["EditorFilaSubir"] = "subir línea";
     L["EditorFilaBajar"] = "bajar línea";
     L["EditorFilaQuitar"] = "quitar línea";
@@ -82,6 +84,9 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
     L["Frame opacity"] = "Opacidad del fondo del frame";
     L["Always visible"] = "Mantener el frame visible (no auto-ocultar a los 15 s)";
     L["Font scale"] = "Escala de fuente del cuerpo";
+    L["Small"] = "Pequeña";
+    L["Normal"] = "Normal";
+    L["Large"] = "Grande";
     L["Lock position"] = "Bloquear posición (clic izdo desactivado)";
     L["Start collapsed"] = "Empezar colapsado (solo cabecera)";
     L["Auto height"] = "Alto automático (el frame crece con el texto)";
@@ -92,4 +97,11 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
     L["Target boss"] = "Seleccionar jefe";
     L["Previous"] = "Anterior";
     L["Next"] = "Siguiente";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "Estilo de acento";
+    L["Gold"] = "Dorado";
+    L["Red"] = "Rojo";
+    L["Blue"] = "Azul";
+    L["Green"] = "Verde";
+    L["Purple"] = "Violeta";
 end

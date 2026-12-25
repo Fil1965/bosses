@@ -50,6 +50,8 @@ if GetLocale() == "enUS" or GetLocale() == "enGB" then
     L["EditorCopiar"] = "Copy from pack";
     L["EditorProbar"] = "Test in frame";
     L["EditorQuitar"] = "Remove note";
+    L["EditorGuardar"] = "Save";
+    L["EditorGuardado"] = "note saved";
     L["EditorFilaSubir"] = "move line up";
     L["EditorFilaBajar"] = "move line down";
     L["EditorFilaQuitar"] = "remove line";
@@ -81,6 +83,9 @@ if GetLocale() == "enUS" or GetLocale() == "enGB" then
     L["Frame opacity"] = "Frame background opacity";
     L["Always visible"] = "Keep frame visible (do not auto-hide after 15 s)";
     L["Font scale"] = "Body font scale";
+    L["Small"] = "Small";
+    L["Normal"] = "Normal";
+    L["Large"] = "Large";
     L["Lock position"] = "Lock position (left-drag disabled)";
     L["Start collapsed"] = "Start collapsed (header only)";
     L["Auto height"] = "Auto height (frame grows with the text)";
@@ -91,6 +96,13 @@ if GetLocale() == "enUS" or GetLocale() == "enGB" then
     L["Target boss"] = "Target boss";
     L["Previous"] = "Previous";
     L["Next"] = "Next";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "Accent style";
+    L["Gold"] = "Gold";
+    L["Red"] = "Red";
+    L["Blue"] = "Blue";
+    L["Green"] = "Green";
+    L["Purple"] = "Purple";
  end
 
 -- Textos de la firma por idioma de EXPLICACIÓN (los elige textoCortesia()

@@ -45,6 +45,8 @@ if GetLocale() == "koKR" then
     L["EditorCopiar"] = "팩에서 복사";
     L["EditorProbar"] = "프레임에서 테스트";
     L["EditorQuitar"] = "메모 제거";
+    L["EditorGuardar"] = "저장";
+    L["EditorGuardado"] = "노트 저장됨";
     L["EditorFilaSubir"] = "줄 위로";
     L["EditorFilaBajar"] = "줄 아래로";
     L["EditorFilaQuitar"] = "줄 제거";
@@ -81,6 +83,9 @@ if GetLocale() == "koKR" then
     L["Frame opacity"] = "프레임 배경 불투명도";
     L["Always visible"] = "프레임 항상 표시(15초 후 자동 숨김 안 함)";
     L["Font scale"] = "본문 글꼴 크기 비율";
+    L["Small"] = "작게";
+    L["Normal"] = "보통";
+    L["Large"] = "크게";
     L["Lock position"] = "위치 잠금(왼쪽 드래그 비활성)";
     L["Start collapsed"] = "접힌 상태로 시작(머리글만)";
     L["Auto height"] = "자동 높이(프레임이 글자에 맞춰 커짐)";
@@ -91,4 +96,11 @@ if GetLocale() == "koKR" then
     L["Target boss"] = "보스 대상 지정";
     L["Previous"] = "이전";
     L["Next"] = "다음";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "강조 스타일";
+    L["Gold"] = "금색";
+    L["Red"] = "빨강";
+    L["Blue"] = "파랑";
+    L["Green"] = "초록";
+    L["Purple"] = "보라";
 end

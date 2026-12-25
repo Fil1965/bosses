@@ -45,6 +45,8 @@ if GetLocale() == "deDE" then
     L["EditorCopiar"] = "aus Pack übernehmen";
     L["EditorProbar"] = "im Frame testen";
     L["EditorQuitar"] = "Notiz entfernen";
+    L["EditorGuardar"] = "Speichern";
+    L["EditorGuardado"] = "Notiz gespeichert";
     L["EditorFilaSubir"] = "Zeile nach oben";
     L["EditorFilaBajar"] = "Zeile nach unten";
     L["EditorFilaQuitar"] = "Zeile entfernen";
@@ -79,6 +81,9 @@ if GetLocale() == "deDE" then
     L["Frame opacity"] = "Hintergrund-Deckkraft";
     L["Always visible"] = "Fenster sichtbar halten (kein Auto-Ausblenden nach 15 s)";
     L["Font scale"] = "Text-Schriftgröße";
+    L["Small"] = "Klein";
+    L["Normal"] = "Normal";
+    L["Large"] = "Groß";
     L["Lock position"] = "Position sperren (Ziehen deaktiviert)";
     L["Start collapsed"] = "Eingeklappt starten (nur Überschrift)";
     L["Auto height"] = "Automatische Höhe (Fenster wächst mit dem Text)";
@@ -89,4 +94,11 @@ if GetLocale() == "deDE" then
     L["Target boss"] = "Boss anvisieren";
     L["Previous"] = "Zurück";
     L["Next"] = "Weiter";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "Akzentstil";
+    L["Gold"] = "Gold";
+    L["Red"] = "Rot";
+    L["Blue"] = "Blau";
+    L["Green"] = "Grün";
+    L["Purple"] = "Violett";
 end

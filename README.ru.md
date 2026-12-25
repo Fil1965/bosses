@@ -1,5 +1,11 @@
 **Русский** · [English](README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [中文](README.zh.md) · [한국어](README.ko.md)
 
+# Bosses
+
+*Made by [pMingo](https://www.curseforge.com/members/pmingo/projects).*
+
+> *Посвящается моему другу **Katxikamo**. Эта версия для тебя.*
+
 **Узнай бой ещё до пулла — и переживи его.**
 
 Bosses объясняет, как устроен бой с боссом — в нескольких чётких строках, в нужный момент, на нужном канале. Выберите босса (или позвольте аддону самому заметить начало боя) и получите суть тактики: за чем следить танку, кого куда уворачиваться, что перебивать и в чём нельзя стоять. Аддон готовит для вас основу: структура и базовые подсказки для каждого рейда, подземелья и мирового босса — можно пользоваться сразу, не написав ни строчки. Настоящая ценность приходит сверху: правки и объяснения, которые добавляет каждый игрок — или целая гильдия, — превращают эту основу в тактику вашей группы.
@@ -8,21 +14,21 @@ Bosses объясняет, как устроен бой с боссом — в �
 
 **13 наборов данных · ~1 810 записей о боссах · испанский / английский / французский / немецкий / португальский (Бразилия) / китайский (упрощённый) / русский / корейский.** От Molten Core до Midnight и всё между ними, плюс линия WoW Forever (Classic+):
 
-| Дополнение | Паки | Боссы | Языки |
-|---|---|---|---|
-| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + классические подземелья (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| The Burning Crusade | От Karazhan до Sunwell, героические подземелья, Zul'Aman | 130 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 подземелий, Onyxia, Trial of the Champion | 173 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Cataclysm | Firelands, Dragon Soul, BWD + подземелья, обновлённые ZA/ZG | 113 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Mists of Pandaria | Все 5 рейдов, 9 подземелий, мировые боссы | 135 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Warlords of Draenor | Highmaul, Blackrock Foundry, Hellfire Citadel + 8 подземелий, элитки Tanaan | 91 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Legion | Все 5 рейдов, 12 подземелий, 20 мировых боссов | 147 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Battle for Azeroth | От Uldir до Ny'alotha, 12 подземелий, боссы фронтов | 133 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Shadowlands | Castle Nathria, Sanctum, Sepulcher + 9 подземелий + Tazavesh + мировые боссы | 90 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 подземелий + мировые боссы | 92 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| The War Within | Рейды и подземелья Khaz Algar | 80 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| Midnight | Актуальные рейды, подземелья, логова и мировые боссы | 71 | EN · ES · FR · DE · PT · ZH · RU · KO |
-| WoW Forever (Classic+) | Линия Camelot: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 классических подземелий | 222 | EN · ES · FR · DE · PT · ZH · RU · KO |
+| Дополнение | Паки | Боссы |
+|---|---|---|
+| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + классические подземелья (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 |
+| The Burning Crusade | От Karazhan до Sunwell, героические подземелья, Zul'Aman | 130 |
+| Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 подземелий, Onyxia, Trial of the Champion | 173 |
+| Cataclysm | Firelands, Dragon Soul, BWD + подземелья, обновлённые ZA/ZG | 113 |
+| Mists of Pandaria | Все 5 рейдов, 9 подземелий, мировые боссы | 135 |
+| Warlords of Draenor | Highmaul, Blackrock Foundry, Hellfire Citadel + 8 подземелий, элитки Tanaan | 91 |
+| Legion | Все 5 рейдов, 12 подземелий, 20 мировых боссов | 147 |
+| Battle for Azeroth | От Uldir до Ny'alotha, 12 подземелий, боссы фронтов | 133 |
+| Shadowlands | Castle Nathria, Sanctum, Sepulcher + 9 подземелий + Tazavesh + мировые боссы | 90 |
+| Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 подземелий + мировые боссы | 92 |
+| The War Within | Рейды и подземелья Khaz Algar | 80 |
+| Midnight | Актуальные рейды, подземелья, логова и мировые боссы | 71 |
+| WoW Forever (Classic+) | Линия Camelot: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 классических подземелий | 222 |
 
 Каждый пак идёт **полностью во всех восьми языках**; язык появляется в игре только тогда, когда каждая запись пака готова, — то, что вы видите, работает.
 
@@ -30,7 +36,7 @@ Bosses объясняет, как устроен бой с боссом — в �
 
 - **Объясняет выбранного NPC** несколькими телеграфными строками — одна команда или полностью автоматически при начале каждого боя (без таймеров и автоматики боя; авто-режим можно выключить)
 - **Готовые подсказки, которые можно править**, с проверенными ссылками на заклинания: каждая строка называет реальную способность — одним кликом в ваш чат
-- **Своё окно оповещений**: во время боя игра блокирует чат аддонов, поэтому полное объяснение показывается на экране — перетаскивается, закрывается (X / ESC), **меняет размер**, сворачивается в одну заголовковую панель, позицию можно зафиксировать, есть кнопки «предыдущий / следующий», чтобы вернуться к уже показанным объяснениям, а также настраиваются прозрачность, максимальная высота и размер шрифта (раздел «Окно оповещений» в панели, с опцией оставить окно видимым всегда вместо автоскрытия через 15 с); вне боя кнопка **«В чат»** делится им с группой, а в режиме «только окно» кнопка **«В группу»** отправляет его в ваш рейд- / инстанс- / групповой / say-чат
+- **Своё окно оповещений**: во время боя игра блокирует чат аддонов, поэтому полное объяснение показывается на экране — перетаскивается, закрывается (X / ESC), **меняет размер**, сворачивается в одну заголовковую панель, позицию можно зафиксировать, есть кнопки «предыдущий / следующий», чтобы вернуться к уже показанным объяснениям, а также настраиваются прозрачность, максимальная высота и размер шрифта (раздел «Окно оповещений» в панели, с опцией оставить окно видимым всегда вместо автоскрытия через 15 с); вне боя кнопка **«В чат»** делится им с группой, а в режиме «только окно» кнопка **«В группу»** отправляет его в ваш рейд- / инстанс- / групповой / say-чат — также показывает портрет босса, заголовок с текущим столкновением и зоной, где вы находитесь, и пять стилей акцента на выбор (золотой, красный, синий, зелёный, фиолетовый)
 - **Названия заклинаний на языке читателя**, берутся в реальном времени из базы игры (наведите курсор — увидите подсказку)
 - **Умный выбор канала**: рейд / группа / чат инстанса LFG автоматически — или вручную гильдия / локально / только окно
 - **Кнопка у мини-карты**: внутри инстанса открывает список всех боссов зоны; снаружи — объясняет вашу цель
@@ -39,7 +45,7 @@ Bosses объясняет, как устроен бой с боссом — в �
 - Панель настроек в **Настройки → AddOns → Bosses** — изменения применяются сразу, без внешних библиотек
 - Необязательный **режим отладки** пишет журнал обнаружения в папку `WTF` — молчаливого босса легко отчитать
 
-## Команды
+## Быстрый старт
 
 ```text
 /bosses               объясняет выбранного NPC
@@ -58,16 +64,34 @@ Bosses объясняет, как устроен бой с боссом — в �
 
 **Попробуйте сейчас:** `/bosses 23576` — Nalorakk, Zul'Aman.
 
+## Установка
+
+- **CurseForge** — установите Bosses со страницы проекта; приложение CurseForge автоматически установит PMingLib как отдельный аддон.
+- **Вручную** — распакуйте zip так, чтобы папка `Bosses` и пакеты данных `Bosses_*` оказались в `World of Warcraft\_retail_\Interface\AddOns\` (или в папке вашего клиента), и установите [PMingLib](https://www.curseforge.com/wow/addons/pminglib) в ту же папку.
+
 ## Ещё ресурсы
 
 Проект-компаньон на **GitHub** несёт полную историю изменений, списки покрытия и дополнительную документацию: [github.com/Fil1965/bosses](https://github.com/Fil1965/bosses). Не хватает босса, который хотелось бы объяснить? Всё хранится по персонажам — пришлите мне ваш сохранённый `Bosses.lua`, и ваши знания поедут в следующей версии.
 
 ## Хорошо знать
 
-- Родился как *Boses* в 2011; ветеран семьи: попробуйте также **[Nas](https://www.curseforge.com/wow/addons/nas)** (автоматические приветствия) и **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** (автоматизация торговцев). На другом конце спектра — убрать спам из чата — посмотрите **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)**.
-- Тоже из семейства: **[Kudos](https://www.curseforge.com/wow/addons/kudos)** (помнит, с кем вы играли, с вашими оценками и заметками) и **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** (то же определение спама, в виде дополнения к BadBoy) и **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** (считает ваши попытки продажи каждого предмета: продано, истёк срок, отменено) и новичок **[Ithildin](https://www.curseforge.com/wow/addons/ithildin-watching-your-group-come-together)** (показывает, как собирается ваша группа в Поиске групп: каких ролей не хватает, сколько ждать и кто присоединяется).
 - Один момент — два аддона: при входе в подземелье этот объясняет тактику по боссу, а **[Kudos](https://www.curseforge.com/wow/addons/kudos)** напоминает, с кем ты играл в прошлый раз.
-- Работает на **retail (Midnight 12.1)** и **Classic**: MoP Classic, TBC Classic, Classic Era и **WoW Forever (1.60.1, Classic+)**
-- В репозитории живёт и локальный **веб-редактор** для доводки паков (инструмент разработчика, запуск локально: `npm start`)
-- Полностью в духе политики аддонов Modern: информация под вашим контролем, никакой автоматики боя
+- Работает на **Retail 12.1.5 и 12.1.7 (Midnight)**, **MoP Classic 5.5.4**, **TBC Classic 2.5.6**, **Classic Era 1.15.9** и **WoW Forever (1.60.1, Classic+)**
+- Полностью в духе политики аддонов Blizzard: информация под вашим контролем, никакой автоматики боя
 - **Миграция со старого аддона Boses?** Скопируйте `WTF\Account\<аккаунт>\SavedVariables\Boses.lua` → `Bosses.lua` (плюс копию для персонажа), перезагрузите — заметки, настройки и журнал переедут сами
+
+## Другие аддоны от pMingo
+
+- **[Nas](https://www.curseforge.com/wow/addons/nas)** — автоматические приветствия для гильдии при входе в игру и для группы, рейда или поля боя при входе в подземелье.
+- **[MarcoPolo](https://www.curseforge.com/wow/addons/marcopolo)** — автоматизация торговцев: продаёт серые предметы, ремонтирует экипировку и поддерживает запас реагентов.
+- **[Kudos](https://www.curseforge.com/wow/addons/kudos)** — запоминает, с кем вы играли в каждом подземелье и рейде, с вашими оценками и заметками.
+- **[Ithildin](https://www.curseforge.com/wow/addons/ithildin-watching-your-group-come-together)** — осмотр очереди в «глазу» поиска групп: каких ролей не хватает, сколько ждёт каждая роль и кто уже присоединяется к группе.
+- **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — считает ваши попытки продажи каждого предмета на аукционе: продано, истёк срок и отменено; сообщает номер попытки при выставлении и добавляет историю в подсказку предмета.
+- **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — самостоятельный блокировщик спама: автоматически заносит спамеров из чата в чёрный список и скрывает все их сообщения, без BadBoy.
+- **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — тот же движок обнаружения как дополнение к BadBoy, для тех, кто уже пользуется блокировщиком спама от Funkeh.
+
+Ни один из них не требует остальных; они просто живут в одном ящике инструментов.
+
+## Лицензия
+
+MIT.

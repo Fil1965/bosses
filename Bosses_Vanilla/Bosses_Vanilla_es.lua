@@ -16,6 +16,51 @@ local bos; -- reutilizada para las entradas compartidas (varios NPC ID, misma ta
 -- Formato de entrada (una por jefe, NPC ID decimal del campo 6 del GUID):
 -- pack["NPC_ID"] = { "Nombre del jefe", "* consejo 1", "* consejo 2" };
 
+-- ------------------------------------- --
+-- Minas de la Muerte : Zona 36 (clásica) --
+-- ---------------------------------- --
+
+pack["644"] = { "Rhahk'Zor", -- (clásica)
+	"* Su Golpe (|cff71d5ff|Hspell:6304|h[Golpe]|h|r) alcanza a un jugador al azar: el tanque cambia para que el daño no pare."
+};
+
+bos = {
+	"Segador y Segadero",
+	"* Su Terrificar (|cff71d5ff|Hspell:7399|h[Terrificar]|h|r) mete miedo a un jugador: dispela el miedo, la pelea se detiene mientras dure.",
+	"* Su Desarmar (|cff71d5ff|Hspell:6713|h[Desarmar]|h|r) deja sin arma a quien marca: no es un cambio de tanque, es un golpe al daño del tanque.",
+	"* Su Eject Sneed (|cff71d5ff|Hspell:5141|h[Eject Sneed]|h|r) saca a Sneed de la máquina: Sneed suelto, mátalo y vuelve al Segador."
+};
+pack["642"] = bos;
+pack["643"] = bos;
+
+pack["1763"] = { "Gilnid", -- (clásica)
+	"* Su Molten Metal (|cff71d5ff|Hspell:5213|h[Molten Metal]|h|r) deja caer metal ardiente sobre un jugador: sal del fuego y deja que el tanque lo vuelva a recoger."
+};
+
+pack["646"] = { "Maese Golpe", -- (clásica)
+	"* Su Smite Stomp (|cff71d5ff|Hspell:6432|h[Smite Stomp]|h|r) es una cuenta atrás de 10 s: cuando cae el efecto, el pisotón se lleva la zona — escapa justo antes de que acabe.",
+	"* Su Smite Slam (|cff71d5ff|Hspell:6435|h[Smite Slam]|h|r) alcanza al marcado: el tanque cambia.",
+	"* Su Nimble Reflexes (|cff71d5ff|Hspell:6264|h[Nimble Reflexes]|h|r) es un efecto sobre un jugador: dispélalo."
+};
+
+pack["647"] = { "Capitán Serragruma", -- (clásica)
+	"* Su Poisoned Harpoon (|cff71d5ff|Hspell:5208|h[Poisoned Harpoon]|h|r) es un disparo a distancia que envenena: dispela el veneno y mantén al tanque con vida."
+};
+
+pack["639"] = { "Edwin VanCleef", -- (clásica)
+	"* Su Allies (|cff71d5ff|Hspell:5200|h[Allies]|h|r) llama a sus esbirros: mátalos antes de que se amontonen sobre el tanque.",
+	"* Su Thrash (|cff71d5ff|Hspell:3391|h[Arañazo]|h|r) cae sobre sus propios esbirros: los esbirros se fortalecen, así que límpialos primero."
+};
+
+pack["3586"] = { "Minero Johnson", -- (clásica)
+	"* Su Pierce Armor (|cff71d5ff|Hspell:12097|h[Perforar armadura]|h|r) es un disparo que destroza la armadura del tanque: tenlo pegado y mantén los beneficios de armadura."
+};
+
+pack["645"] = { "Galleta", -- (clásica)
+	"* Su Sanación (|cff71d5ff|Hspell:5174|h[Sanación]|h|r) es la única que tiene: córtala siempre."
+};
+
+
 -- ============================= --
 -- Ragefire Chasm : Zona 389 (clásica) --
 -- ============================= --
@@ -629,7 +674,7 @@ bos = {
 };
 pack["23682"] = bos;
 pack["23775"] = bos;
--- Zona 349: Maraudon (dos ramas de entrada que convergen ante el salón
+-- Maraudon : Zona 349 (dos ramas de entrada que convergen ante el salón
 -- de la Princesa). Kit y CIDs del DBM Shared\Maraudon del _doc;
 -- nombres element-1 del corpus 4 idiomas (journal).
 pack["12203"] = { "Derrumblo",
@@ -671,7 +716,7 @@ pack["12201"] = { "Princesa Theradras",
 	"* Campo de polvo (|cff71d5ff|Hspell:21909|h[Campo de polvo]|h|r) azota la zona a su alrededor: el cuerpo a cuerpo corre fuera del radio (el DBM grita correr) y vuelve al terminar."
 };
 
--- Zona 70: Uldaman (la bóveda titánica bajo Tierras Devastadas). Kit y CIDs
+-- Uldaman : Zona 70 (la bóveda titánica bajo Tierras Devastadas). Kit y CIDs
 -- del DBM Shared\Uldaman del _doc; nombres element-1 del corpus (journal;
 -- el trío de enanos lleva el nombre del ENCOUNTER, sin corpus por pieza,
 -- como la Menageria).
@@ -716,11 +761,11 @@ pack["2748"] = { "Archaedas",
 	"* Regla clásica: el tanque lo sujeta en su pedestal, el daño barre guardianes y Archaedas cae al final."
 };
 
--- Zona 209: Zul'Farrak (la ciudad de las arenas de los trolls Cabelloarena
+-- Zul'Farrak : Zona 209 (la ciudad de las arenas de los trolls Cabelloarena
 -- en Tanaris). Kit y CIDs del DBM Shared\ZulFarrak del _doc; nombres
 -- element-1 del corpus (journal; la pareja Nekrum+Sezz'ziz lleva el nombre
 -- del ENCOUNTER compartido, como la Menagerie); Guarda de Zum'rah 11086 y el
--- enrage de su mano derecha Ruuzlu 7797 (sin entrada propia) verificados por
+-- enrage de su mano derecha Ruuzlu 7797 (comparte entrada con el jefe) verificados por
 -- el dueño vía Wowhead 2026-10.
 pack["8127"] = { "Antu'sul",
 	"* Primer jefe, en la fosa de entrada: curandero troll que se sostiene con sus tótems y sus esbirros.",
@@ -753,13 +798,15 @@ bos = { "Nekrum y Sezz'ziz",
 };
 pack["7796"] = bos;
 pack["7275"] = bos;
-pack["7267"] = { "Jefe Ukorz Cabellarena",
-	"* El caudillo de la cima de la pirámide, con su mano derecha Ruuzlu (sin entrada propia): pelea frontal de tanque en sitio con machaque físico duro.",
+bos = { "Jefe Ukorz Cabellarena",
+	"* El caudillo de la cima de la pirámide, con su mano derecha Ruuzlu: pelea frontal de tanque en sitio con machaque físico duro.",
 	"* Ruuzlu cae PRIMERO: cuando el jefe muere, se enfurece (+30% daño y +40% velocidad de ataque) y castiga lo que quede de la sala.",
 	"* Al caer la vida se lanza su Furia (|cff71d5ff|Hspell:8269|h[Furia]|h|r): el tanque aprieta las defensas y el saneo sostiene el tramo final."
 };
+pack["7267"] = bos;
+pack["7797"] = bos;
 
--- Zona 109: Templo Sumergido (el Templo de Atal'Hakkar, en las Ciénagas de
+-- Templo Sumergido : Zona 109 (el Templo de Atal'Hakkar, en las Ciénagas de
 -- la Lamentación), con las DOS eras: la clásica (kit del DBM Shared\SunkenTemple)
 -- y la banda SoD a 10 del remake (DBM-Raids-Vanilla\VanillaSoD_SunkenTemple).
 -- El clásico Zolo 5712 (mini-jefe opcional de la guardia Atal'ai, kit
@@ -1118,11 +1165,13 @@ pack["10439"] = { "Ramstein el Empachador", -- (era clásica)
 	"* El que antecede a la sala del Barón: pega BRUTAL al tanque con curas sostenidas; su Nocaut (|cff71d5ff|Hspell:17307|h[Nocaut]|h|r) ATURDE a toda la banda y su Pisotear (|cff71d5ff|Hspell:5568|h[Pisotear]|h|r) castiga al melé.",
 	"* AL CAER se desata la marea de guardias no-muertos de la plaza: grupo junto y a barrerlas antes del Barón."
 };
-pack["10440"] = { "Barón Osahendido", -- (era clásica; verificado por el dueño)
+bos = { "Barón Osahendido", -- (era clásica; verificado por el dueño)
 	"* El barón del final: su Despertar muertos (|cff71d5ff|Hspell:17473|h[Despertar muertos]|h|r) saca esqueletos que MARCHAN hacia él y lo curan tocándole, y a los ~12 s remata con Pacto de muerte (|cff71d5ff|Hspell:17471|h[Pacto de muerte]|h|r) — el AoE los revienta de lejos ANTES.",
 	"* Su Bomba de sombra (|cff71d5ff|Hspell:17434|h[Bomba de sombra]|h|r) cae sobre un jugador: la banda se reparte.",
 	"* Su aura impía castiga a quien se queda cerca y mete Heridas mortales al tanque: sanación constante a la banda."
 };
+pack["10440"] = bos;
+pack["45412"] = bos;
 
 -- Dire Maul : Zona 429 (clásica) --
 -- Nombres element-1 del corpus journal a 4 idiomas, orden del diario; kits del

@@ -2,6 +2,48 @@
 
 All notable changes to Bosses are documented here.
 
+## [2.0.01] - 2026-12-25
+- **The boss explanation window, redesigned** — the biggest UI update of the addon:
+- A house header for the boss window: banded background, large name, encounter and zone line, and the boss portrait (creature display ID via the encounter journal, target portrait as fallback, hidden when it cannot be painted).
+- Five accent styles chosen with colour swatches; title, bullets, underline and border follow the style.
+- Configurable font size for the whole window, with Small / Normal / Large presets.
+- The in-game editor is now a house window — wider, resizable, the standard close button — with a Save button; saving refreshes the live window; the auto-hide timer pauses while you edit or while the mouse is over the window, and resets when it moves away.
+- Spell names in the text show the game spell tooltip on hover, with a gold underline under the hovered link (measured by hand: the client hyperlink hit-test never fires there).
+- The settings panel gets colour sections, colour swatches and the new font controls.
+- Requires PMingLib 12.1.010 for the new look; with older versions the window keeps its previous appearance.
+- Dedicated to my friend Katxikamo. This one is for you.
+
+## [1.0.29] - 2026-12-25
+- **The boss explanation window gets a new look** (PMingLib 12.1.010).
+- **Boss portrait.** The window now carries the portrait of the boss it is explaining — the client own creature art — in a square with a thin frame in the accent colour, on the right of the header.
+- **A real header.** The header is the house header now: a banded background, the small gold BOSSES label, the boss name in a large font, a grey secondary line with the encounter you are in and the zone you are in (both names come from the client, already localized), and the accent divider under it. Collapsed, only the label and the name stay.
+- **Five accent styles.** A new row in the alert-frame section of the options panel picks the accent of the window: Gold (default), Red, Blue, Green or Violet. The choice is saved per character and applied to the live window. The palette itself now lives in the shared library (PMingLib NS.TEMA / NS.ESTILOS), so every panel of the family shares one look.
+- **House buttons.** The header buttons (close, history, collapse, lock) and the footer buttons (To chat, Edit) are built by the shared library, with the same inline fallback as before when the library is not there.
+- **Better finish.** The body text and the bullet of every tactic take the colour of the chosen style, the footer gets its own darker band so the buttons do not float on the background, and the border of the window takes the accent colour.
+- **Nothing changes without the library.** With an older PMingLib (or none), the window keeps the previous look and behaves exactly as before: the house pieces are used only when they are there.
+
+## [1.0.28] - 2026-12-24
+- Settings window: the alert-frame section's three sliders are indented 12 px so their LOW/HIGH captions stay inside the content. The client's slider template anchors LOW 4 px left of the bar, so with the bar at x=0 the caption fell outside the content width and the scroll frame clipped it on its left edge, cutting the L of LOW (in the floating window and in the Settings -> AddOns page alike). HIGH still fits with room to spare and the 32 px thumb no longer clips when the handle sits at the minimum.
+
+## [1.0.27] - 2026-12-24
+- **Read-only API for other addons.** `BossesAPI.API`, `BossesAPI.nombreDeEncuentro(encounterID)` and `BossesAPI.censoDeZona(mapID[, era])` let a sibling addon ask for a boss' name or for an instance's boss list. Pure reads: they store nothing, never touch SavedVariables and change nothing when nobody calls them. Kudos uses them for its per-instance "3/5" figure and for boss names.
+- **Each pack declares its era.** A new `## X-Bosses-Era` line in every pack TOC, so the census resolves the right boss list when two packs share a map ID (Deadmines 36 is the Cata remake in one pack and the classic one in Forever). A client can now ask for a specific era or get its own; Forever only competes with itself.
+- **Optional bosses are marked per zone.** Zone entries accept an `opcionales` list for bosses that are not needed to complete the instance — summons, events, rares, optional mini-bosses. First batch: Zul'Gurub (the five high priests and Hakkar are the only required kills), Karazhan's Servants' Quarters beasts, Stratholme's postmaster, Wailing Caverns' faerie dragon and Halls of Origination's Earthrager Ptah.
+- **Fix: the census no longer mixes expansions.** The merged zone index kept whichever pack wrote last; the census now picks by era and returns "no data" when no pack covers the instance.
+
+## [1.0.26] - 2026-12-23
+- Timewalking Classic: el pack Vanilla resuelve Zul'Farrak, Stratholme y Deadmines en retail; ENC solo-retail (472-484, 593-600, 2967-2972/2986 y 343-368), Deadmines clásica portada de Forever, entradas compartidas 45412 (Lord Aurius) y 7797 (Ruuzlu), 247 alias de nombres retail en 8 locales y cabecera con el nombre del cliente; corregidas las cabeceras de zona del editor (Zul'Farrak, Maraudon, Uldaman, Templo y BWL en DE) y el lector Zona/Zone
+
+## [1.0.25] - 2026-12-21
+
+- **PMingLib is now a separate addon.** The shared library is published as its own CurseForge project (PMingLib 12.1.009) and no longer travels inside either Bosses zip; the core TOC declares `## RequiredDeps: PMingLib` and the CurseForge files declare the same dependency, so the client loads the library before Bosses and the app installs and keeps it automatically. If you install by hand, download PMingLib as well. Nothing changes once it is installed: the same 12.1.009 library provides the house windows, scrollbars and controls.
+
+## [1.0.24] - 2026-12-19
+- Bundled PMingLib updated to 12.1.008 (core and the twelve packs): the shared library brings the new scroll rail (central configuration, hover/pressed states, mouse wheel, click on the track to page), window sizes limited to the screen and resizable house windows. Nothing changes in Bosses' own behaviour; no data or interface changes.
+
+## [1.0.23] - 2026-12-19
+- Mejoras internas del core: funciones auxiliares locales (sin contaminar _G), rewrapAlertaResize (corrige la errata rewragAlertaResize), OnEditFocusGained protegido en Classic, errores de SendChatMessage/SendAddonMessage registrados en la depuracion y limpieza acotada de hablantes anotados; sin cambios de datos ni de interfaz.
+
 ## [1.0.22] - 2026-12-10
 - Tacticas de Mueh'zala (De Other Side, Shadowlands) reescritas en los 8 idiomas del pack y nombres de hechizo corregidos: Cosmic Artifact (marca a un jugador, sacarlo del grupo), Fragment the Reality (atravesar el portal de Bwonsamdi para evitar el instakill), Master of Death (onda expansiva, dispersarse) y Soulflayer al tanque con defensivas
 
@@ -53,7 +95,9 @@ All notable changes to Bosses are documented here.
 
 
 
-### [1.0.12] - 2026-10-15
+#
+
+## [1.0.12] - 2026-10-15
 - Interfaz localizada a portugues (Brasil) y chino simplificado: localization.pt.lua / localization.zh.lua nuevos (58 claves de paridad con el es), cargados en el .toc y en el empaquetado.
 - Firma de cortesia por idioma de explicacion ampliada: CortesiaPT / CortesiaZH en el core y branches PT/ZH en textoCortesia().
 - El comando /bosses DEBUG acepta limpar y 清空 ademas de vaciar/clear (coherente con la ayuda pt/zh).

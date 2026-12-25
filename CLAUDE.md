@@ -1,7 +1,7 @@
 # CLAUDE.md — Bosses
 
 Guía del proyecto para asistentes de código. **Bosses** es un addon de World of Warcraft que describe encuentros de jefes por chat, bajo demanda del jugador: explica el NPC marcado (base de datos localizada de 2011-2013 o notas del usuario por NPC), con salida a SAY/PARTY/RAID/INSTANCE_CHAT/GUILD o local, botón de minimapa y panel de opciones en DOS CASAS (28/11/2026: ventana flotante propia — arrastre, aspa, ESC, usable en combate — y página plana en Configuración → AddOns, esqueleto `PMING_LIB.mkWindow` con el puente opcional de la lib). Multi-flavor como los addons de la casa: interfaz `120105, 120107, 50504, 20506, 11509` (retail Midnight 12.1.5 + 12.1.7 dual transitorio — orden del dueño 30/11/2026, el 120105 se retira cuando el parche esté desplegado — + MoP/TBC/Era Classic).
-**Estado 1.0.22 (10/12/2026)**: **PUBLICADA en CurseForge** — file id `10188012` (pack retail) y `10188013` (pack WoW Forever); sustituyen a los 1.0.21 (`9934274` / `9934275`). Contenido del release: las tácticas de **Mueh'zala** (169769, De Other Side, Shadowlands) reescritas por el dueño en los 8 idiomas del pack con los nombres de hechizo corregidos (Cosmic Artifact, Fragment the Reality, Master of Death, Soulflayer) — cambio SOLO de datos, sin código ni TOC de interfaz. **Compatibilidad 12.1.7** (orden del dueño 30/11/2026, declarar ANTES de que salga el parche): el core y los 12 packs retail declaran `120107` junto al `120105` — dual transitorio, retirar el 120105 cuando el 12.1.7 esté desplegado — y sin cambios de código (el NPC id se lee en la posición fija del GUID de criatura, que el 12.1.7 no ofusca; el GUID de sesión del click-to-target sigue estable dentro de la sesión). Los 13 packs se sincronizaron a 1.0.22 y los dos zip llevan **`PMingLib/` v12.1.006 como segunda carpeta raíz** (la casa lo decidió así para los consumidores con puente).
+**Estado 2.0.01 (25/12/2026)**: **PUBLICADA en CurseForge** — file id `10599408` (pack retail: 12.1.5/12.1.7/5.5.4/2.5.6/1.15.9) y `10599409` (pack Forever 1.60.1); sustituye a la 1.0.29 ( nunca subida). **DEDICADA A KATXIKAMO**: bala final del changelog del fichero y dedicatoria en la cabecera de los 8 README («Dedicada a mi amigo Katxikamo. Esta va por ti.»), ya publicada en la descripción del proyecto. Contenido del release: todo el rediseño de la ventana de explicación (cabecera de la casa con retrato por displayID del diario, 5 estilos de acento con muestras de color, tamaño de letra de toda la ventana, editor como ventana de la casa con Save que refresca, hover de hechizos POR MEDICIÓN con subrayado — el hit-test de enlaces no llega ni con FontString ni con SimpleHTML, ver acta del 25/12 —, panel con secciones de color). Multi-flavor como los addons de la casa: interfaz `120105, 120107, 50504, 20506, 11509` (retail Midnight 12.1.5 + 12.1.7 dual transitorio — orden del dueño 30/11/2026, el 120105 se retira cuando el parche esté desplegado — + MoP/TBC/Era Classic).
 
 ## Estructura
 
@@ -9,6 +9,7 @@ Guía del proyecto para asistentes de código. **Bosses** es un addon de World o
 - Migration legada (en el ADDON_LOADED de `Bosses.lua`): si el usuario copia los ficheros de SavedVariables del addon antiguo (`WTF\Account\<cuenta>\SavedVariables\Boses.lua` → `Bosses.lua`, incluidos los per-personaje en `<reino>\<personaje>\SavedVariables\`), el cliente carga `BosesConfig`/`BosesDebug` (declarados también en el `.toc` durante la transición) y el core los adopta **por referencia** solo si las tablas nuevas aún no existen. `npm run update` retira de AddOns las carpetas del proyecto antiguo (`Boses`, `Boses_*` en `LEGACY_FOLDERS`).
 - `Bosses.toc` — `## Interface: 120105, 120107, 50504, 20506, 11509, 16001` (misma lista multi-flavor que MarcoPolo y Nas: retail Midnight 12.1.5 + 12.1.7 dual transitorio (30/11/2026) + MoP/TBC/Era Classic + **WoW Forever 1.60.1 (`16001`)**; bump 12.1.5 2026-10-13, builds Classic intactos y auditoría de globales eliminadas del parche = cero usos en el proyecto; el `16001` se añadió el 2026-10-22 con la línea Forever — el core es el MISMO fichero en los dos zips, no diverge: cada cliente carga el suyo por coincidencia EXACTA de interfaz y los packs de retail NO declaran `16001` → en Forever no cargan). SavedVariablesPerCharacter: `BossesConfig` (+ `BosesConfig` legada para la migración); SavedVariables (global): `BossesDebug` (+ `BosesDebug`) (registro de depuración).
 - `Bosses.lua` — toda la lógica y el UI (sin XML desde 0.6.0): comandos, GUID, canales, detección de encuentros (ENC → boss units → EJ → índice de nombres), modo depuración, modopanel: botón de minimapa (vía LibDBIcon) y panel de opciones en DOS CASAS (28/11/2026): factory `createSettingsPanel` — con lib, `PMING_LIB.mkWindow("BossesSettingsPanel", "Bosses", 420, 620, { rotulo = "Bosses" })` (foto de piezas + cuero por padre + ESC via UISpecialFrames + registro robusto del lienzo) y `settingsFrame`; sin lib, el frame plano de siempre. `openSettings` abre la NUESTRA flotante (en combate también — solo Show/SetParent de frame plano; el veto y el aviso SOLO aplican al fallback `Settings.OpenToCategory`); registro temprano en `ADDON_LOADED` (pcall, tras `initBossesConfig`) — antes la categoría solo existía tras el primer open. **LÍMITE DEL CHAT DEL CLIENTE montado (2026-10, tras el error del Jinete Decapitado)**: el cliente moderno RECHAZA los mensajes de chat de más de 255 caracteres («Chat message limits exceeded»; ya no trunca como antes) y la viñeta de las estatuas de mimbre del Jinete (MoP 207438, **392 bytes al cable**) moría entera en INSTANCE_CHAT. Sistema completo con presupuesto de la casa **240 bytes AL CABLE** — el texto saneado (sin `|cff…|Hspell:N|h…|h|r`) medido en bytes UTF-8: el cirílico pesa ×2 y el CJK ×3, por eso ru/zh se pasaban con aparente normalidad (LECCIÓN: medir el peso del MENSAJE, no el tamaño de la línea del fichero, y en bytes, no en letras). Cuatro capas: (1) **datos**: `node scripts/limite-chat.mjs` (–dry / –check / aplicar; idempotente; informe en `scripts/informe-limite-chat.txt`) repartió **1064 viñetas de 50 ficheros de los 10 packs, los 8 idiomas, 776 de ellas por encima de 255** (las que de verdad morían en el juego; OJO para el dueño: el pack `Bosses_Forever/` entero sigue SIN rastrear en git, `??` — el `git add` quedó pendiente de su release) — cortes con prioridad fin de frase (.!?; y CJK 。！？；) → raya « — » → espacio → corte duro anti-UTF-8, conservando sangría y coma de cada bloque y el EOL del fichero; (2) **core**: `salida()` envía por `enviarAlCable()` — si una línea no cabe (notas viejas guardadas en WTF, nombres que el cliente cambia al vuelo en los links) `partirAlCable()` la trocea con el mismo algoritmo y gotea los trozos a 0.25 s, la cadencia del reparto frío; (3) **editor in-game**: el EditBox va en ROJO por encima de 240 y `editorInsertarSpell` avisa al insertar el último; sin troceo en caliente para no pelear con el caret; (4) **editor web**: `validateText` rechaza >240 como backstop y el PUT de guardado PARTE solo (`partirPorLimiteChat` en `_packs.mjs`; cubre el lote IA, que hincha ru/zh), `conectar` lo lleva como puerta de integridad junto al conteo de EN y `app.js` avisa de las partidas al guardar. Verificación: re-escaneo 0 viñetas >240 y 0 >255; round-trip del escritor canónico intacto en los ficheros generados por máquina (Legion_ru + Vanilla_ko, 483/0); las «diferencias» que el round-trip total señala en Vanilla/MoP son el drop PREEXISTENTE de los comentarios de era en la línea de apertura (`pack["X"] = { "Nom", -- (era…) `), no del reparto (661 filas originales analizadas: 100 % aperturas, 0 viñetas). Release 1.0.17 lanzado 2026-10-24 por encargo del dueño (`npm run release`): bump + fila del CHANGELOG + los dos zips (`Bosses_1_0_17_retail.zip` / `Bosses_1_0_17_forever.zip` en `packages/`); la instalación en AddOns queda para su `npm run update` como admin (el EPERM del sandbox en Program Files, la vieja lección).
+- **VENTANA DE EXPLICACIÓN (1.0.29)** — el frame de alerta (`BossesAlertaFrame`) se monta con la cabecera de la casa cuando la librería trae las piezas nuevas: `PMING_LIB.mkHeader` (banda + etiqueta «BOSSES» + título + subtítulo con el encuentro y la zona + divisoria) y `mkPortrait` (el retrato del jefe: por `displayInfo` del diario vía `SetPortraitTextureFromCreatureDisplayID`, o por unidad con `SetPortraitTexture`; **`SetCreatureTexture` NO existe** en la API del cliente, y los retratos son asíncronos → se repinta con `PORTRAITS_UPDATED`; si no se puede pintar, el hueco se oculta); el resto de la lógica (auto-apagado de 15 s, historial ◀▶, colapso, candado, alto automático, botones «al chat»/«editar») sigue en el core. El alto del frame lo calcula `altoCabeceraAlerta()` (la casa mide su pila de textos; el respaldo usa la fórmula de siempre) y los colores salen de `aplicarTemaAlerta()`/`temaAlerta()` (la paleta de la lib o la de antes, escrita a mano). Los botones de la cabecera pasan por `botonIconoCasa()` (el `mkIconButton` de la lib o el `botonIcono` de antes) y los del pie por `mkButton` de la lib. El estilo elegido (`BossesConfig.alertaEstilo`) se cambia en el panel (fila «Accent style») y se aplica al vivo. **Sin la librería (o con una anterior) el frame se ve y se comporta EXACTAMENTE como antes** — es el fallback inline de la casa. Autotests: `pandoc lua scripts\_test-paneles.lua` (las piezas de UI de la lib con la API de WoW simulada) y `pandoc lua scripts\_test-frame.lua` (el frame de Bosses de verdad, con y sin la librería: `BOSSES_SIN_LIB=1`).
 - `libs/` — librerías embebidas (copiadas de RareScanner\ExternalLibs): `LibStub`, `CallbackHandler-1.0`, `LibDataBroker-1.1` y `LibDBIcon-1.0` (el botón de minimapa). Se cargan al principio del TOC y van en `ADDON_FILES`.
 - `localization.core.lua` — claves inglés (enUS) + metatable fallback que devuelve la clave si no existe.
 - `localization.es.lua` — textos de interfaz en español (solo claves L). El histórico de jefes 2011-2013 que vivió aquí migró al pack `Bosses_Cata` (backup del fichero original: `_backups/localization.es.lua.2011.bak`).
@@ -49,7 +50,7 @@ Guía del proyecto para asistentes de código. **Bosses** es un addon de World o
 - **Inicialización**: las SavedVariables NO están disponibles al cargar los ficheros; todo se inicializa en `ADDON_LOADED` filtrando `arg1 == "Bosses"` (frame de eventos en Lua, no OnLoad).
 - **Globales mínimas**: `SLASH_Bosses1`, `SlashCmdList["Bosses"]` y `BossesAPI` (API pública de packs); todo lo demás es `local`. Excepción aceptada: los globals de las librerías embebidas (`LibStub`, objetos LibDataBroker).
 - **Comentarios en español**; identificadores a medio camino (los heredados de 2011 van en español: `explica`, `salida`, `setCanal`…; el código nuevo, en inglés). No renombrar por renombrar.
-- **Cabecera BSD** (2010-2011 Philippe Mingo) y la dedicatoria *«In memory of Romy 1996 - 25th May 2011»* en `Bosses.lua` — conservar siempre.
+- **Cabecera MIT** (2010-2026 Philippe Mingo) y la dedicatoria *«In memory of Romy 1996 - 25th May 2011»* en `Bosses.lua` — conservar siempre.
 - **Nunca usar `|` literal en cadenas impresas por chat**: WoW lo interpreta como secuencia de escape (`|t`, `|n`, `|h`… se tragan texto). Las entradas de la base de datos usan escapes legítimos (`|cff…|Hspell:ID|h[Nombre]|h|r`) — respetar ese formato exacto al añadir entradas. Vigilar el cierre de cada escape: una corrupción `|h*r` (en vez de `|h|r`) se coló en los packs TWW/Midnight y dejaba residuos tipo `*r` en el chat — corregida en masa; el cierre correcto es siempre `|h|r`.
 - **Solo caracteres que las fuentes del juego renderizan** en las cadenas de datos y en todo texto impreso: los emoji y flechas Unicode (➡️ → ↔ ⚠ …) NO están en las fuentes del cliente y salen como cajones `[]` en chat y frame (visto in-game con Gekkan y los Protectores de la Eternidad, 2026-10-10); para órdenes/secuencias usar ASCII `->`. Seguros: acentos y signos Latin-1 (á é í ó ú ñ ü ¡ ¿ « »), el em-dash `—`, `×` y `·`. Los `→` de los comentarios del código no se imprimen; quedan como están.
 
@@ -68,10 +69,13 @@ Guía del proyecto para asistentes de código. **Bosses** es un addon de World o
 ## Packs de datos (BossesAPI)
 
 - Un pack es un addon independiente: carpeta `Bosses_<Zona>/` con `.toc` propio (`## Interface: 120105, 120107, 50504, 20506, 11509` — el de su LÍNEA, con el `120107` dual transitorio del 30/11/2026; el pack de Forever declara SOLO `16001`—, `## Dependencies: Bosses`, `## Version` sincronizada a mano con el core) dentro del mismo zip; o un addon externo de la comunidad.
-- Los packs NO comparten el namespace `local _, Bosses = ...` (cada carpeta con `.toc` es un addon distinto para el cliente): registran con la API global `BossesAPI.register( nombre, tabla )` / `BossesAPI.list()`. Es la única superficie pública; no ampliarla sin documentar.
+- Los packs NO comparten el namespace `local _, Bosses = ...` (cada carpeta con `.toc` es un addon distinto para el cliente): registran con la API global `BossesAPI.register( nombre, tabla )` / `BossesAPI.list()`. Desde 2026-12-24 la superficie pública incluye además la **API de lectura** (viñeta siguiente; contrato en `..\_WOW\_docs\CONTRATO-BOSSES.md`); no ampliarla sin documentar.
 - **Estructura interna de los packs propios** (desde 0.10.3): los datos van en `Bosses_<X>_es.lua` y `Bosses_<X>_en.lua` (listados ANTES en el .toc; comparten el namespace propio del pack vía `local _, P = ...`, terminan en `P.es = es;` / `P.en = en;`), el índice opcional `Bosses_<X>_enc.lua` (`P.enc = enc;`), el índice opcional de zonas `Bosses_<X>_zonas.lua` (`P.zonas = zonas;` — instanceID → `{ nombre, jefes }`, alimenta el desplegable del minimapa; lo traen los 12 packs: TWW/Midnight/Cata/MoP curados a mano, los 8 esqueletos generados con `npm run generar-zonas`; el campo `nombre` es solo el FALLBACK del título del desplegable — el runtime usa el nombre vivo del cliente vía `GetInstanceInfo()`) y el registrador `Bosses_<X>.lua` (guardia de core antiguo + guardia de subtabla ausente + `BossesAPI.register( nombre, { ES = P.es, EN = P.en, ENC = P.enc, ZON = P.zonas } )`).
 - **Tabla ENC del pack** (`Bosses_<X>_enc.lua`, opcional; desde 0.11): mapeo `enc["<encounterID>"] = "<npcId1>[,<npcId2>…]"` — la vía de DBM (`SetEncounterID`/`SetCreatureID`) para resolver `ENCOUNTER_START` sin depender del diario ni de nombres localizados. Generada con `npm run comparar-dbm` (fuente: `_doc/DBM`) y curada a mano; los valores son listas de candidatos separadas por comas, primero los ids que tienen entrada en el pack y luego los CIDs divergentes de DBM como respaldo (los extras sin entrada se saltan solos). Encounter IDs comentadas pero sin entrada = contenido pendiente de redactar; el modo depuración las anota in-game.
 - **Índice de zonas del pack** (`Bosses_<X>_zonas.lua`, opcional; 2026-10-01): mapea `instanceID` → `{ nombre, jefes = { npcIds } }` — los ids de zona son los "Zona NNNN" de las cabeceras de los ficheros de datos (los del diario); los lairs de Midnight vienen del `SetZone` de DBM. Alimenta el **radar de instancia**: `PLAYER_ENTERING_WORLD` → `GetInstanceInfo()` (select 8) contra el índice fusionado de todos los packs (`zonasActuales`, reconstruido en `activarPacks`); v1 solo por id, sin fallback por nombre (el registro "zona" anota el id detectado para depurar). Lo usa el desplegable del minimapa.
+- **API de lectura para los hermanos** (2026-12-24; contrato completo en `..\_WOW\_docs\CONTRATO-BOSSES.md`): `BossesAPI.API` (marca de capacidad, hoy `1`), `nombreDeEncuentro(encounterID)` → `nombre, npcID, idioma` (el PRIMER NPC de la lista `enc` con nombre en el idioma activo — la misma regla con la que `analisis\build-encnames.mjs` genera el `encnames.lua` de Kudos, para que las dos vías no discrepen) y `censoDeZona(mapID[, era])` → `{ mapID, nombre, era, ids, opcionales, npcs, otros, total, totalCenso }`. Lectura purísima: **no** guardan nada, no tocan SavedVariables y no cambian nada si nadie las llama; el índice inverso `NPC → encounterID` es perezoso (se invalida en `activarPacks`) y `censoDeZona` devuelve `nil` si no hay zona y **`total == 0`** si el pack no tiene `_enc` — el consumidor debe leer eso como «sin datos», nunca como «0 de N». Las usa Kudos (censo «x/y» y nombres de jefe); Ithildin aún no.
+- **La era de cada pack** (2026-12-24): una línea `## X-Bosses-Era: <era>` en el `.toc` del pack (`vanilla`, `tbc`, `wotlk`, `cata`, `mop`, `wod`, `legion`, `bfa`, `shadowlands`, `dragonflight`, `tww`, `midnight`, `forever`). Hace falta porque dos packs pueden escribir el MISMO mapID con jefes distintos (Minas de la Muerte 36: el remodel en Cata, la clásica en Forever) y `zonasActuales` se queda con el último que escribe: el **radar no cambia**, pero `censoDeZona` elige por era (la más reciente que no supere la del cliente; **Forever solo compite consigo misma**). Sin la línea se deduce del nombre del pack (`ERA_POR_PACK`) y, en el peor caso, cuenta como `vanilla`.
+- **Jefes opcionales del censo** (2026-12-24): la entrada de zona admite un tercer campo opcional, `opcionales = { npcIds }` — jefes que **no hacen falta para completar** la instancia (invocaciones, eventos, rares, minijefes, alas saltables). `censoDeZona` los saca de `total` y los devuelve aparte. Arranca vacío y se rellena **a mano con evidencia** (la prosa del propio pack y la Warcraft Wiki); lo que no está marcado cuenta como obligatorio, porque un censo de más es menos malo que un jefe que desaparece. Primer lote y criterio en el contrato §4.2.
 - **Estilo de entradas** (en los ficheros de idioma): inline directo (`pack["ID"] = { ... };`) cuando la entrada es de una sola ID; variable única `local bos;` reutilizada para entradas compartidas por varias IDs (misma tabla, p. ej. la Trinity de paladines o IDs alias) — `bos = { ... };` seguido de las asignaciones `pack["ID"] = bos;`. Los ficheros de un mismo addon comparten namespace propio (NO el del core). Uniformar siempre `pack["ID"]` (no `es["ID"]`). Script de la transformación: `_backups/fase2-estilo-pack.mjs`.
 - Formato del pack: multilenguaje `{ ES = {...}, EN = {...} }` (ambas subtablas completas; el core elige según `BossesConfig.IDIOMA`), o plano legacy (una tabla tal cual). Registro al cargar el fichero (sin esperar `ADDON_LOADED`). Ejemplo de referencia: los ficheros de `Bosses_Cata/` (el más pequeño tras el split).
 - Cargan alfabéticamente por carpeta; si dos packs definen el mismo NPC, gana el que carga después. `/bosses ?` lista los packs cargados.
@@ -145,17 +149,20 @@ Guía del proyecto para asistentes de código. **Bosses** es un addon de World o
 ## Publicar en CurseForge
 
 Las herramientas de publicación **no están en este repo**: viven en el workspace principal, en
-`..\_tools\curseforge\` (fuera de todo repo git, para que el token no acabe en un commit).
+`..\_WOW\_tools\curseforge\` (fuera de todo repo git, para que el token no acabe en un commit).
 
 | | |
 |---|---|
-| Publicador | `..\_tools\curseforge\publish.mjs` (lee el token de `.env` y la config de `publish.json`) |
-| Manual de la API | `..\_tools\curseforge\README.md` — cómo se sube de verdad y qué trampas tiene |
-| Este repo | `publicar.mjs` — un atajo que busca el publicador hacia arriba y lo llama |
+| Publicador | `..\_WOW\_tools\rust\bin\curseforge-rs.exe publish` (lee el token de `.env` y la config de `publish.json`) |
+| Manual de la API | `..\_WOW\_tools\curseforge\README.md` — cómo se sube de verdad y qué trampas tiene |
+| Descripción | `..\_WOW\_tools\rust\bin\curseforge-rs.exe description --proyecto Bosses` — lee `README.md` y lo publica en Markdown (tipo 5). Sin `--publicar` es ensayo. |
+| Metadatos | `..\_WOW\_tools\rust\bin\curseforge-rs.exe details --proyecto Bosses` — summary, categorías, comentarios y páginas desde `publish.json`. `license` y `source` tienen sus subcomandos. Ensayo sin `--publicar`. |
+| Media | `..\_WOW\_tools\rust\bin\curseforge-rs.exe media list --proyecto Bosses` — list/upload/update/delete/avatar/video/order. Escritura con `--publicar`. |
+| Este repo | `publicar.ps1` — un atajo que busca el publicador hacia arriba y lo llama |
 
 ```bash
-node publicar.mjs             # ENSAYO: dice qué haría, sin subir nada
-node publicar.mjs --publicar   # sube de verdad
+.\publicar.ps1             # ENSAYO: dice qué haría, sin subir nada
+.\publicar.ps1 --publicar   # sube de verdad
 ```
 
 **Este proyecto en CurseForge:** slug `bosses` · projectId `1718012` · **dos** zips, porque hay
@@ -169,9 +176,9 @@ como espejo del config actual.
 
 **Antes de subir, siempre:**
 1. `npm run release -- "mensaje"` → bump + sección del `CHANGELOG.md` + los dos zips.
-2. `node publicar.mjs` (ensayo) y **léete** lo que dice: versión, clientes, changelog de cada línea
+2. `.\publicar.ps1` (ensayo) y **léete** lo que dice: versión, clientes, changelog de cada línea
    y si algún zip está más viejo que el código.
-3. Solo con el visto bueno: `node publicar.mjs --publicar`.
+3. Solo con el visto bueno: `.\publicar.ps1 --publicar`.
 
 **Reglas que no se saltan:**
 - Un número de versión publicado **no se reutiliza jamás** (y aplica a las **dos** líneas: retail y
@@ -186,3 +193,99 @@ como espejo del config actual.
   **en inglés**. Las ya subidas, alguna en español, no se corrigen ni se re-suben: quedan como
   están.
 - **Pregunta antes de publicar.** Una subida es pública e inmediata.
+
+---
+
+## Recursos de la casa (lo que se comparte con los addons hermanos)
+
+> Esta sección no habla de este repo: habla de los recursos de la carpeta `WOW\` que **todos** los addons de la casa comparten. Regla de la casa: **lo que cambie aquí se cambia también** en `_WOW\_docs\`, en `_lib\README.md` y en los demás `CLAUDE.md`.
+
+### Documentos (a leer antes de tocar código)
+
+| Documento | Para qué |
+|---|---|
+| `..\_WOW\_docs\CONVENCIONES.md` | La fuente de saber común: principios P1–P4, estructura canónica, convenciones de Lua, metadatos del `.toc`, localización, versionado, ciclo de build y la **lista negra de gotchas del motor** (12.1). |
+| `..\_WOW\_docs\PATRONES-UI.md` | El recetario de UI: panel de Ajustes → Complementos, icono del minimapa, frames y widgets, backdrop, paleta, chat, slash commands + checklist de portado. |
+| `..\_WOW\_docs\INVENTARIO.md` | Qué hay en cada carpeta: addons, versiones, clientes, URLs, licencias. |
+| `..\_WOW\_docs\REFERENCIAS-CROSS.md` | URLs de CurseForge, mapa de la familia y bloques de texto listos para pegar en los README (EN/ES). |
+| `..\_WOW\_docs\README.md` | El índice: por dónde empezar. |
+| `..\_WOW\_docs\_analisis\*.md` | Informes con las citas de código y la evidencia (historial del análisis; no son documentos vivos). |
+
+### Librería común (PMingLib)
+
+| | |
+|---|---|
+| **Dónde vive** | `..\_lib\PMingLib` (v12.1.006) — la **copia master**; `..\_lib\README.md` es su **contrato de consumo** (la norma de la casa para usarla). |
+| **Cómo se instala** | Como addon **PROPIO** en `Interface\AddOns\PMingLib` (una sola copia viva por cliente). |
+| **Cómo se consume** | **Siempre con guardas y fallback inline**: sin la lib el addon funciona igual (P1). Bosses la consume en `Bosses.lua`. |
+| **En el zip** | Como **segunda carpeta raíz** (`PMingLib/`), **nunca embebida** (ya implementado en `scripts\package.mjs`). Bosses fue **el precedente** de esta decisión de la casa. |
+
+### Verificadores
+
+| Puerta | Qué comprueba |
+|---|---|
+| `npm run pendientes` | Índice GENERADO de traducciones pendientes (compara los ficheros `_es`/`_en` de cada pack). Con `-- --estricto` sale con código 1 si queda pendiente: es el chequeo pre-release de traducciones. |
+| `npm run comparar-dbm` | Inventario de jefes de `_doc/DBM` contra los packs (coincidencias, jefes ausentes y propuesta de tabla `enc[...]`). Hay que actualizar `_doc/DBM` cuando DBM saque módulos nuevos. |
+| `node scripts\limite-chat.mjs` | El **presupuesto de la casa de 240 bytes AL CABLE**: mide el texto saneado (sin `|cff…|Hspell:N|h…|h|r`) en **bytes UTF-8** (el cirílico pesa ×2 y el CJK ×3). Informe en `scripts\informe-limite-chat.txt`. |
+| `web-editor\_cache\_checker\check.lua-syntax.cjs` | Parsea los `.lua` del core con luaparse en modo **5.3**: el 5.1 de luaparse rechaza `break;` (punto y coma), que el cliente **sí** permite y que la casa usa a propósito. Mismo criterio que el verificador de la casa. |
+| `web-editor\_cache\_checker\check.loc-paridad.cjs` | Paridad del conjunto de claves `L` entre los 4 ficheros de localización. |
+| `node ..\_WOW\_analisis\check-referencias-adelantadas.mjs .\Bosses.lua` | **Referencias adelantadas** (herramienta de la casa): un `local` usado antes de declararse resuelve a GLOBAL (nil) y reventa en ejecución. Sale `1` si hay hallazgos. |
+
+### Build y despliegue
+
+- `npm run update` — copia el **core a TODOS los clientes** y **cada pack solo al de su línea** (retail → `_retail_`; forever → `_forever_` con `Bosses_Forever`). Un cliente no instalado se salta con aviso (no es error). Raíz configurable con `WOW_ROOT`.
+- `npm run package` — **DOS zips CurseForge por versión**: `packages\Bosses_<v>_retail.zip` (core + los 12 packs de retail/Classic) y `packages\Bosses_<v>_forever.zip` (core + `Bosses_Forever`). `--solo=retail|forever` genera solo uno.
+- `npm run release -- "mensaje"` — bump + sección del `CHANGELOG.md` (en inglés) + package + update.
+
+### Publicación (herramientas de la casa)
+
+Todo vive en `..\_WOW\_tools\curseforge\` (fuera de todo repo git, para que el token no acabe en un commit):
+
+| Herramienta | Para qué |
+|---|---|
+| `.\publicar.ps1` | El atajo de este repo: busca el publicador hacia arriba y lo llama. **Sin `--publicar` es un ensayo**: no sube nada. |
+| `node ..\_WOW\_tools\rust\bin\curseforge-rs.exe publish --proyecto Bosses` | El publicador de verdad (ensayo). Con `--publicar` sube de verdad. En Bosses **una sola entrada de `publish.json` publica los dos zips** (el de retail y el de forever), cada uno con su lista de `interfaces` y su `flavor`. |
+| `..\_WOW\_tools\rust\bin\curseforge-rs.exe check` (y `--fix`) | Comprueba el registro contra los `.toc` y contra CurseForge; `--fix` escribe `## X-Curse-Project-ID` en los `.toc` de los proyectos con `"owner": "propio"`. |
+| `..\_WOW\_tools\curseforge\verificar-zips.ps1` | Compara el zip nuevo con el anterior de la serie (la raíz `PMingLib/` debe ser byte a byte la de `_lib\PMingLib`). |
+| `..\_WOW\_tools\curseforge\projects.json` / `publish.json` | El registro de la casa: `projects.json` (entrada `bosses`, projectId `1718012`, **14 `.toc`**: el core y los 13 packs, todos con la misma directiva `## X-Curse-Project-ID`) y `publish.json` (proyecto `Bosses`). |
+
+### Reglas de la casa que no se saltan
+
+1. **Un número de versión publicado no se reutiliza jamás** y **un zip ya subido no se regenera**.
+2. **Nada de publicar sin orden expresa del dueño**: «empaqueta», «adelante» o «vale» **no** autorizan una subida.
+3. El **CHANGELOG se escribe antes de empaquetar** y las secciones nuevas van **en inglés** (el publicador las manda tal cual).
+4. El **estado de moderación no lo espera el asistente**: se confirma que la subida salió (HTTP 200 + id de fichero) y el seguimiento lo lleva el dueño.
+5. **Lo que cambie en esta sección, se cambia también en `_WOW\_docs\` y en los demás `CLAUDE.md`.**
+
+## Oleada definitiva PMingLib — publicada (2026-12-21)
+
+- **1.0.25** subida a CurseForge en las dos líneas: retail file id `10505629` y
+  forever file id `10505631` (estado inicial `Processing (1)` en ambos). Los zips
+  ya no llevan `PMingLib/`; el `.toc` del core declara `## RequiredDeps: PMingLib`
+  y los ficheros declaran la relation `requiredDependency` con PMingLib (proyecto
+  `1886281`). Los 12 packs van sincronizados a 1.0.25. Changelog citando PMingLib
+  12.1.009. La moderación la sigue el dueño.
+
+## API de lectura y censo: publicada (2026-12-24)
+
+- **1.0.27** subida a CurseForge en los dos ficheros de siempre: retail `10567997` (HTTP 200) y
+  WoW Forever `10567998` (HTTP 200), encadenados al `9386972` y al `10557235`. Contenido: la **API
+  de lectura** (`BossesAPI.API`, `nombreDeEncuentro`, `censoDeZona`), la **era por pack**
+  (`## X-Bosses-Era` en los trece `.toc`, sincronizados a 1.0.27) y el campo **`opcionales`** en
+  las zonas (primer lote: Zul'Gurub 15→6, Karazhan, Stratholme, Cavernas de los Lamentos y Cámaras
+  de los Orígenes). El índice de zonas por era corrige que el censo mezclara expansiones. Contrato
+  y criterios en `..\_WOW\_docs\CONTRATO-BOSSES.md`. La descripción no cambió: no se republicó. **Probado en el cliente por el dueño antes de ordenar la publicación.** La
+  moderación la sigue el dueño.
+
+## Ventana de configuración: rótulos LOW/HIGH — publicada (2026-12-24)
+
+- **1.0.28** subida a CurseForge en las dos líneas: retail `10572405` y WoW Forever `10572407`
+  (HTTP 200 en ambos, estado inicial `Processing (1)`; encadenados al `10567997` y al `10567998`).
+  Contenido: los tres deslizadores de la sección «Frame de alerta» del panel van sangrados 12 px
+  (`xAlerta`) para que los rótulos LOW/HIGH de la plantilla del cliente queden DENTRO del contenido —
+  `UISliderTemplateWithLabels` los ancla 4 px a la IZQUIERDA de la barra, así que con la barra en `x=0`
+  el scrollframe los recortaba en su borde izquierdo y la «L» de LOW no se veía (nota del dueño; pasaba
+  igual en la ventana flotante y en Configuración → AddOns). HIGH sigue de sobra en el ancho y la perilla
+  de 32 px ya no se recorta al llevar el mando al mínimo. Solo código de UI: ni datos ni nada más que el
+  bump en los `.toc`.`npm run update` NO se ejecutó (EPERM del sandbox al escribir en D:\\): la
+  instalación la lanza el dueño como admin o la hace el gestor de CurseForge. La moderación la sigue el dueño.

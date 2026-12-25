@@ -45,6 +45,8 @@ if GetLocale() == "ruRU" then
     L["EditorCopiar"] = "копировать из пакета";
     L["EditorProbar"] = "проверить в окне";
     L["EditorQuitar"] = "убрать заметку";
+    L["EditorGuardar"] = "Сохранить";
+    L["EditorGuardado"] = "заметка сохранена";
     L["EditorFilaSubir"] = "строку вверх";
     L["EditorFilaBajar"] = "строку вниз";
     L["EditorFilaQuitar"] = "убрать строку";
@@ -81,6 +83,9 @@ if GetLocale() == "ruRU" then
     L["Frame opacity"] = "Непрозрачность фона";
     L["Always visible"] = "Держать окно видимым (не скрывать через 15 с)";
     L["Font scale"] = "Масштаб шрифта текста";
+    L["Small"] = "Мелкий";
+    L["Normal"] = "Обычный";
+    L["Large"] = "Крупный";
     L["Lock position"] = "Зафиксировать положение (перетаскивание выкл.)";
     L["Start collapsed"] = "Запускать свёрнутым (только заголовок)";
     L["Auto height"] = "Авто-высота (окно растёт с текстом)";
@@ -91,4 +96,11 @@ if GetLocale() == "ruRU" then
     L["Target boss"] = "Взять в цель босса";
     L["Previous"] = "Назад";
     L["Next"] = "Вперёд";
+    -- Frame de alerta: estilo de acento (1.0.29)
+    L["Accent style"] = "Стиль акцента";
+    L["Gold"] = "Золотой";
+    L["Red"] = "Красный";
+    L["Blue"] = "Синий";
+    L["Green"] = "Зелёный";
+    L["Purple"] = "Фиолетовый";
 end

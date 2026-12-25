@@ -28,4 +28,13 @@ end
 -- El índice ENC (encounterID → NPC ids) es opcional (ver Bosses_Vanilla_enc.lua);
 -- el de zonas (instanceID → jefes) también (Bosses_Vanilla_zonas.lua) y alimenta
 -- el desplegable del minimapa.
-BossesAPI.register("Vanilla", { ES = P.es, EN = P.en, FR = P.fr, DE = P.de, ENC = P.enc, ZON = P.zonas, PT = P.pt, ZH = P.zh, KO = P.ko, RU = P.ru });
+-- El índice general (P.enc) se queda vacío en los clientes clásicos: allí no
+-- hay ENCOUNTER_START para estos jefes y llenarlo suprimiría sus gritos. Solo
+-- retail usa P.encRetail (Timewalking), donde el evento sí existe.
+-- P.alias (Bosses_Vanilla_alias.lua) traduce los nombres localizados del
+-- cliente retail a los NPC ids del pack (mismo id, otra era).
+local interfaz = select(4, GetBuildInfo());
+local clienteRetail = type(interfaz) == "number" and interfaz >= 90000;
+local enc = clienteRetail and P.encRetail or P.enc;
+
+BossesAPI.register("Vanilla", { ES = P.es, EN = P.en, FR = P.fr, DE = P.de, ENC = enc, ZON = P.zonas, ALIAS = P.alias, PT = P.pt, ZH = P.zh, KO = P.ko, RU = P.ru });
