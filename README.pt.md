@@ -12,11 +12,11 @@ O Bosses explica como funciona um combate de chefe — em poucas linhas afiadas,
 
 ## Cobertura — todas as expansões de World of Warcraft
 
-**13 pacotes de dados · ~1.810 entradas de chefe · Espanhol / Inglês / Francês / Alemão / Português (Brasil) / Chinês (simplificado) / Russo / Coreano.** Do Molten Core a Midnight e tudo o que há no meio, mais a linha WoW Forever (Classic+):
+**13 pacotes de dados · ~1.825 entradas de chefe · Espanhol / Inglês / Francês / Alemão / Português (Brasil) / Chinês (simplificado) / Russo / Coreano.** Do Molten Core a Midnight e tudo o que há no meio, mais a linha WoW Forever (Classic+):
 
 | Expansão | Packs | Chefes |
 |---|---|---|
-| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + as masmorras clássicas (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 |
+| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + as masmorras clássicas (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 347 |
 | The Burning Crusade | De Karazhan a Sunwell, masmorras heroicas, Zul'Aman | 130 |
 | Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 masmorras, Onyxia, Trial of the Champion | 173 |
 | Cataclysm | Firelands, Dragon Soul, BWD + masmorras, remakes de ZA/ZG | 113 |
@@ -28,9 +28,11 @@ O Bosses explica como funciona um combate de chefe — em poucas linhas afiadas,
 | Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 masmorras + chefes de mundo | 92 |
 | The War Within | As raids e masmorras de Khaz Algar | 80 |
 | Midnight | Raids, masmorras, lairs e chefes de mundo da expansão atual | 71 |
-| WoW Forever (Classic+) | A linha Camelot: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 masmorras clássicas | 222 |
+| WoW Forever (Classic+) | A linha Camelot: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 masmorras clássicas | 223 |
 
 Cada um dos treze packs acima embarca com **os oito idiomas completos**; um locale só é listado no jogo quando todas as entradas daquele pack estão prontas, então o que você vê é o que funciona.
+
+**Timewalking clássico no Retail? As clássicas cobertas também funcionam lá**: Deadmines, Zul'Farrak, Dire Maul, as duas entradas de Stratholme e a raide Timewalking de Blackrock Depths — cada encontro resolve pelo seu próprio encounter ID, então as explicações chegam com os nomes do remake.
 
 ## O que faz
 
@@ -39,10 +41,11 @@ Cada um dos treze packs acima embarca com **os oito idiomas completos**; um loca
 - **Seu próprio frame de alerta**: durante o combate o jogo bloqueia o chat de addons, então a explicação completa vive na sua tela — arrastável, fechável (X / ESC), **redimensionável**, recolhível até uma única barra de título, com posição travável, botões de anterior/próximo para voltar às explicações já vistas, e opacidade, altura máxima e tamanho da fonte configuráveis (seção "Frame de alerta" do painel, com a opção de mantê-lo sempre visível em vez de ocultá-lo sozinho após 15 s); fora de combate um botão **"Para o chat"** a compartilha com o grupo, e no modo só frame um botão **"Para o grupo"** a manda para seu chat de raid / instância / grupo / say — além disso mostra o retrato do chefe, um cabeçalho com o encontro em curso e a zona onde você está, e cinco estilos de acento à escolha (dourado, vermelho, azul, verde, violeta)
 - **Nomes de feitiços no idioma do leitor**, resolvidos em tempo real na base de dados do jogo (o tooltip mostra a habilidade ao passar o mouse)
 - **Escolha inteligente de canal**: raid / grupo / chat de masmorra LFG automaticamente — ou force guilda / local / apenas frame
+- **Cabe no limite do chat**: o cliente rejeita mensagens de chat com mais de 255 caracteres, então cada tópico é cortado antes de sair — dividido por fim de frase com o orçamento de 240 bytes no fio (cirílico e CJK incluídos) — uma linha longa escorre em duas partes em vez de morrer em silêncio, mesmo quando o texto é uma das suas notas salvas
 - **Botão de minimapa**: dentro de uma instância abre um menu suspenso com cada chefe daquela zona; fora, explica o seu alvo
 - **Suas notas sobrepõem a base de dados**: `/bosses + texto` adiciona sua própria linha a qualquer NPC, em qualquer idioma, por personagem
-- **Edite qualquer explicação no jogo**: o botão **editar** do frame de alerta (ou `/bosses EDITAR [id]`) abre o editor de notas — adicione links e linhas, reordene ou remova, e teste o resultado no frame; um NPC sem entrada também aparece no frame, pronto para ser escrito do zero
-- Painel de ajustes em **Definições → AddOns → Bosses** — as mudanças aplicam na hora, sem bibliotecas externas
+- **Edite qualquer explicação no jogo**: o botão **editar** do frame de alerta (ou `/bosses EDITAR [id]`) abre o editor de notas — adicione links e linhas, reordene ou remova, e com Salvar o frame em uso se atualiza; um NPC sem entrada também aparece no frame, pronto para ser escrito do zero
+- Painel de ajustes em **Definições → AddOns → Bosses** — as mudanças aplicam na hora
 - **Modo de depuração** opcional que escreve um registro de detecção na sua pasta `WTF`, para que um chefe mudo seja fácil de relatar
 
 ## Início rápido
@@ -89,6 +92,7 @@ O **projeto do GitHub** acompanhante traz o changelog completo, listas de cobert
 - **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — conta suas tentativas de venda na casa de leilões, item por item: vendido, expirado e cancelado; anuncia o número da tentativa ao anunciar e adiciona o histórico à dica do item.
 - **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — o bloqueador de spam independente: coloca automaticamente os spammers do chat na lista negra e oculta todas as suas mensagens, sem precisar do BadBoy.
 - **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — o mesmo motor de detecção como complemento do BadBoy, para quem já usa o bloqueador de spam do Funkeh.
+- **[Gran Ganga](https://www.curseforge.com/wow/addons/gran-ganga)** — lê a casa de leilões e aponta as verdadeiras pechinchas: itens listados abaixo do que um mercador paga (margem exata por unidade, compra direta opcional com confirmação de duplo clique) e candidatos de revenda, com um livro do que cada operação rende.
 
 Nenhum deles precisa dos outros; eles simplesmente convivem na mesma caixa de ferramentas.
 

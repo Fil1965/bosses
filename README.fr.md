@@ -12,11 +12,11 @@ Bosses vous explique comment se déroule une phase de combat contre un boss — 
 
 ## Couverture — toutes les extensions de World of Warcraft
 
-**13 packs de données · ~1 810 ennemis · Espagnol / Anglais / Français / Allemand / Portugais (Brésil) / Chinois (simplifié) / Russe / Coréen.** De Molten Core à Midnight et tout ce qui se trouve entre les deux, plus la ligne WoW Forever (Classic+) :
+**13 packs de données · ~1 825 ennemis · Espagnol / Anglais / Français / Allemand / Portugais (Brésil) / Chinois (simplifié) / Russe / Coréen.** De Molten Core à Midnight et tout ce qui se trouve entre les deux, plus la ligne WoW Forever (Classic+) :
 
 | Extension | Packs | Boss |
 |---|---|---|
-| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + the classic dungeons (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 |
+| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + the classic dungeons (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 347 |
 | The Burning Crusade | Karazhan to Sunwell, Heroic dungeons, Zul'Aman | 130 |
 | Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 dungeons, Onyxia, Trial of the Champion | 173 |
 | Cataclysm | Firelands, Dragon Soul, BWD + dungeons, ZA/ZG remakes | 113 |
@@ -28,9 +28,11 @@ Bosses vous explique comment se déroule une phase de combat contre un boss — 
 | Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 dungeons + world bosses | 92 |
 | The War Within | The raids and dungeons of Khaz Algar | 80 |
 | Midnight | Current-expansion raids, dungeons, lairs and world bosses | 71 |
-| WoW Forever (Classic+) | La ligne Camelot : City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 donjons classiques | 222 |
+| WoW Forever (Classic+) | La ligne Camelot : City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 donjons classiques | 223 |
 
 Chacun des treize packs ci-dessus embarque **les huit langues complètes** ; une localisation n'est listée dans le jeu qu'une fois que toutes les entrées de ce pack ont été terminées, donc ce que vous voyez fonctionne.
+
+**Le Timewalking classique de Retail ? Les classiques couvertes fonctionnent aussi là-bas** : Deadmines, Zul'Farrak, Dire Maul, les deux entrées de Stratholme et le raid Timewalking de Blackrock Depths — chaque rencontre se résout par son propre encounter ID, donc les explications arrivent avec les noms du remake.
 
 ## Ce qu'il fait
 
@@ -39,9 +41,10 @@ Chacun des treize packs ci-dessus embarque **les huit langues complètes** ; une
 - **Votre propre cadre d'alerte** : pendant le combat, le jeu bloque le chat des addons, de sorte que l'explication complète reste à l'écran — déplaçable, fermable (X / ESC), **redimensionnable**, repliable en une simple barre de titre, à position verrouillable, avec des boutons précédent/suivant pour revenir aux explications déjà vues, et une opacité, une hauteur maximale et une taille de police réglables (section « Cadre d'alerte » du panneau, avec l'option de le garder toujours visible au lieu de le masquer automatiquement après 15 s) ; hors combat, un bouton "**Au chat**" la partage avec le groupe, et en mode cadre seul un bouton "**Au groupe**" l'envoie vers votre chat de raid / instance / groupe / say — il affiche en plus le portrait du boss, un en-tête avec la rencontre en cours et la zone où vous êtes, et cinq styles d'accent au choix (doré, rouge, bleu, vert, violet)
 - **Noms des sorts dans la langue du lecteur**, résolus en direct contre la base de données du jeu (l'infobulle affiche l'aptitude au survol)
 - **Choix intelligent du canal** : sortie automatique par le chat de raid / groupe / instance LFG — ou force gilde / local / cadre uniquement
+- **Tient dans la limite du chat** : le client refuse les messages de plus de 255 caractères, donc chaque puce est découpée avant l'envoi en fin de phrase avec le budget de 240 octets à l'émetteur (cyrillique et CJK compris) — une ligne longue coule en deux parties au lieu de mourir en silence, même quand le texte est une de vos notes enregistrées
 - **Bouton de la mini-carte**: à l'intérieur d'une instance, il ouvre une liste déroulante contenant tous les boss de cette zone ; à l'extérieur, il explique votre cible
 - **Vos notes ont priorité sur la base de données**: `/bosses + texte` ajoute votre propre ligne à tout PNJ, dans n'importe quelle langue, par personnage
-- **Modifiez n'importe quelle explication en jeu**: le bouton **éditer** du cadre d'alerte (ou `/bosses EDITAR [id]`) ouvre l'éditeur de notes — ajoutez des liens et des lignes, réorganisez-les ou supprimez-les, et testez le résultat sur le cadre ; un PNJ sans entrée apparaît lui aussi dans le cadre, prêt à être rédigé de zéro
+- **Modifiez n'importe quelle explication en jeu**: le bouton **éditer** du cadre d'alerte (ou `/bosses EDITAR [id]`) ouvre l'éditeur de notes — ajoutez des liens et des lignes, réorganisez-les ou supprimez-les, et avec Enregistrer la fenêtre en cours se rafraîchit ; un PNJ sans entrée apparaît lui aussi dans le cadre, prêt à être rédigé de zéro
 - Le mode **débogage** facultatif écrit un journal de détection dans votre dossier `WTF`, ce qui permet de signaler facilement un boss silencieux.
 
 ## Démarrage rapide
@@ -88,6 +91,7 @@ Le projet **GitHub** associé contient le journal des modifications complet, les
 - **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — compte vos tentatives de vente à l'hôtel des ventes, objet par objet : vendu, expiré et annulé ; annonce le numéro de tentative lors de la mise en vente et ajoute l'historique à l'infobulle de l'objet.
 - **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — le bloqueur de spam autonome : il met automatiquement les spammeurs du chat sur liste noire et masque tous leurs messages, sans BadBoy.
 - **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — le même moteur de détection en complément de BadBoy, pour ceux qui utilisent déjà le bloqueur de spam de Funkeh.
+- **[Gran Ganga](https://www.curseforge.com/wow/addons/gran-ganga)** — lit l'hôtel des ventes et signale les vraies bonnes affaires : objets listés en dessous de ce que paie un marchand (marge exacte par unité, achat direct en option avec confirmation en double clic) et candidats à la revente, avec un livre de ce que rapporte chaque opération.
 
 Aucun d'eux n'a besoin des autres ; ils cohabitent simplement dans la même boîte à outils.
 

@@ -412,19 +412,23 @@ pack["7795"] = { "Hydromancienne Velratha",
 bos = { "Nekrum et Sezz'ziz",
 	"* Couple de l'événement de la pyramide (les prisonniers libérés vous retournent) : on les dégage quand ils montent, après la vague de laquais.",
 	"* Les soins de Sezz'ziz — Rénovation (|cff71d5ff|Hspell:8362|h[Rénovation]|h|r) et Soins (|cff71d5ff|Hspell:12039|h[Soins]|h|r) — s'interrompent à chaque fois, sinon le couple traîne le combat.",
-	"* Le bouclier divin (|cff71d5ff|Hspell:13704|h[Bouclier divin]|h|r) bloque tout dégât net : tant que ça dure, le DPS ne dépense pas son effort.",
-	"* La Peste fébrile (|cff71d5ff|Hspell:8600|h[Peste fébrile]|h|r) sort aussi ici : maladie soignable, dispel disponible."
+	"* Le Cri psychique de Sezz'ziz (|cff71d5ff|Hspell:13704|h[Cri psychique]|h|r) panique la mêlée proche : à distance, et un totem de tremblement s'il y en a.",
+	"* La Peste fébrile de Nekrum (|cff71d5ff|Hspell:8600|h[Peste fébrile]|h|r) revient sans arrêt : maladie soignable, dispel dès qu'elle tombe."
 };
 
 pack["7796"] = bos;
 
 pack["7275"] = bos;
 
-pack["7267"] = { "Chef Ukorz Scalpessable",
-	"* Le chef de guerre au sommet de la pyramide, sa main droite Ruuzlu avec lui (sans entrée propre) : combat frontal, tanké sur place avec du physique dur.",
+bos = { "Chef Ukorz Scalpessable",
+	"* Le chef de guerre au sommet de la pyramide, sa main droite Ruuzlu avec lui : combat frontal, tanké sur place avec du physique dur.",
 	"* Ruuzlu tombe en PREMIER : quand le chef meurt, il entre en rage (+30% dégâts, +40% vitesse d'attaque) et punit ce qui reste de la salle.",
 	"* Quand sa vie baisse il lance sa Rage (|cff71d5ff|Hspell:8269|h[Rage]|h|r) : le tank se resserre et les soins portent la fin du combat."
 };
+
+pack["7267"] = bos;
+
+pack["7797"] = bos;
 
 -- ----------------------------- --
 -- Maraudon : Zona 349 (ère classique) --

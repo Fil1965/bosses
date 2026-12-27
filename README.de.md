@@ -12,11 +12,11 @@ Bosses erklärt Ihnen, wie ein Bosskampf funktioniert – in wenigen präzisen Z
 
 ## Abdeckung — alle World-of-Warcraft-Erweiterungen
 
-**13 Datensets · ~1.810 Boss-Einträge · Spanisch / Englisch / Französisch / Deutsch / Portugiesisch (Brasilien) / Chinesisch (vereinfacht) / Russisch / Koreanisch.** Von Molten Core bis Midnight und allem dazwischen, plus die WoW-Forever-Linie (Classic+):
+**13 Datensets · ~1.825 Boss-Einträge · Spanisch / Englisch / Französisch / Deutsch / Portugiesisch (Brasilien) / Chinesisch (vereinfacht) / Russisch / Koreanisch.** Von Molten Core bis Midnight und allem dazwischen, plus die WoW-Forever-Linie (Classic+):
 
 | Erweiterung | Packs | Bosse |
 |---|---|---|
-| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + the classic dungeons (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 |
+| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + the classic dungeons (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 347 |
 | The Burning Crusade | Karazhan to Sunwell, Heroic dungeons, Zul'Aman | 130 |
 | Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 dungeons, Onyxia, Trial of the Champion | 173 |
 | Cataclysm | Firelands, Dragon Soul, BWD + dungeons, ZA/ZG remakes | 113 |
@@ -28,9 +28,11 @@ Bosses erklärt Ihnen, wie ein Bosskampf funktioniert – in wenigen präzisen Z
 | Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 dungeons + world bosses | 92 |
 | The War Within | The raids and dungeons of Khaz Algar | 80 |
 | Midnight | Current-expansion raids, dungeons, lairs and world bosses | 71 |
-| WoW Forever (Classic+) | Die Camelot-Linie: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 klassische Dungeons | 222 |
+| WoW Forever (Classic+) | Die Camelot-Linie: City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 klassische Dungeons | 223 |
 
 Jedes der dreizehn oben genannten Pakete liefert mit **allen acht Sprachen vollständig**; eine Locale wird erst dann im Spiel aufgelistet, wenn alle Einträge dieses Pakets fertig sind, sodass Sie sehen, was funktioniert.
+
+**Der klassische Timewalking im Retail? Die abgedeckten Klassiker funktionieren auch dort**: Deadmines, Zul'Farrak, Dire Maul, beide Stratholme-Eingänge und der Timewalking-Raid von Blackrock Depths — jede Begegnung löst über ihre eigene Encounter-ID auf, sodass die Erklärungen mit den Namen des Remakes kommen.
 
 ## Was es kann
 
@@ -39,9 +41,10 @@ Jedes der dreizehn oben genannten Pakete liefert mit **allen acht Sprachen volls
 - **Ihr eigenes Warnfenster**: während des Kampfes blockiert das Spiel Addon-Chat, sodass die vollständige Erklärung auf Ihrem Bildschirm angezeigt wird – verschiebbar, schließbar (X / ESC), **in der Größe änderbar**, auf eine einfache Titelleiste einklappbar, mit feststellbarer Position, mit Vorher/Nachher-Schaltflächen, um zu bereits gesehenen Erklärungen zurückzukehren, und mit einstellbarer Deckkraft, maximaler Höhe und Schriftgröße (Abschnitt "Warnfenster" im Panel, mit der Option, es dauerhaft sichtbar zu lassen, statt es nach 15 Sekunden automatisch auszublenden); außerhalb des Kampfes teilt ein "Zum Chat"-Button es mit der Gruppe, und im reinen Fenster-Modus schickt ein "Zur Gruppe"-Button es in deinen Raid- / Instanz- / Gruppen- / Say-Chat — zeigt außerdem das Porträt des Bosses, eine Kopfzeile mit dem laufenden Encounter und der Zone, in der Sie sind, sowie fünf Akzentstile zur Auswahl (Gold, Rot, Blau, Grün, Violett)
 - **Zaubernamen in der Sprache des Lesers**, wobei die Informationen live aus der Spiel-Datenbank abgerufen werden (der Tooltip zeigt die Fähigkeit beim Hovern an)
 - **Intelligente Kanalauswahl**: automatische Kommunikation im Raid-/Party-/LFG-Instanz-Chat – oder Erzwingen von Kommunikation in der Gilde / lokal / nur im Frame
+- **Passt in das Chat-Limit**: der Client lehnt Chat-Nachrichten über 255 Zeichen ab, daher wird jeder Punkt vor dem Senden am Satzende aufgeteilt — mit einem Budget von 240 Bytes auf der Leitung (Kyrillisch und CJK inklusive); eine lange Zeile rinnt in zwei Teilen heraus, statt still zu sterben, auch wenn der Text eine deiner eigenen gespeicherten Notizen ist
 - **Minimapsymbol**: innerhalb einer Instanz öffnet es ein Dropdown mit jedem Boss dieser Zone; außerhalb erklärt es, welches Ziel Sie haben
 - **Ihre Notizen überschreiben die Datenbank**: `/bosses + text` fügt Ihre eigene Zeile zu jedem NPC in jeder Sprache hinzu, pro Charakter
-- **Bearbeiten Sie jede Erklärung im Spiel**: der **Bearbeiten**-Button des Warnfensters (oder `/bosses EDITAR [id]`) öffnet den Notiz-Editor — Zauber-Links und Zeilen hinzufügen, umordnen oder entfernen und das Ergebnis im Fenster testen; ein NPC ohne Eintrag erscheint ebenfalls im Fenster und kann von Grund auf beschrieben werden
+- **Bearbeiten Sie jede Erklärung im Spiel**: der **Bearbeiten**-Button des Warnfensters (oder `/bosses EDITAR [id]`) öffnet den Notiz-Editor — Zauber-Links und Zeilen hinzufügen, umordnen oder entfernen und mit Speichern das laufende Fenster auffrischen; ein NPC ohne Eintrag erscheint ebenfalls im Fenster und kann von Grund auf beschrieben werden
 - Optionaler **Debug-Modus** schreibt ein Erkennungsprotokoll in Ihren `WTF`-Ordner, so dass ein "stummer" Boss leicht zu melden ist
 
 ## Schnellstart
@@ -88,6 +91,7 @@ Das zugehörige **GitHub-Projekt** enthält den vollständigen Changelog, die Ab
 - **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — zählt deine Verkaufsversuche pro Gegenstand im Auktionshaus: verkauft, abgelaufen und storniert; nennt beim Einstellen die Versuchsnummer und fügt die Historie dem Tooltip des Gegenstands hinzu.
 - **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — der eigenständige Spam-Blocker: er setzt Chat-Spammer automatisch auf die Sperrliste und versteckt alle ihre Nachrichten, ohne BadBoy.
 - **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — dieselbe Erkennungs-Engine als Begleiter für BadBoy, für Spieler, die Funkehs Spam-Blocker bereits nutzen.
+- **[Gran Ganga](https://www.curseforge.com/wow/addons/gran-ganga)** — liest das Auktionshaus und markiert echte Schnäppchen: Gegenstände, die unter dem stehen, was ein Händler zahlt (exakte Marge pro Stück, optionaler Direktkauf mit Zwei-Klick-Bestätigung) und Wiederverkaufskandidaten, mit einem Buch, was jeder Flip einbringt.
 
 Keines von ihnen benötigt die anderen; sie leben einfach in derselben Werkzeugkiste.
 

@@ -347,8 +347,8 @@ pack["7273"] = { "가즈릴라",
 pack["7275"] = { "네크룸 & 세즈지즈",
 "* 피라미드 이벤트 (해방된 죄수들이 당신을 공격): 그들이 나타날 때, 미니언 파도 이후에 처치하세요.",
 "* 세즈'지즈의 치유 - 재생 (|cff71d5ff|Hspell:8362|h[Renew]|h|r) 및 치유 (|cff71d5ff|Hspell:12039|h[Heal]|h|r) - 매번 방해하면, 그 콤보가 싸움을 길게 만듭니다.",
-"* 신성 방어 (|cff71d5ff|Hspell:13704|h[Divine Shield]|h|r) - 직접적인 피해를 차단합니다: 효과가 지속되는 동안, 노력 낭비를 방지합니다.",
-"* 열열병 (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) - 여기에도 나타납니다: 치료 가능한 질병, 해제 가능."
+"* 세즈지즈의 정신 외침 (|cff71d5ff|Hspell:13704|h[정신 외침]|h|r) - 근접 공격자들이 공포에 빠집니다: 거리를 유지하고 공포가 끝나기 전에는 다가가지 마세요.",
+"* 네크룸의 열열병 (|cff71d5ff|Hspell:8600|h[열열병]|h|r) - 계속 다시 나타납니다: 치료 가능한 질병, 떨어지는 즉시 해제."
 };
 
 -- [editor web 2026-10-16] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -371,8 +371,8 @@ pack["7795"] = { "수중 마법사 벨라타",
 pack["7796"] = { "네크룸 & 세즈지즈",
 "* 피라미드 이벤트 (해방된 죄수들이 당신을 공격): 그들이 나타날 때, 미니언 파도 이후에 처치하세요.",
 "* 세즈'지즈의 치유 - 재생 (|cff71d5ff|Hspell:8362|h[Renew]|h|r) 및 치유 (|cff71d5ff|Hspell:12039|h[Heal]|h|r) - 매번 방해하면, 그 콤보가 싸움을 길게 만듭니다.",
-"* 신성 방어 (|cff71d5ff|Hspell:13704|h[Divine Shield]|h|r) - 직접적인 피해를 차단합니다: 효과가 지속되는 동안, 노력 낭비를 방지합니다.",
-"* 열열병 (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) - 여기에도 나타납니다: 치료 가능한 질병, 해제 가능."
+"* 세즈지즈의 정신 외침 (|cff71d5ff|Hspell:13704|h[정신 외침]|h|r) - 근접 공격자들이 공포에 빠집니다: 거리를 유지하고 공포가 끝나기 전에는 다가가지 마세요.",
+"* 네크룸의 열열병 (|cff71d5ff|Hspell:8600|h[열열병]|h|r) - 계속 다시 나타납니다: 치료 가능한 질병, 떨어지는 즉시 해제."
 };
 
 -- [editor web 2026-10-16] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --

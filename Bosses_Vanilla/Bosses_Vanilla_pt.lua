@@ -344,8 +344,8 @@ pack["7273"] = { "Gahz'rilla",
 pack["7275"] = { "Nekrum & Sezz'ziz",
 "* Evento do par da pirâmide (os prisioneiros libertados se voltam contra você): envie-os quando aparecerem, após a onda de minões.",
 "* Cura de Sezz'ziz — Renovar (|cff71d5ff|Hspell:8362|h[Renovar]|h|r) e Cura (|cff71d5ff|Hspell:12039|h[Cura]|h|r) — interrompida sempre ou o par prolonga a luta.",
-"* Escudo Divino (|cff71d5ff|Hspell:13704|h[Escudo Divino]|h|r) bloqueia o dano diretamente: enquanto dura, o dano não desperdiça o esforço.",
-"* Febre (|cff71d5ff|Hspell:8600|h[Febre]|h|r) também aparece aqui: doença curável, dispel disponível."
+"* Grito Psíquico de Sezz'ziz (|cff71d5ff|Hspell:13704|h[Grito Psíquico]|h|r) semeia o pânico na melé próxima: mantenha distância e use um tótem de tremor, se houver.",
+"* Febre de Nekrum (|cff71d5ff|Hspell:8600|h[Febre]|h|r) reaparece sem parar: doença curável, dispel assim que cair."
 };
 
 -- [editor web 2026-10-14] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -368,8 +368,8 @@ pack["7795"] = { "Mago Hidromante Velratha",
 pack["7796"] = { "Nekrum & Sezz'ziz",
 "* Evento do par da pirâmide (os prisioneiros libertados se voltam contra você): envie-os quando aparecerem, após a onda de minões.",
 "* Cura de Sezz'ziz — Renovar (|cff71d5ff|Hspell:8362|h[Renovar]|h|r) e Cura (|cff71d5ff|Hspell:12039|h[Cura]|h|r) — interrompida sempre ou o par prolonga a luta.",
-"* Escudo Divino (|cff71d5ff|Hspell:13704|h[Escudo Divino]|h|r) bloqueia o dano diretamente: enquanto dura, o dano não desperdiça o esforço.",
-"* Febre (|cff71d5ff|Hspell:8600|h[Febre]|h|r) também aparece aqui: doença curável, dispel disponível."
+"* Grito Psíquico de Sezz'ziz (|cff71d5ff|Hspell:13704|h[Grito Psíquico]|h|r) semeia o pânico na melé próxima: mantenha distância e use um tótem de tremor, se houver.",
+"* Febre de Nekrum (|cff71d5ff|Hspell:8600|h[Febre]|h|r) reaparece sem parar: doença curável, dispel assim que cair."
 };
 
 -- [editor web 2026-10-14] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --

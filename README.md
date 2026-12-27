@@ -14,11 +14,11 @@ Bosses tells you how a boss fight works — in a few sharp lines, at the right m
 
 ## Coverage — every World of Warcraft expansion
 
-**13 data packs · ~1,810 boss entries · Spanish / English / French / German / Portuguese (Brazil) / Chinese (Simplified) / Russian / Korean.** From Molten Core to Midnight and everything in between, plus the WoW Forever (Classic+) timeline:
+**13 data packs · ~1,825 boss entries · Spanish / English / French / German / Portuguese (Brazil) / Chinese (Simplified) / Russian / Korean.** From Molten Core to Midnight and everything in between, plus the WoW Forever (Classic+) timeline:
 
 | Expansion | Packs | Bosses |
 |---|---|---|
-| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + the classic dungeons (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336 |
+| Vanilla | Molten Core, BWL, AQ20/40, Naxxramas, Onyxia + the classic dungeons (Gnomeregan, Scarlet Monastery, Maraudon, Uldaman, Zul'Farrak, Sunken Temple SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 347 |
 | The Burning Crusade | Karazhan to Sunwell, Heroic dungeons, Zul'Aman | 130 |
 | Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 dungeons, Onyxia, Trial of the Champion | 173 |
 | Cataclysm | Firelands, Dragon Soul, BWD + dungeons, ZA/ZG remakes | 113 |
@@ -30,9 +30,11 @@ Bosses tells you how a boss fight works — in a few sharp lines, at the right m
 | Dragonflight | Aberrus, Amirdrassil, Vault of the Incarnates + 9 dungeons + world bosses | 92 |
 | The War Within | The raids and dungeons of Khaz Algar | 80 |
 | Midnight | Current-expansion raids, dungeons, lairs and world bosses | 71 |
-| WoW Forever (Classic+) | City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 classic dungeons | 222 |
+| WoW Forever (Classic+) | City of Dalaran, Excavation Site, Ruins of Lordaeron, Hall of Thanes + 18 classic dungeons | 223 |
 
 Every pack above ships with **all eight languages complete**; a locale is only listed in-game once every entry of that pack is done, so what you see is what works.
+
+**Play in Retail's Classic Timewalking? The covered classics work there too**: Deadmines, Zul'Farrak, Dire Maul, both Stratholme entrances and the Blackrock Depths Timewalking raid — every encounter resolves by its own encounter ID, so the explanations land on the remastered names.
 
 ## What it does
 
@@ -41,10 +43,11 @@ Every pack above ships with **all eight languages complete**; a locale is only l
 - **Your own alert frame**: during combat the game blocks addon chat, so the full explanation lives on your screen — draggable, closable (X / ESC), **resizable**, collapsible to a single header bar, lockable in place, with previous/next buttons to walk back through the explanations you have already seen, and configurable opacity, maximum height and font size (the panel's "Alert frame" section, with an option to keep it always visible instead of auto-hiding after 15s); out of combat a **"To chat"** button shares it with the group, and in frame-only mode a **"To group"** button sends it to your raid / instance / party / say chat — it also shows the boss portrait, a header with the encounter you are in and the zone you are in, and five accent styles to choose from (gold, red, blue, green, violet)
 - **Spell names in the reader's own language**, resolved live from the game database (the tooltip shows the ability on hover)
 - **Smart channel choice**: raid / party / LFG instance chat automatically — or force guild / local / frame-only
+- **Fits the chat limit**: the client rejects messages over 255 characters, so every bullet is pre-cut at sentence boundaries against a 240-byte-by-wire budget (Cyrillic and CJK included) — a long line drips in two parts instead of dying silently, even when the text is one of your own saved notes
 - **Minimap button**: inside an instance it opens a dropdown with every boss of that zone; outside, it explains your target
 - **Your notes override the database**: `/bosses + text` adds your own line to any NPC, in any language, per character
-- **Edit any explanation in-game**: the alert frame's **edit** button (or `/bosses EDITAR [id]`) opens the note editor — add spell links and lines, reorder or remove them, and preview on the frame; an NPC with no entry yet also shows up in the frame, ready to be written from scratch
-- Settings panel in **Settings → AddOns → Bosses** — changes apply instantly, no external libraries
+- **Edit any explanation in-game**: the alert frame's **edit** button (or `/bosses EDITAR [id]`) opens the note editor — add spell links and lines, reorder or remove them, and hit Save to refresh the live window; an NPC with no entry yet also shows up in the frame, ready to be written from scratch
+- Settings panel in **Settings → AddOns → Bosses** — changes apply instantly
 - Optional **debug mode** writes a detection log to your `WTF` folder, so a silent boss is easy to report
 
 ## Quick start
@@ -91,6 +94,7 @@ The companion **GitHub project** carries the full changelog, coverage checklists
 - **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — counts your auction sale attempts per item: sold, expired and cancelled; announces the attempt number when you post and adds the history to the item's tooltip.
 - **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — the standalone spam blocker: it auto-blacklists chat spammers and hides all their messages, with no BadBoy needed.
 - **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — the same detection engine as a companion for BadBoy, for players who already run Funkeh's spam blocker.
+- **[Gran Ganga](https://www.curseforge.com/wow/addons/gran-ganga)** — reads the auction house and points out the real bargains: items listed below what a merchant pays (exact margin per unit, opt-in direct buy with double-click confirmation) and resale candidates, with a ledger of what each flip earns.
 
 None of them requires any of the others; they simply live in the same toolbox.
 

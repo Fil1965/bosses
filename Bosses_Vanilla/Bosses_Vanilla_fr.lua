@@ -806,8 +806,8 @@ pack["7795"] = { "Hydromancienne Velratha",
 bos = { "Nekrum et Sezz'ziz",
 	"* Couple de l'événement de la pyramide (les prisonniers libérés vous retournent) : on les dégage quand ils montent, après la vague de laquais.",
 	"* Les soins de Sezz'ziz — Rénovation (|cff71d5ff|Hspell:8362|h[Rénovation]|h|r) et Soins (|cff71d5ff|Hspell:12039|h[Soins]|h|r) — s'interrompent à chaque fois, sinon le couple traîne le combat.",
-	"* Le bouclier divin (|cff71d5ff|Hspell:13704|h[Bouclier divin]|h|r) bloque tout dégât net : tant que ça dure, le DPS ne dépense pas son effort.",
-	"* La Peste fébrile (|cff71d5ff|Hspell:8600|h[Peste fébrile]|h|r) sort aussi ici : maladie soignable, dispel disponible."
+	"* Le Cri psychique de Sezz'ziz (|cff71d5ff|Hspell:13704|h[Cri psychique]|h|r) panique la mêlée proche : à distance, et un totem de tremblement s'il y en a.",
+	"* La Peste fébrile de Nekrum (|cff71d5ff|Hspell:8600|h[Peste fébrile]|h|r) revient sans arrêt : maladie soignable, dispel dès qu'elle tombe."
 };
 pack["7796"] = bos;
 pack["7275"] = bos;

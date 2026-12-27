@@ -689,19 +689,23 @@ pack["7795"] = { "Hydromancer Velratha",
 bos = { "Nekrum & Sezz'ziz",
 	"* Pair of the pyramid event (the freed prisoners turn on you): dispatch them when they show up, after the minion wave.",
 	"* Sezz'ziz's heals — Renew (|cff71d5ff|Hspell:8362|h[Renew]|h|r) and Heal (|cff71d5ff|Hspell:12039|h[Heal]|h|r) — interrupted every time or the pair drags the fight out.",
-	"* Divine Shield (|cff71d5ff|Hspell:13704|h[Divine Shield]|h|r) blocks damage outright: while it lasts, damage doesn't waste the effort.",
-	"* Fevered Plague (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) shows up here too: curable disease, dispel available."
+	"* His Psychic Scream (|cff71d5ff|Hspell:13704|h[Psychic Scream]|h|r) panics the nearby melee: hold range and lean on a tremor totem when one is around.",
+	"* Nekrum's Fevered Plague (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) never stops coming: curable disease, dispel as soon as it lands."
 };
 
 pack["7796"] = bos;
 
 pack["7275"] = bos;
 
-pack["7267"] = { "Chief Ukorz Sandscalp",
-	"* The warlord atop the pyramid, with his right hand Ruuzlu (no entry of its own): head-on fight, tanked in place with hard physical damage.",
+bos = { "Chief Ukorz Sandscalp",
+	"* The warlord atop the pyramid, with his right hand Ruuzlu: head-on fight, tanked in place with hard physical damage.",
 	"* Ruuzlu falls FIRST: when the chief dies he enrages (+30% damage and +40% attack speed) and punishes whatever is left of the room.",
 	"* As his health drops he pops his Enrage (|cff71d5ff|Hspell:8269|h[Enrage]|h|r): the tank tightens up and healing carries the final stretch."
 };
+
+pack["7267"] = bos;
+
+pack["7797"] = bos;
 
 -- ----------------------------- --
 -- Maraudon : Zona 349 (classic) --

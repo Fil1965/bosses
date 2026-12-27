@@ -2,6 +2,10 @@
 
 All notable changes to Bosses are documented here.
 
+## [2.0.03] - 2026-12-27
+- Zul'Farrak: the pyramid pair, described right. Nekrum & Sezz'ziz never cast a Divine Shield — spell 13704 is Psychic Scream, the fear that panics the nearby melee: hold range and lean on a tremor totem when one is around. Fevered Plague (8600) is Nekrum's and keeps coming back, so the line names him. Fixed in the Vanilla and Forever packs, all 8 languages.
+- Forever: Ruuzlu, Ukorz's right hand, is explained now. His id (7797) shares Ukorz's entry, so targeting him at the pyramid top explains the fight instead of warning about a missing entry; the old (no entry of its own) wording is gone.
+
 ## [2.0.02] - 2026-12-25
 - **Fix: the alert frame's auto-hide countdown.** The progress bar along the bottom edge now drains smoothly instead of jumping back to full every tick. The countdown is a single deadline and the bar width is always a function of it (remaining / 15), while pausing keeps the remaining time, so a mouse-over pause or a layout change can no longer restart it. The window is no longer closed while the pointer is over it, and reopening it does not close instantly on a stale deadline. Also removed the temporary hover diagnostics and the retired timer handles.
 

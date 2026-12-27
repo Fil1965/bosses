@@ -413,19 +413,23 @@ pack["7795"] = { "Hydromantin Velratha",
 bos = { "Nekrum und Sezz'ziz",
 	"* Paar des Pyramiden-Ereignisses (die befreiten Gefangenen drehen sich um): sie erledigen, sobald sie auftauchen, nach der Anhänger-Welle.",
 	"* Sezz'ziz' Heilungen — Erneuerung (|cff71d5ff|Hspell:8362|h[Erneuerung]|h|r) und Heilen (|cff71d5ff|Hspell:12039|h[Heilen]|h|r) — werden jedes Mal gebrochen, sonst verlängert das Paar den Kampf.",
-	"* Das göttliche Schild (|cff71d5ff|Hspell:13704|h[Göttliches Schild]|h|r) blockiert jeden Schaden blank: solange es läuft, verschwendet der Schaden nichts.",
-	"* Die Fieberpest (|cff71d5ff|Hspell:8600|h[Fieberpest]|h|r) taucht hier auch auf: heilbare Krankheit, dispel verfügbar."
+	"* Sein Psychischer Schrei (|cff71d5ff|Hspell:13704|h[Psychischer Schrei]|h|r) versetzt die nahe Nahkampfgruppe in Panik: Abstand halten und mit Erdbebetotem, wenn eines da ist.",
+	"* Die Fieberpest von Nekrum (|cff71d5ff|Hspell:8600|h[Fieberpest]|h|r) kommt immer wieder: heilbare Krankheit, dispel sobald sie fällt."
 };
 
 pack["7796"] = bos;
 
 pack["7275"] = bos;
 
-pack["7267"] = { "Häuptling Ukorz Sandskalp",
-	"* Der Kriegsherr oben auf der Pyramide, mit seiner rechten Hand Ruuzlu (kein eigener Eintrag): frontaler Kampf, vor Ort getankt mit hartem körperlichem Schaden.",
+bos = { "Häuptling Ukorz Sandskalp",
+	"* Der Kriegsherr oben auf der Pyramide, mit seiner rechten Hand Ruuzlu: frontaler Kampf, vor Ort getankt mit hartem körperlichem Schaden.",
 	"* Ruuzlu fällt zuerst: stirbt der Häuptling, ergreift ihn die Wut (+30% Schaden, +40% Angriffstempo) und er straft ab, was von der Halle übrig bleibt.",
 	"* Sinkt sein Leben, wirft er seine Wut (|cff71d5ff|Hspell:8269|h[Wut]|h|r): der Tank hält hart und die Heilung trägt den Schluss."
 };
+
+pack["7267"] = bos;
+
+pack["7797"] = bos;
 
 -- ----------------------------- --
 -- Maraudon : Zona 349 (klassische Ära) --

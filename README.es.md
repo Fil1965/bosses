@@ -12,11 +12,11 @@ Bosses te explica cómo funciona un combate de jefe —en pocas líneas claras, 
 
 ## Cobertura — todas las expansiones de World of Warcraft
 
-**13 packs de datos · ~1.810 entradas de jefe · Español / Inglés / Francés / Alemán / Portugués (Brasil) / Chino (simplificado) / Ruso / Coreano.** Desde la Sima Ígnea hasta Midnight y todo lo demás, más la línea de WoW Forever (Classic+):
+**13 packs de datos · ~1.825 entradas de jefe · Español / Inglés / Francés / Alemán / Portugués (Brasil) / Chino (simplificado) / Ruso / Coreano.** Desde la Sima Ígnea hasta Midnight y todo lo demás, más la línea de WoW Forever (Classic+):
 
 | Expansión             | Packs                                                                                                                                                                                                           | Jefes |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Vanilla                | Sima Ígnea, BWL, AQ20/40, Naxxramas, Onyxia + las mazmorras clásicas (Gnomeregan, Monasterio Escarlata, Maraudon, Uldaman, Zul'Farrak, Templo Sumergido SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 336   |
+| Vanilla                | Sima Ígnea, BWL, AQ20/40, Naxxramas, Onyxia + las mazmorras clásicas (Gnomeregan, Monasterio Escarlata, Maraudon, Uldaman, Zul'Farrak, Templo Sumergido SoD, Stratholme, Dire Maul, Scholomance, Zul'Gurub…) | 347   |
 | The Burning Crusade    | De Karazhan a Sunwell, mazmorras heroicas, Zul'Aman                                                                                                                                                             | 130   |
 | Wrath of the Lich King | Naxxramas, Ulduar, ICC + 11 mazmorras, Onyxia, Trial of the Champion                                                                                                                                            | 173   |
 | Cataclysm              | Tierras de Fuego, Alma de Dragón, BWD + mazmorras, remakes de ZA/ZG                                                                                                                                            | 113   |
@@ -28,9 +28,11 @@ Bosses te explica cómo funciona un combate de jefe —en pocas líneas claras, 
 | Dragonflight           | Aberrus, Amirdrassil, Bóveda de los Encarnados + 9 mazmorras + jefes de mundo                                                                                                                                  | 92    |
 | The War Within         | Las bandas y mazmorras de Khaz Algar                                                                                                                                                                            | 80    |
 | Midnight               | Bandas, mazmorras, lairs y jefes de mundo de la expansión vigente                                                                                                                                              | 71    |
-| WoW Forever (Classic+) | La línea Camelot: Ciudad de Dalaran, Excavación: Los Humedales, Ruinas de Lordaeron, Salón de los Thanes + 18 mazmorras clásicas                                                                             | 222   |
+| WoW Forever (Classic+) | La línea Camelot: Ciudad de Dalaran, Excavación: Los Humedales, Ruinas de Lordaeron, Salón de los Thanes + 18 mazmorras clásicas                                                                             | 223   |
 
 Los trece packs de arriba embarcan con **los ocho idiomas completos**; un locale solo se lista in-game cuando cada entrada de ese pack está acabada, así que lo que ves es lo que funciona.
+
+**¿Timewalking clásico en Retail? Las clásicas cubiertas también funcionan ahí**: Deadmines, Zul'Farrak, Dire Maul, las dos entradas de Stratholme y la banda Timewalking de Brazanegra — cada encuentro se resuelve por su propio encounter ID, así que las explicaciones salen con los nombres del remake.
 
 ## Qué hace
 
@@ -39,10 +41,11 @@ Los trece packs de arriba embarcan con **los ocho idiomas completos**; un locale
 - **Tu propio frame de alerta**: durante el combate el juego bloquea el chat de addons, así que la explicación completa vive en tu pantalla — arrastrable, cerrable (X / ESC), **redimensionable**, colapsable a una sola barra de cabecera, con la posición bloqueable, botones de anterior/siguiente para volver a las explicaciones ya vistas, y opacidad, alto máximo y tamaño de fuente configurables (sección «Frame de alerta» del panel, con la opción de mantenerlo siempre visible en vez de auto-ocultarlo a los 15 s); fuera de combate un botón **"Al chat"** la comparte con el grupo, y en modo solo frame un botón **"Al grupo"** la manda a tu chat de raid / instancia / grupo / say — además muestra el retrato del jefe, una cabecera con el encuentro en curso y la zona en la que estás, y cinco estilos de acento para elegir (dorado, rojo, azul, verde, violeta)
 - **Nombres de hechizo en el idioma del lector**, resueltos en vivo contra la base de datos del juego (el tooltip muestra la habilidad al pasar el ratón)
 - **Elección inteligente de canal**: raid / grupo / chat de mazmorra LFG automáticamente — o fuerza gremio / local / solo frame
+- **Cabe en el límite del chat**: el cliente rechaza los mensajes de chat de más de 255 caracteres, así que cada viñeta se reparte antes de salir — cortada por fin de frase con el presupuesto de 240 bytes al cable (cirílico y CJK incluidos) — una línea larga gotea en dos partes en lugar de morir en silencio, incluso cuando el texto es una de tus propias notas guardadas
 - **Botón de minimapa**: dentro de una mazmorra abre un desplegable con cada jefe de esa zona; fuera, explica a tu objetivo
 - **Tus notas pisan la base de datos**: `/bosses + texto` añade tu propia línea a cualquier NPC, en cualquier idioma, por personaje
-- **Edita cualquier explicación en el juego**: el botón **editar** del frame de alerta (o `/bosses EDITAR [id]`) abre el editor de notas — añade enlaces y líneas, reordénalas o quítalas, y prueba el resultado en el frame; un NPC sin entrada también aparece en el frame, listo para escribirlo desde cero
-- Panel de ajustes en **Configuración → AddOns → Bosses** — los cambios aplican al instante, sin librerías externas
+- **Edita cualquier explicación en el juego**: el botón **editar** del frame de alerta (o `/bosses EDITAR [id]`) abre el editor de notas — añade enlaces y líneas, reordénalas o quítalas, y con Guardar refrescas la ventana en vivo; un NPC sin entrada también aparece en el frame, listo para escribirlo desde cero
+- Panel de ajustes en **Configuración → AddOns → Bosses** — los cambios aplican al instante
 - Opcional **modo depuración** que escribe un registro de detección en tu carpeta `WTF`, para que un jefe mudo sea fácil de reportar
 
 ## Inicio rápido
@@ -89,6 +92,7 @@ El **proyecto de GitHub** complementario lleva el changelog completo, listas de 
 - **[RepostTracker](https://www.curseforge.com/wow/addons/reposttracker-count-auction-sale-attempts-per-item)** — cuenta tus intentos de venta en la casa de subastas, objeto por objeto: vendido, caducado y cancelado; anuncia el número de intento al publicar y añade el historial al tooltip del objeto.
 - **[AutoBlacklist](https://www.curseforge.com/wow/addons/autoblacklist-standalone-remove-leveling-services)** — el bloqueador de spam independiente: añade a la lista negra a quienes hacen spam en el chat y oculta todos sus mensajes, sin necesidad de BadBoy.
 - **[BadBoy_AutoBlacklist](https://www.curseforge.com/wow/addons/badboy-autoblacklist-remove-services-spam-pay-in)** — el mismo motor de detección como complemento de BadBoy, para quien ya usa el bloqueador de spam de Funkeh.
+- **[Gran Ganga](https://www.curseforge.com/wow/addons/gran-ganga)** — lee la casa de subastas y señala las gangas de verdad: objetos listados por debajo de lo que paga un mercader (margen exacto por unidad, compra directa opcional con confirmación de doble clic) y candidatos de reventa, con un libro de lo que gana cada operación.
 
 Ninguno de ellos necesita a los demás; simplemente conviven en la misma caja de herramientas.
 

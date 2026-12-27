@@ -793,8 +793,8 @@ pack["7795"] = { "Hidromántica Velratha",
 bos = { "Nekrum y Sezz'ziz",
 	"* Pareja del evento de la pirámide (los prisioneros liberados traicionan): se despachan cuando salen, tras la ronda de esbirros.",
 	"* Las sanaciones de Sezz'ziz — Renovar (|cff71d5ff|Hspell:8362|h[Renovar]|h|r) y Sanar (|cff71d5ff|Hspell:12039|h[Sanar]|h|r) — se cortan siempre o la pareja alarga la pelea.",
-	"* El Escudo divino (|cff71d5ff|Hspell:13704|h[Escudo divino]|h|r) corta el daño por completo: mientras dura, el DPS no pierde el tiempo.",
-	"* La Peste febril (|cff71d5ff|Hspell:8600|h[Peste febril]|h|r) sale también aquí: enfermedad curable, dispel disponible."
+	"* El Grito psíquico de Sezz'ziz (|cff71d5ff|Hspell:13704|h[Grito psíquico]|h|r) siembra el pánico en la melé cercana: se aguanta a distancia y con tótem de temblor si lo hay.",
+	"* La Peste febril de Nekrum (|cff71d5ff|Hspell:8600|h[Peste febril]|h|r) reaparece sin parar: enfermedad curable, dispel en cuanto cae."
 };
 pack["7796"] = bos;
 pack["7275"] = bos;

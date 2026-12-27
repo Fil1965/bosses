@@ -791,8 +791,8 @@ pack["7795"] = { "Hydromancer Velratha",
 bos = { "Nekrum & Sezz'ziz",
 	"* Pair of the pyramid event (the freed prisoners turn on you): dispatch them when they show up, after the minion wave.",
 	"* Sezz'ziz's heals — Renew (|cff71d5ff|Hspell:8362|h[Renew]|h|r) and Heal (|cff71d5ff|Hspell:12039|h[Heal]|h|r) — interrupted every time or the pair drags the fight out.",
-	"* Divine Shield (|cff71d5ff|Hspell:13704|h[Divine Shield]|h|r) blocks damage outright: while it lasts, damage doesn't waste the effort.",
-	"* Fevered Plague (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) shows up here too: curable disease, dispel available."
+	"* His Psychic Scream (|cff71d5ff|Hspell:13704|h[Psychic Scream]|h|r) panics the nearby melee: hold range and lean on a tremor totem when one is around.",
+	"* Nekrum's Fevered Plague (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) never stops coming: curable disease, dispel as soon as it lands."
 };
 pack["7796"] = bos;
 pack["7275"] = bos;

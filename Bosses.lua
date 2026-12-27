@@ -3157,8 +3157,14 @@ local ORDEN_ERA = {
 	"legion", "bfa", "shadowlands", "dragonflight", "tww", "midnight", "forever",
 };
 local RANGO_ERA = {};
-for i, e in ipairs(ORDEN_ERA) do
-	RANGO_ERA[e] = i;
+-- El do…end aísla el for del bloque principal: rilua 0.1.35 (gate check-lua51)
+-- filtra las variables del for al ámbito padre y, con los ~196 locales de
+-- arriba, dispara el límite de 200 del bloque principal. En el cliente el for
+-- ya tiene su propio ámbito: no cambia el comportamiento.
+do
+	for i, e in ipairs(ORDEN_ERA) do
+		RANGO_ERA[e] = i;
+	end
 end
 
 -- Respaldo si el .toc no declara la era (pack antiguo o copia suelta).

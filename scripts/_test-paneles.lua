@@ -4,6 +4,7 @@
 -- Se ejecuta con el Lua que lleva Pandoc (el de la casa):
 --
 --   pandoc lua scripts\_test-paneles.lua
+--   ..\_WOW\_tools\rilua\bin\rilua.exe scripts\_test-paneles.lua   (Lua 5.1.1 real)
 --
 -- El trick: se falsea la API de WoW con stubs (CreateFrame, texturas,
 -- fontstrings…) y se carga Modules\UI.lua de la librería REAL contra ellos.

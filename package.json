@@ -1,6 +1,6 @@
 {
   "name": "bosses",
-  "version": "2.0.02",
+  "version": "2.0.03",
   "description": "Describes Boss Encounters",
   "license": "MIT",
   "author": "Philippe Mingo <pmingo@gmail.com>",
@@ -27,6 +27,7 @@
   ],
   "scripts": {
     "test": "echo \"No tests configured\" && exit 0",
+    "check:lua51": "node ../_WOW/_tools/rilua/check-lua51.mjs",
     "start": "node --env-file=.env web-editor/server.mjs",
     "update": "node scripts/update.mjs",
     "package": "node scripts/package.mjs",

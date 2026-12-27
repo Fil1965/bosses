@@ -345,8 +345,8 @@ pack["7273"] = { "嘎什里拉",
 pack["7275"] = { "纳克鲁姆 & 塞兹兹兹",
 "* 金字塔事件（被释放的囚犯反叛你）：当他们出现时，立即击杀他们，在小怪波数之后。",
 "* Sezz'ziz 的治疗——恢复 (|cff71d5ff|Hspell:8362|h[Renew]|h|r) 和治疗 (|cff71d5ff|Hspell:12039|h[Heal]|h|r)——每次被打断，或者这对角色会拖延战斗。",
-"* 神圣护盾 (|cff71d5ff|Hspell:13704|h[Divine Shield]|h|r) 直接阻挡伤害：在护盾生效期间，伤害不会浪费精力。",
-"* 发烧瘟 (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) 也会出现：可治疗的疾病，驱散可用。"
+"* 塞兹兹兹的精神尖叫 (|cff71d5ff|Hspell:13704|h[精神尖叫]|h|r) 让附近的近战陷入恐慌：保持距离，恐惧结束前不要贴近。",
+"* 纳克鲁姆的发烧瘟 (|cff71d5ff|Hspell:8600|h[发烧瘟]|h|r) 会反复出现：可治疗的疾病，落下后立即驱散。"
 };
 
 -- [editor web 2026-10-15] Importada de EN (SIN nombre oficial: EN provisional); tácticas pendientes --
@@ -369,8 +369,8 @@ pack["7795"] = { "水之法师 维尔拉塔",
 pack["7796"] = { "纳克鲁姆 & 塞兹齐兹",
 "* 金字塔事件（被释放的囚犯反叛你）：当他们出现时，立即击杀他们，在小怪波数之后。",
 "* Sezz'ziz 的治疗——恢复 (|cff71d5ff|Hspell:8362|h[Renew]|h|r) 和治疗 (|cff71d5ff|Hspell:12039|h[Heal]|h|r)——每次被打断，或者这对角色会拖延战斗。",
-"* 神圣护盾 (|cff71d5ff|Hspell:13704|h[Divine Shield]|h|r) 直接阻挡伤害：在护盾生效期间，伤害不会浪费精力。",
-"* 发烧瘟 (|cff71d5ff|Hspell:8600|h[Fevered Plague]|h|r) 也会出现：可治疗的疾病，驱散可用。"
+"* 塞兹兹兹的精神尖叫 (|cff71d5ff|Hspell:13704|h[精神尖叫]|h|r) 让附近的近战陷入恐慌：保持距离，恐惧结束前不要贴近。",
+"* 纳克鲁姆的发烧瘟 (|cff71d5ff|Hspell:8600|h[发烧瘟]|h|r) 会反复出现：可治疗的疾病，落下后立即驱散。"
 };
 
 -- [editor web 2026-10-15] Importada de EN (nombre del diario de Blizzard); tácticas pendientes --

@@ -3,7 +3,7 @@
 ## Notes: Boss explanations for Mists of Pandaria raids, dungeons and world bosses (ES/EN)
 ## Notes-esES: Explicaciones de las bandas, mazmorras y jefes de mundo de Mists of Pandaria (ES/EN)
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 2.0.02
+## Version: 2.0.03
 ## X-Curse-Project-ID: 1718012
 ## IconTexture: Interface\Icons\INV_Misc_OgrePinata
 ## Dependencies: Bosses

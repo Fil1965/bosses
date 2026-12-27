@@ -4,6 +4,7 @@
 -- comprueba que la ventana de explicación se monta, pinta y aguanta:
 --
 --     pandoc lua scripts\_test-frame.lua      (desde la raíz del repo)
+--     ..\_WOW\_tools\rilua\bin\rilua.exe scripts\_test-frame.lua   (Lua 5.1.1 real)
 --
 -- Qué cubre:
 --   · la cabecera de la casa (PMingLib 12.1.010): banda, título, subtítulo,
@@ -19,6 +20,13 @@
 -- así que el test lo encuentra por _G.
 
 local RAIZ = "."; -- la raíz del repo de Bosses (el test se ejecuta desde aquí)
+
+-- Lua 5.1 (cliente y rilua) exige loadstring para cargar una cadena; Lua 5.4
+-- (pandoc) usa load. Con esto el banco corre igual en ambos.
+local function cargarLua(codigo, nombre)
+	if loadstring then return loadstring(codigo, nombre) end
+	return load(codigo, nombre);
+end;
 
 -- --------------------------------------------------------------- stubs WoW
 local metodoVacio = function() end;
@@ -241,7 +249,7 @@ if os.getenv("BOSSES_SIN_LIB") == nil then
 	local fhLib = assert(io.open("..\\_lib\\PMingLib\\Modules\\UI.lua", "rb"));
 	local srcLib = fhLib:read("*a");
 	fhLib:close();
-	local chunkLib = assert(load(srcLib, "@UI.lua"));
+	local chunkLib = assert(cargarLua(srcLib, "@UI.lua"));
 	chunkLib("PMingLib", NS, NS);
 end;
 
@@ -251,7 +259,7 @@ local Bosses = setmetatable({}, { __index = function(_, k) return k end });
 local fh = assert(io.open(RAIZ .. "\\Bosses.lua", "rb"));
 local src = fh:read("*a");
 fh:close();
-local chunk, err = load(src, "@Bosses.lua");
+local chunk, err = cargarLua(src, "@Bosses.lua");
 if not chunk then
 	realprint("✗ no se pudo cargar Bosses.lua: " .. tostring(err));
 	os.exit(1);
