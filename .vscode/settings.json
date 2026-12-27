@@ -23,6 +23,9 @@
         "UNKNOWNOBJECT",
         "UIParent",
         "ChatFrame_OnHyperlinkShow",
-        "AddonCompartmentFrame"
-    ]
+        "AddonCompartmentFrame",
+        "GameTooltipTextLeft1",
+        "ALTERNATE_POWER_INDEX"
+    ],
+    "Lua.type.weakUnionCheck": true
 }
