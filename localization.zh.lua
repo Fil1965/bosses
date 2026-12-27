@@ -72,6 +72,7 @@ if GetLocale() == "zhCN" then
     L["HELP9"] = "/bosses DEBUG on|off|清空|clear : 调试日志（WTF 文件夹中的文件）；/bosses LOG [n] : 显示最近的几行。";
     L["HELP10"] = "/bosses CANAL FRAME : 全部输出到警报框（仅你）。";
     L["HELP11"] = "/bosses EDITAR [id] : 打开说明编辑器（存放你自己的备注的 UI）。";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : 显示或清除首领击杀持久数据。";
 
     L[": This NPC is not described."] = ": 该 NPC 未被说明。";
     L["|cff33ff99Left click|r - Explains target NPC"] = "|cff33ff99左键|r - 说明选中的 NPC。";

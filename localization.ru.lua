@@ -72,6 +72,7 @@ if GetLocale() == "ruRU" then
     L["HELP9"] = "/bosses DEBUG on|off|очистить|clear : журнал отладки (файл в WTF); /bosses LOG [n] : показывает последние строки.";
     L["HELP10"] = "/bosses CANAL FRAME : Всё в окно оповещений (только вы).";
     L["HELP11"] = "/bosses EDITAR [id] : Открывает редактор объяснений (UI для ваших собственных заметок).";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : Показывает или очищает сохранённую статистику боссов.";
 
     L[": This NPC is not described."] = ": Этот NPC не описан.";
     L["|cff33ff99Left click|r - Explains target NPC"] = "|cff33ff99Клик слева.|r - Объясняет выбранного NPC.";

@@ -72,6 +72,7 @@ if GetLocale() == "koKR" then
     L["HELP9"] = "/bosses DEBUG on|off|비우기|clear : 디버그 로그(WTF 폴더의 파일); /bosses LOG [n] : 최근 줄을 표시합니다.";
     L["HELP10"] = "/bosses CANAL FRAME : 모두 경고 프레임으로 출력(나만).";
     L["HELP11"] = "/bosses EDITAR [id] : 설명 편집기를 엽니다(내 메모용 UI).";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : 저장된 보스 처치 지표를 표시하거나 삭제합니다.";
 
     L[": This NPC is not described."] = ": 이 NPC는 설명되어 있지 않습니다.";
     L["|cff33ff99Left click|r - Explains target NPC"] = "|cff33ff99왼쪽 클릭.|r - 선택한 NPC를 설명합니다.";

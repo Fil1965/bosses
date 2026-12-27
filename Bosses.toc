@@ -1,7 +1,7 @@
 ## Interface: 120105, 120107, 50504, 20506, 11509, 16001
 ## Title: Bosses
 ## Author: Philippe Mingo pmingo AT gmail DOT com
-## Version: 2.0.03
+## Version: 2.0.04
 ## Notes: Describes Boss Encounters
 ## Notes-esES: Describe Encuentros en Instancias
 ## Notes-frFR: Décrit les rencontres de boss
@@ -15,7 +15,7 @@
 ## RequiredDeps: PMingLib
 ## X-Curse-Project-ID: 1718012
 ## X-License: MIT
-## SavedVariablesPerCharacter: BossesConfig BosesConfig
+## SavedVariablesPerCharacter: BossesConfig BossesMetrics BosesConfig
 ## SavedVariables: BossesDebug BosesDebug
 libs\LibStub\LibStub.lua
 libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

@@ -51,6 +51,7 @@ local estiloChecks = nil; -- estilo de acento del frame (1.0.29)
 local encuentroActivo = nil;   -- nombre del encuentro en curso (ENCOUNTER_START)
 local encuentroActivoID = nil; -- id del encuentro en curso (arg1 de ENCOUNTER_START)
 local contadorEncuentros = 0;  -- ENCOUNTER_START recibidos desde la carga (diagnóstico)
+local metricasBosses = { encounter = nil, muertes = {} };
 
 -- esSecreto: true si v es un valor secreto de Midnight (o el cliente no
 -- tiene issecretvalue → nunca es secreto). Se declara ANTES de aTexto y
@@ -318,6 +319,232 @@ local function initBossesConfig()
 	if BossesConfig.MinimapPos == nil then
 		BossesConfig.MinimapPos = 45; -- posición por omisión en grados
 	end
+end
+
+-- Métricas persistentes de jefes (por personaje).
+-- Clave primaria: encounterID del juego. Si no existe, cae a NPC id y, al
+-- final, a un nombre normalizado. Las SavedVariables se escriben al logout o
+-- /reload; las consultas inmediatas usan ya la tabla en memoria.
+do
+local function initBossesMetrics()
+	if type(BossesMetrics) ~= "table" then
+		BossesMetrics = {};
+	end
+	if type(BossesMetrics.encounters) ~= "table" then
+		BossesMetrics.encounters = {};
+	end
+	if BossesMetrics.version == nil then
+		BossesMetrics.version = getVersion();
+	end
+end
+
+local function claveMetrica(encounterID, npcID, nombre)
+	if encounterID ~= nil then
+		if esSecreto(encounterID) then
+			encounterID = nil;
+		end
+	end
+	if encounterID ~= nil then
+		local enc = tostring(encounterID);
+		if enc ~= "" and enc ~= "0" then
+			return "enc:" .. enc;
+		end
+	end
+	if npcID ~= nil then
+		if esSecreto(npcID) then
+			npcID = nil;
+		end
+	end
+	if npcID ~= nil then
+		local npc = tostring(npcID);
+		if npc ~= "" and npc ~= "0" then
+			return "npc:" .. npc;
+		end
+	end
+	if nombre ~= nil and not esSecreto(nombre) then
+		local normalizado = tostring(nombre):lower();
+		normalizado = normalizado:gsub("^%s+", ""):gsub("%s+$", "");
+		if normalizado ~= nil and normalizado ~= "" then
+			return "name:" .. normalizado;
+		end
+	end
+	return nil;
+end
+
+local function metricasDetectar(encounterID, npcID, nombre, contarIntento)
+	metricasBosses.init();
+	local clave = claveMetrica(encounterID, npcID, nombre);
+	if clave == nil then
+		metricasBosses.encounter = nil;
+		return nil;
+	end
+
+	if contarIntento == false and metricasBosses.encounter ~= nil
+		and metricasBosses.encounter.key == clave then
+		return clave;
+	end
+
+	local registro = BossesMetrics.encounters[clave];
+	if type(registro) ~= "table" then
+		registro = {
+			encounterID = encounterID and tostring(encounterID) or nil,
+			npcID = npcID and tostring(npcID) or nil,
+			name = nombre and aTexto(nombre) or nil,
+			attempts = 0,
+			kills = 0,
+			totalSeconds = 0,
+			bestSeconds = nil,
+			lastSeconds = nil,
+			lastKill = nil,
+		};
+		BossesMetrics.encounters[clave] = registro;
+	elseif nombre ~= nil and not esSecreto(nombre) then
+		registro.name = aTexto(nombre);
+		if npcID ~= nil then registro.npcID = tostring(npcID); end
+		if encounterID ~= nil then registro.encounterID = tostring(encounterID); end
+	end
+
+	if contarIntento ~= false then
+		registro.attempts = (tonumber(registro.attempts) or 0) + 1;
+	end
+	metricasBosses.encounter = {
+		key = clave,
+		startedAt = GetTime(),
+		encounterID = encounterID and tostring(encounterID) or nil,
+		npcID = npcID and tostring(npcID) or nil,
+		name = nombre and aTexto(nombre) or nil,
+	};
+	return clave;
+end
+
+local function metricasFijarNpc(npcID)
+	if npcID == nil or metricasBosses.encounter == nil then
+		return;
+	end
+	metricasBosses.encounter.npcID = tostring(npcID);
+	local registro = BossesMetrics and BossesMetrics.encounters
+		and BossesMetrics.encounters[metricasBosses.encounter.key];
+	if type(registro) == "table" then
+		registro.npcID = tostring(npcID);
+	end
+end
+
+local function metricasRegistrarMuerte(encounterID, npcID, nombre)
+	initBossesMetrics();
+
+	local clave = nil;
+	if metricasBosses.encounter ~= nil then
+		clave = metricasBosses.encounter.key;
+	elseif encounterID ~= nil or npcID ~= nil or nombre ~= nil then
+		clave = claveMetrica(encounterID, npcID, nombre);
+	end
+	if clave == nil then
+		return;
+	end
+	if metricasBosses.muertes[clave] then
+		return;
+	end
+
+	local registro = BossesMetrics.encounters[clave];
+	if type(registro) ~= "table" then
+		registro = {
+			encounterID = encounterID and tostring(encounterID) or nil,
+			npcID = npcID and tostring(npcID) or nil,
+			name = nombre and aTexto(nombre) or nil,
+			attempts = 0,
+			kills = 0,
+			totalSeconds = 0,
+			bestSeconds = nil,
+			lastSeconds = nil,
+			lastKill = nil,
+		};
+		BossesMetrics.encounters[clave] = registro;
+	end
+
+	local elapsed = nil;
+	if metricasBosses.encounter ~= nil and metricasBosses.encounter.startedAt ~= nil then
+		elapsed = math.max(0, GetTime() - metricasBosses.encounter.startedAt);
+	end
+
+	registro.kills = (tonumber(registro.kills) or 0) + 1;
+	if elapsed ~= nil then
+		elapsed = math.floor(elapsed + 0.5);
+		registro.lastSeconds = elapsed;
+		registro.totalSeconds = (tonumber(registro.totalSeconds) or 0) + elapsed;
+		if registro.bestSeconds == nil or elapsed < registro.bestSeconds then
+			registro.bestSeconds = elapsed;
+		end
+	end
+	if time ~= nil then
+		registro.lastKill = time();
+	end
+
+	metricasBosses.muertes[clave] = true;
+	debugLog("METRICAS", "muerte", clave, elapsed ~= nil and tostring(elapsed) .. "s" or "sin tiempo");
+end
+
+local function metricasLimpiarEncuentro()
+	metricasBosses.encounter = nil;
+end
+
+local function formatoTiempo(segundos)
+	local s = tonumber(segundos);
+	if s == nil then
+		return "-";
+	end
+	s = math.max(0, math.floor(s + 0.5));
+	local m = math.floor(s / 60);
+	s = s - (m * 60);
+	if m > 0 then
+		return string.format("%d:%02d", m, s);
+	end
+	return tostring(s) .. "s";
+end
+
+local function mostrarMetricas()
+	initBossesMetrics();
+	local filas = {};
+	for _, registro in pairs(BossesMetrics.encounters) do
+		if type(registro) == "table" and (tonumber(registro.kills) or 0) > 0 then
+			filas[#filas + 1] = registro;
+		end
+	end
+	table.sort(filas, function(a, b)
+		local ak = tonumber(a.kills) or 0;
+		local bk = tonumber(b.kills) or 0;
+		if ak ~= bk then return ak > bk; end
+		return tostring(a.name or "") < tostring(b.name or "");
+	end);
+
+	if #filas == 0 then
+		dsp("Métricas: todavía no hay jefes muertos registrados");
+		return;
+	end
+
+	dsp("Métricas de jefes muertos:");
+	for i, registro in ipairs(filas) do
+		if i > 25 then break; end
+		local promedio = nil;
+		local kills = tonumber(registro.kills) or 0;
+		local total = tonumber(registro.totalSeconds);
+		if kills > 0 and total ~= nil then
+			promedio = math.floor((total / kills) + 0.5);
+		end
+		dsp(string.format("%s - kills=%d, último=%s, mejor=%s, media=%s",
+			tostring(registro.name or "(sin nombre)"),
+			kills,
+			formatoTiempo(registro.lastSeconds),
+			formatoTiempo(registro.bestSeconds),
+			formatoTiempo(promedio)));
+	end
+end
+
+metricasBosses.init = initBossesMetrics;
+metricasBosses.detectar = metricasDetectar;
+metricasBosses.fijarNpc = metricasFijarNpc;
+metricasBosses.registrarMuerte = metricasRegistrarMuerte;
+metricasBosses.limpiarEncuentro = metricasLimpiarEncuentro;
+metricasBosses.mostrar = mostrarMetricas;
 end
 
 local function autoChannel()
@@ -4015,6 +4242,9 @@ local function explicarEncuentroAutomatico(encounterID, nombreEncuentro, claveGr
 	end
 
 	local id = intento();
+	if id ~= nil then
+		metricasBosses.fijarNpc(id);
+	end
 	if id == nil then
 		-- Reintento tardío: las unidades boss1..N a veces aparecen después
 		C_Timer.After(2, function()
@@ -5843,6 +6073,15 @@ local function bossesGestor(msg, editbox)
 				escribir(log[i]);
 			end
 		end
+	elseif cmd == "METRICAS" or cmd == "METRICS" then
+		if txt == "vaciar" or txt == "clear" or txt == "limpar" or txt == "очистить" or txt == "清空" or txt == "비우기" then
+			BossesMetrics = { version = getVersion(), encounters = {} };
+			metricasBosses.encounter = nil;
+			metricasBosses.muertes = {};
+			dsp("Métricas de jefes borradas");
+		else
+			metricasBosses.mostrar();
+		end
 	elseif cmd == "EDITAR" or cmd == "EDIT" then
 		-- Editor de explicaciones in-game (2026): UI profesional de las notas
 		-- del usuario. Con id directo si trae; si no, el NPC marcado. En
@@ -5887,6 +6126,7 @@ local function bossesGestor(msg, editbox)
 		dsp(L["HELP9"]);
 		dsp(L["HELP10"]);
 		dsp(L["HELP11"]);
+		dsp(L["HELP12"]);
 		local packs = BossesAPI.list();
 		if #packs > 0 then
 			dsp(L["Data packs"] .. ": " .. table.concat(packs, ", "));
@@ -6126,6 +6366,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		end
 
 		initBossesConfig();
+		metricasBosses.init();
 		activarPacks();
 		-- Precalienta los índices de nombres y cobertura ENC: así el coste de
 		-- construirlos NO cae en mitad del primer grito de combate o del
@@ -6160,6 +6401,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		encuentroActivo = arg2; -- nombre localizado del encuentro (fallback de los GUIDs secretos)
 		encuentroActivoID = arg1; -- id del encuentro (para las criaturas vía diario)
 		contadorEncuentros = contadorEncuentros + 1;
+		metricasBosses.detectar(arg1, nil, arg2);
 		forzarLocal = false;
 		if IsInInstance() then
 			-- ENCOUNTER_START de la propia instancia = pulleo seguro: la
@@ -6194,10 +6436,14 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		end
 	elseif event == "ENCOUNTER_END" then
 		debugLog("ENCOUNTER_END", "enc=" .. aTexto(arg1), "nombre=" .. aTexto(arg2), "exito=" .. aTexto(arg5));
+		if arg5 ~= nil and arg5 ~= 0 and arg5 ~= false then
+			metricasBosses.registrarMuerte(arg1, nil, arg2);
+		end
 		encuentroActivo = nil;
 		encuentroActivoID = nil;
 		explicadosRecientes = {};
 		finCombate = GetTime();
+		metricasBosses.limpiarEncuentro();
 		-- Pelea de jefe de mundo vista SIN entrar en combate (la tira otro):
 		-- el PLAYER_REGEN_ENABLED del dueño no llega nunca y el frame colgaba
 		-- abierto tras la muerte. Mismo reparto de gracia: 15 s y se apaga.
@@ -6216,6 +6462,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 			table.insert(detalle, u.id);
 		end
 		debugLog("IEEU", #detalle > 0 and table.concat(detalle, ",") or "sin unidades", "encActivo=" .. tostring(encuentroActivoID));
+		if encuentroActivoID == nil and #unidades > 0 then
+			metricasBosses.detectar(nil, unidades[1].id, unidades[1].nombre, false);
+		end
 		if BossesConfig.AUTO_ENC and encuentroActivoID == nil then
 			for _, u in ipairs(unidades) do
 				local entrada = buscarEntrada(u.id);
@@ -6238,6 +6487,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 		end
 	elseif event == "BOSS_KILL" then
 		debugLog("BOSS_KILL", "enc=" .. aTexto(arg1), "nombre=" .. aTexto(arg2));
+		metricasBosses.registrarMuerte(arg1, nil, arg2);
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		-- Radar de instancia: identifica la zona para el desplegable
 		detectarInstancia();
@@ -6274,6 +6524,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, ar
 			-- npcIdFromGUID ya lleva pcall + tonumber + id>0 + check de secreto:
 			-- no tocamos strsplit a pelo sobre un GUID que puede ser secreto.
 			local npcIdHablante = npcIdFromGUIDChecked(guidHablante);
+			if npcIdHablante ~= nil then
+				metricasBosses.detectar(nil, npcIdHablante, sender, false);
+			end
 			asegurarIndice();
 			local clave = normalizarNombre(sender);
 			local registro = indiceNombres[clave];

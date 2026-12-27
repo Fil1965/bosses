@@ -18,6 +18,7 @@ if GetLocale() == "deDE" then
     L["HELP9"] = "/bosses DEBUG on|off|vaciar|clear : Debug-Protokoll (WTF-Datei); /bosses LOG [n] : letzte Zeilen anzeigen."
     L["HELP10"] = "/bosses CANAL frame : Alles im Alarmfenster (nur Sie).";
     L["HELP11"] = "/bosses EDITAR [id] : Öffnet den Erklärungs-Editor (die Oberfläche für deine eigenen Notizen).";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : Zeigt oder löscht persistente Boss-Metriken.";
     L["CanalGrupo"] = "Gruppe/Raid aktuell";
     L["OutputNormal"] = "Normale Ausgabe (nur Sie)";
     L["CanalFrame"] = "Alarmfenster (nur Sie)";

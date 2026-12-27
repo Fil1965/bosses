@@ -18,6 +18,7 @@ if GetLocale() == "enUS" or GetLocale() == "enGB" then
     L["HELP9"] = "/bosses DEBUG on|off|vaciar|clear : debug log (WTF file); /bosses LOG [n] : show last lines";
     L["HELP10"] = "/bosses CANAL frame : Everything in the alert frame (only you)";
     L["HELP11"] = "/bosses EDITAR [id] : Opens the explanation editor (edit your own notes with a real UI)";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : Shows or clears persistent boss kill metrics";
     L["Language"] = "Language";
     L["Spanish"] = "Spanish";
     L["English"] = "English";

@@ -73,6 +73,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
     L["HELP9"] = "/bosses DEBUG on|off|vaciar|clear : registro de depuración (fichero en WTF); /bosses LOG [n] : muestra las últimas líneas.";
     L["HELP10"] = "/bosses CANAL FRAME : Todo en el frame de alerta (solo tú).";
     L["HELP11"] = "/bosses EDITAR [id] : Abre el editor de explicaciones (la UI para tus propias notas).";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : Muestra o borra las métricas persistentes de jefes.";
 
     L[": This NPC is not described."] = ": Este NPC no está descrito.";
     L["|cff33ff99Left click|r - Explains target NPC"] = "|cff33ff99Click izdo.|r - Explica el NPC seleccionado.";

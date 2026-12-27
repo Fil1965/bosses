@@ -18,6 +18,7 @@ if GetLocale() == "frFR" then
     L["HELP9"] = "/bosses DEBUG on|off|vaciar|clear : journal de débogage (fichier WTF); /bosses LOG [n] : affiche les dernières lignes."
     L["HELP10"] = "/bosses CANAL frame : Tout dans le cadre d'alerte (seulement vous).";
     L["HELP11"] = "/bosses EDITAR [id] : Ouvre l'éditeur des explications (l'interface pour vos propres notes).";
+    L["HELP12"] = "/bosses METRICAS [vaciar] : Affiche ou efface les métriques persistantes des rencontres.";
     L["CanalGrupo"] = "Groupe/Raid actuel";
     L["OutputNormal"] = "Sortie normale (seulement vous)";
     L["CanalFrame"] = "Cadre d'alerte (seulement vous)";
